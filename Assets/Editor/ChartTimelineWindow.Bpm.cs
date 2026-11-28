@@ -4,13 +4,11 @@ using UnityEngine;
 
 public partial class ChartTimelineWindow
 {
-    private const float BpmLaneHeight = 30f;
     private const float BpmDetailPanelHeight = 48f;
-    private const float BpmLaneHeaderHeight = 14f;
+    private const float BpmArrowHitThreshold = 8f;
 
-    private static readonly Color BpmBarColor = new Color(0.30f, 0.62f, 0.44f, 0.45f);
-    private static readonly Color BpmSelectedColor = new Color(0.45f, 0.85f, 0.62f, 0.70f);
-    private static readonly Color BpmBoundaryColor = new Color(0.9f, 0.9f, 0.9f, 0.9f);
+    private static readonly Color BpmArrowColor = new Color(0.55f, 0.95f, 0.72f, 0.95f);
+    private static readonly Color BpmArrowSelectedColor = new Color(0.40f, 0.90f, 0.60f, 1f);
 
     private int selectedBpmSegmentIndex = -1;
 
@@ -22,6 +20,8 @@ public partial class ChartTimelineWindow
     private float bpmDragStartBeat;
     private float bpmDragMinBeat;
     private float bpmDragMaxBeat;
+
+    private static Texture2D bpmArrowTexture;
 
     private List<BpmSegment> GetBpmSegments() =>
         targetPlayer != null && targetPlayer.BpmTimeline != null
@@ -47,23 +47,15 @@ public partial class ChartTimelineWindow
         return 0f;
     }
 
-    // ---- 绘制 ----
+    // ---- 绘制：在标尺底部画每段起点的小箭头 ----
 
-    private void DrawBpmLane(Rect rect)
+    private void DrawBpmArrows(Rect rulerRect)
     {
-        EditorGUI.DrawRect(rect, new Color(0.11f, 0.14f, 0.12f));
-
-        GUI.Label(
-            new Rect(rect.x + 8f, rect.y, rect.width - 16f, BpmLaneHeaderHeight),
-            "BPM/速度：左键选段 · 拖动改起点拍 · B 在播放头插段 · 右键删除",
-            EditorStyles.miniLabel);
-
         List<BpmSegment> segments = GetBpmSegments();
         if (segments == null || segments.Count == 0)
             return;
 
-        float contentY = rect.y + BpmLaneHeaderHeight;
-        float contentHeight = Mathf.Max(1f, rect.height - BpmLaneHeaderHeight);
+        Texture2D arrow = EnsureBpmArrowTexture();
 
         for (int i = 0; i < segments.Count; i++)
         {
@@ -71,36 +63,53 @@ public partial class ChartTimelineWindow
             if (seg == null)
                 continue;
 
-            float startX = rect.x + (seg.beat - scrollBeat) * pixelsPerBeat;
-            float endX = i < segments.Count - 1 && segments[i + 1] != null
-                ? rect.x + (segments[i + 1].beat - scrollBeat) * pixelsPerBeat
-                : rect.xMax;
-
-            if (endX < rect.x - 10f || startX > rect.xMax + 10f)
+            float x = rulerRect.x + (seg.beat - scrollBeat) * pixelsPerBeat;
+            if (x < -8f || x > rulerRect.xMax + 8f)
                 continue;
 
-            Rect bar = new Rect(
-                startX,
-                contentY + 2f,
-                Mathf.Max(1f, endX - startX),
-                contentHeight - 4f);
-
-            bool selected = i == selectedBpmSegmentIndex;
-            EditorGUI.DrawRect(bar, selected ? BpmSelectedColor : BpmBarColor);
-            if (selected)
-                DrawSelectionOutline(bar);
-
-            EditorGUI.DrawRect(new Rect(startX - 1f, contentY, 2f, contentHeight), BpmBoundaryColor);
-
-            if (bar.width > 42f)
-            {
-                GUI.Label(
-                    new Rect(bar.x + 4f, contentY + 1f, bar.width - 8f, contentHeight - 2f),
-                    $"{seg.bpm:0.##} / {seg.speed:0.#}",
-                    EditorStyles.miniLabel);
-            }
+            Color previous = GUI.color;
+            GUI.color = i == selectedBpmSegmentIndex ? BpmArrowSelectedColor : BpmArrowColor;
+            GUI.DrawTexture(new Rect(x - 5f, rulerRect.yMax - 9f, 10f, 8f), arrow);
+            GUI.color = previous;
         }
     }
+
+    private static Texture2D EnsureBpmArrowTexture()
+    {
+        if (bpmArrowTexture != null)
+            return bpmArrowTexture;
+
+        const int width = 10;
+        const int height = 8;
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.HideAndDontSave,
+            name = "ChartTimeline.BpmArrow",
+            filterMode = FilterMode.Bilinear
+        };
+
+        var pixels = new Color32[width * height];
+        float centerX = (width - 1) * 0.5f;
+        for (int y = 0; y < height; y++)
+        {
+            float t = (float)y / (height - 1);           // 0 顶 → 1 底
+            float halfWidth = (1f - t) * centerX;
+            for (int x = 0; x < width; x++)
+            {
+                bool inside = Mathf.Abs(x - centerX) <= halfWidth;
+                pixels[y * width + x] = inside
+                    ? (Color32)Color.white
+                    : new Color32(0, 0, 0, 0);
+            }
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        bpmArrowTexture = texture;
+        return bpmArrowTexture;
+    }
+
+    // ---- 详情面板 ----
 
     private void DrawBpmDetailPanel(Rect rect)
     {
@@ -152,65 +161,85 @@ public partial class ChartTimelineWindow
         }
     }
 
-    // ---- 交互 ----
+    // ---- 交互：在标尺内点击/拖动箭头 ----
 
-    private void HandleBpmInput(Rect rect)
+    private bool HandleBpmRulerInput(Event e, Rect rulerRect)
     {
-        Event e = Event.current;
-
-        if (HandleTimelineWheel(e, rect))
-            return;
-
         List<BpmSegment> segments = GetBpmSegments();
         if (segments == null || segments.Count == 0)
-            return;
+            return false;
+
+        // 拖动中优先（鼠标可能已移出标尺）。
+        if (bpmDragging)
+        {
+            if (e.type == EventType.MouseDrag && e.button == 0)
+            {
+                UpdateBpmDrag(e, rulerRect);
+                e.Use();
+                RequestRepaint();
+                return true;
+            }
+
+            if (e.type == EventType.MouseUp && e.button == 0)
+            {
+                EndBpmDrag();
+                e.Use();
+                RequestRepaint();
+                return true;
+            }
+        }
 
         bool rightClick =
             e.type == EventType.ContextClick ||
             (e.type == EventType.MouseDown && e.button == 1);
 
-        if (rightClick && rect.Contains(e.mousePosition))
+        if (rightClick && rulerRect.Contains(e.mousePosition))
         {
-            ShowBpmContextMenu(rect, e.mousePosition);
-            e.Use();
-            return;
-        }
-
-        if (e.type == EventType.MouseDown && e.button == 0 && rect.Contains(e.mousePosition))
-        {
-            float beat = ScreenXToBeat(e.mousePosition.x, rect);
-            int index = FindBpmSegmentAtBeat(segments, beat);
-            if (index >= 0)
+            if (FindBpmArrowAt(e.mousePosition.x, rulerRect, segments) >= 0)
             {
-                selectedBpmSegmentIndex = index;
-                selectedVfxIndex = -1;
-                BeginBpmDrag(e, rect, index);
+                ShowBpmContextMenu(rulerRect, e.mousePosition);
+                e.Use();
+                return true;
             }
-            else
+            return false;
+        }
+
+        if (e.type == EventType.MouseDown && e.button == 0 && rulerRect.Contains(e.mousePosition))
+        {
+            int index = FindBpmArrowAt(e.mousePosition.x, rulerRect, segments);
+            if (index < 0)
+                return false;
+
+            selectedBpmSegmentIndex = index;
+            selectedVfxIndex = -1;
+            BeginBpmDrag(e, rulerRect, index);
+            e.Use();
+            RequestRepaint();
+            return true;
+        }
+
+        return false;
+    }
+
+    private int FindBpmArrowAt(float mouseX, Rect rulerRect, List<BpmSegment> segments)
+    {
+        int best = -1;
+        float bestDistance = BpmArrowHitThreshold;
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (segments[i] == null)
+                continue;
+
+            float x = rulerRect.x + (segments[i].beat - scrollBeat) * pixelsPerBeat;
+            float distance = Mathf.Abs(x - mouseX);
+            if (distance < bestDistance)
             {
-                selectedBpmSegmentIndex = -1;
+                bestDistance = distance;
+                best = i;
             }
-
-            e.Use();
-            RequestRepaint();
-            return;
         }
 
-        if (e.type == EventType.MouseDrag && e.button == 0 && bpmDragging)
-        {
-            UpdateBpmDrag(e, rect);
-            e.Use();
-            RequestRepaint();
-            return;
-        }
-
-        if (e.type == EventType.MouseUp && e.button == 0 && bpmDragging)
-        {
-            EndBpmDrag();
-            e.Use();
-            RequestRepaint();
-            return;
-        }
+        return best;
     }
 
     private void ShowBpmContextMenu(Rect rect, Vector2 mouse)
@@ -267,7 +296,7 @@ public partial class ChartTimelineWindow
 
     private void BeginBpmDrag(Event e, Rect rect, int index)
     {
-        bpmDragging = index > 0; // 首段 beat=0 不可拖动，但可选中编辑数值
+        bpmDragging = index > 0; // 首段 beat=0 不可拖动，但可选中编辑数值。
         if (!bpmDragging)
             return;
 

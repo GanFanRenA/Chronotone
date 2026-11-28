@@ -9,7 +9,6 @@ public partial class ChartTimelineWindow
 
     private void DrawPlayhead(
         Rect rulerRect,
-        Rect bpmRect,
         Rect segmentRect,
         Rect trackRect,
         Rect vfxRect,
@@ -17,7 +16,6 @@ public partial class ChartTimelineWindow
     {
         DrawPlayheadLine(
             rulerRect,
-            bpmRect,
             segmentRect,
             trackRect,
             vfxRect,
@@ -29,7 +27,6 @@ public partial class ChartTimelineWindow
         {
             DrawPlayheadLine(
                 rulerRect,
-                bpmRect,
                 segmentRect,
                 trackRect,
                 vfxRect,
@@ -41,7 +38,6 @@ public partial class ChartTimelineWindow
         if (!playing && Mathf.Approximately(playStartBeat, playheadBeat)) return;
         DrawPlayheadLine(
             rulerRect,
-            bpmRect,
             segmentRect,
             trackRect,
             vfxRect,
@@ -52,7 +48,6 @@ public partial class ChartTimelineWindow
 
     private void DrawPlayheadLine(
         Rect rulerRect,
-        Rect bpmRect,
         Rect segmentRect,
         Rect trackRect,
         Rect vfxRect,
@@ -64,7 +59,6 @@ public partial class ChartTimelineWindow
         if (x < -2 || x > position.width + 2) return;
 
         EditorGUI.DrawRect(new Rect(x - 1, rulerRect.y, 2, rulerRect.height), color);
-        EditorGUI.DrawRect(new Rect(x - 1, bpmRect.y, 2, bpmRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, segmentRect.y, 2, segmentRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, trackRect.y, 2, trackRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, vfxRect.y, 2, vfxRect.height), color);
@@ -74,7 +68,6 @@ public partial class ChartTimelineWindow
 
     private void DrawBeatMarks(
         Rect rulerRect,
-        Rect bpmRect,
         Rect segmentRect,
         Rect trackRect,
         Rect vfxRect,
@@ -89,7 +82,6 @@ public partial class ChartTimelineWindow
             if (x < -2 || x > position.width + 2) continue;
 
             EditorGUI.DrawRect(new Rect(x, rulerRect.y, 1, rulerRect.height), color);
-            EditorGUI.DrawRect(new Rect(x, bpmRect.y, 1, bpmRect.height), color);
             EditorGUI.DrawRect(new Rect(x, segmentRect.y, 1, segmentRect.height), color);
             EditorGUI.DrawRect(new Rect(x, trackRect.y, 1, trackRect.height), color);
             EditorGUI.DrawRect(new Rect(x, vfxRect.y, 1, vfxRect.height), color);
@@ -309,6 +301,8 @@ public partial class ChartTimelineWindow
         }
 
         EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 1, rect.width, 1), new Color(0.4f, 0.4f, 0.4f));
+
+        DrawBpmArrows(rect);
     }
 
     private void DrawTrack(Rect rect, NodeMarker[] markers)

@@ -13,6 +13,9 @@ public partial class ChartTimelineWindow
 
         if (scrollRect.Contains(e.mousePosition)) return;
 
+        if (HandleBpmRulerInput(e, rulerRect))
+            return;
+
         if (e.type == EventType.MouseDown && e.button == 0 && rulerRect.Contains(e.mousePosition))
         {
             float newBeat = scrollBeat + (e.mousePosition.x - rulerRect.x) / pixelsPerBeat;
