@@ -836,6 +836,17 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             this);
     }
 
+    /// <summary>
+    /// 清空烘焙产物（导入或大幅改动谱面后需要重新执行 Bake Stage）。
+    /// 运行阶段不会自动重烘焙，进入 Play 前必须重新 Bake。
+    /// </summary>
+    public void ClearBakedData()
+    {
+        bakedData = null;
+        ClearLegacyBakedData();
+        NotifyBakedDataChanged();
+    }
+
     [InitializeOnLoadMethod]
     private static void HookDomainReload()
     {
