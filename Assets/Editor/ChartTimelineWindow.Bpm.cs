@@ -5,7 +5,8 @@ using UnityEngine;
 public partial class ChartTimelineWindow
 {
     private const float BpmDetailPanelHeight = 48f;
-    private const float BpmArrowHitThreshold = 8f;
+    private const float BpmArrowHitHalfWidth = 7f;
+    private const float BpmArrowHitHeight = 14f;
 
     private static readonly Color BpmArrowColor = new Color(0.55f, 0.95f, 0.72f, 0.95f);
     private static readonly Color BpmArrowSelectedColor = new Color(0.40f, 0.90f, 0.60f, 1f);
@@ -66,7 +67,7 @@ public partial class ChartTimelineWindow
                 continue;
 
             float x = rulerRect.x + (seg.beat - scrollBeat) * pixelsPerBeat;
-            if (x < -44f || x > rulerRect.xMax + 44f)
+            if (x < -80f || x > rulerRect.xMax + 6f)
                 continue;
 
             Color color = i == selectedBpmSegmentIndex ? BpmArrowSelectedColor : BpmArrowColor;
@@ -77,10 +78,10 @@ public partial class ChartTimelineWindow
             GUI.DrawTexture(new Rect(x - 5f, rulerRect.y + 2f, 10f, 8f), arrow);
             GUI.color = previous;
 
-            // 小字：BPM / 速度
+            // 小字：BPM / 速度（箭头右边）
             labelStyle.normal.textColor = color;
             GUI.Label(
-                new Rect(x - 44f, rulerRect.y + 11f, 88f, 12f),
+                new Rect(x + 7f, rulerRect.y + 2f, 72f, 10f),
                 new GUIContent($"{seg.bpm:0.##}/{seg.speed:0.#}"),
                 labelStyle);
         }
@@ -92,7 +93,7 @@ public partial class ChartTimelineWindow
         {
             bpmLabelStyle = new GUIStyle(EditorStyles.miniLabel)
             {
-                alignment = TextAnchor.MiddleCenter
+                alignment = TextAnchor.MiddleLeft
             };
         }
 
@@ -220,7 +221,7 @@ public partial class ChartTimelineWindow
 
         if (rightClick && rulerRect.Contains(e.mousePosition))
         {
-            if (FindBpmArrowAt(e.mousePosition.x, rulerRect, segments) >= 0)
+            if (FindBpmArrowAt(e.mousePosition, rulerRect, segments) >= 0)
             {
                 ShowBpmContextMenu(rulerRect, e.mousePosition);
                 e.Use();
@@ -231,7 +232,7 @@ public partial class ChartTimelineWindow
 
         if (e.type == EventType.MouseDown && e.button == 0 && rulerRect.Contains(e.mousePosition))
         {
-            int index = FindBpmArrowAt(e.mousePosition.x, rulerRect, segments);
+            int index = FindBpmArrowAt(e.mousePosition, rulerRect, segments);
             if (index < 0)
                 return false;
 
@@ -246,25 +247,25 @@ public partial class ChartTimelineWindow
         return false;
     }
 
-    private int FindBpmArrowAt(float mouseX, Rect rulerRect, List<BpmSegment> segments)
+    private int FindBpmArrowAt(Vector2 mouse, Rect rulerRect, List<BpmSegment> segments)
     {
-        int best = -1;
-        float bestDistance = BpmArrowHitThreshold;
+        // 命中盒只覆盖标尺顶部箭头所在的小区域，避免抢占下方红轴/蓝轴的点击。
         for (int i = 0; i < segments.Count; i++)
         {
             if (segments[i] == null)
                 continue;
 
             float x = rulerRect.x + (segments[i].beat - scrollBeat) * pixelsPerBeat;
-            float distance = Mathf.Abs(x - mouseX);
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                best = i;
-            }
+            Rect hit = new Rect(
+                x - BpmArrowHitHalfWidth,
+                rulerRect.y,
+                BpmArrowHitHalfWidth * 2f,
+                BpmArrowHitHeight);
+            if (hit.Contains(mouse))
+                return i;
         }
 
-        return best;
+        return -1;
     }
 
     private void ShowBpmContextMenu(Rect rect, Vector2 mouse)
