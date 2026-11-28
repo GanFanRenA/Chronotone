@@ -271,6 +271,7 @@ public partial class ChartTimelineWindow
             if (hit >= 0)
             {
                 selectedVfxIndex = hit;
+                selectedBpmSegmentIndex = -1;
                 BeginVfxDrag(e, rect, events, part);
             }
             else

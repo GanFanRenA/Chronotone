@@ -194,6 +194,7 @@ public partial class ChartTimelineWindow
         {
             case KeyCode.Delete:
                 if (selectedSegmentIndex >= 0) DeleteSelectedSegment();
+                else if (selectedBpmSegmentIndex >= 0) DeleteBpmSegment(selectedBpmSegmentIndex);
                 else if (selectedVfxIndex >= 0) DeleteSelectedVfxEvent();
                 else DeleteSelection();
                 break;
@@ -249,10 +250,16 @@ public partial class ChartTimelineWindow
                 AddBeatMarkAtPlayhead();
                 RequestRepaint();
                 break;
+            case KeyCode.B:
+                if (e.control || e.command || e.alt) return false;
+                AddBpmSegmentAtPlayhead();
+                RequestRepaint();
+                break;
             case KeyCode.Escape:
                 ClearSelection();
                 ClearAnimationSelection();
                 selectedVfxIndex = -1;
+                selectedBpmSegmentIndex = -1;
                 selectedSegmentIndex = -1;
                 CancelSegmentRename();
                 SyncSelectionToUnity();

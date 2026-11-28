@@ -187,62 +187,60 @@ public partial class ChartTimelineWindow : EditorWindow
         List<StageAnimationEvent> animationEvents = GetAnimationEvents();
         List<StageVfxEvent> vfxEvents = GetVfxEvents();
         ValidateVfxSelection();
+        ValidateBpmSelection();
 
-        float detailHeight = selectedVfxIndex >= 0 ? VfxDetailPanelHeight : 0f;
+        float detailHeight = GetDetailPanelHeight();
         ResolveLaneHeights(detailHeight, out float nodeHeight, out float vfxHeight, out float animationHeight);
         ValidateSegmentSelection();
 
+        float contentTop = ToolbarHeight + RulerHeight;
+
         Rect rulerRect = new Rect(0, ToolbarHeight, position.width, RulerHeight);
-        Rect segmentRect = new Rect(0, ToolbarHeight + RulerHeight, position.width, SegmentLaneHeight);
-        Rect trackRect = new Rect(
-            0,
-            ToolbarHeight + RulerHeight + SegmentLaneHeight,
-            position.width,
-            nodeHeight);
-        Rect vfxRect = new Rect(
-            0,
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + nodeHeight,
-            position.width,
-            vfxHeight);
-        Rect animationRect = new Rect(
-            0,
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + nodeHeight + vfxHeight,
-            position.width,
-            animationHeight);
-        Rect scrollRect = new Rect(
-            0,
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + nodeHeight + vfxHeight +
-            animationHeight,
-            position.width,
-            ScrollbarHeight);
-        Rect detailRect = new Rect(
-            0,
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + nodeHeight + vfxHeight +
-            animationHeight + ScrollbarHeight,
-            position.width,
-            detailHeight);
+
+        Rect bpmRect = new Rect(0, contentTop, position.width, BpmLaneHeight);
+        contentTop += BpmLaneHeight;
+
+        Rect segmentRect = new Rect(0, contentTop, position.width, SegmentLaneHeight);
+        contentTop += SegmentLaneHeight;
+
+        Rect trackRect = new Rect(0, contentTop, position.width, nodeHeight);
+        contentTop += nodeHeight;
+
+        Rect vfxRect = new Rect(0, contentTop, position.width, vfxHeight);
+        contentTop += vfxHeight;
+
+        Rect animationRect = new Rect(0, contentTop, position.width, animationHeight);
+        contentTop += animationHeight;
+
+        Rect scrollRect = new Rect(0, contentTop, position.width, ScrollbarHeight);
+        Rect detailRect = new Rect(0, contentTop + ScrollbarHeight, position.width, detailHeight);
 
         UpdatePlayheadIfPlaying();
 
         DrawRuler(rulerRect);
+        DrawBpmLane(bpmRect);
         DrawSegmentLane(segmentRect);
         DrawTrack(trackRect, markers);
         DrawVfxLane(vfxRect, vfxEvents);
         DrawAnimationLane(animationRect, animationEvents);
         DrawLaneDividers(trackRect, vfxRect);
-        DrawPlayhead(rulerRect, segmentRect, trackRect, vfxRect, animationRect);
-        DrawBeatMarks(rulerRect, segmentRect, trackRect, vfxRect, animationRect);
+        DrawPlayhead(rulerRect, bpmRect, segmentRect, trackRect, vfxRect, animationRect);
+        DrawBeatMarks(rulerRect, bpmRect, segmentRect, trackRect, vfxRect, animationRect);
         DrawScrollbar(scrollRect, markers, animationEvents, vfxEvents);
         DrawBoxSelection();
 
         if (!HandleLaneDividerInput(trackRect, vfxRect, detailHeight))
         {
+            HandleBpmInput(bpmRect);
             HandleSegmentInput(segmentRect);
             HandleInput(rulerRect, trackRect, scrollRect, markers);
             HandleVfxInput(vfxRect);
             HandleAnimationInput(animationRect);
         }
-        DrawVfxDetailPanel(detailRect);
+        if (selectedBpmSegmentIndex >= 0)
+            DrawBpmDetailPanel(detailRect);
+        else
+            DrawVfxDetailPanel(detailRect);
 
         if (DoEdgeScroll(trackRect))
         {
