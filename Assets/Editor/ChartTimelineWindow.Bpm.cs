@@ -22,6 +22,7 @@ public partial class ChartTimelineWindow
     private float bpmDragMaxBeat;
 
     private static Texture2D bpmArrowTexture;
+    private static GUIStyle bpmLabelStyle;
 
     private List<BpmSegment> GetBpmSegments() =>
         targetPlayer != null && targetPlayer.BpmTimeline != null
@@ -56,6 +57,7 @@ public partial class ChartTimelineWindow
             return;
 
         Texture2D arrow = EnsureBpmArrowTexture();
+        GUIStyle labelStyle = EnsureBpmLabelStyle();
 
         for (int i = 0; i < segments.Count; i++)
         {
@@ -64,14 +66,37 @@ public partial class ChartTimelineWindow
                 continue;
 
             float x = rulerRect.x + (seg.beat - scrollBeat) * pixelsPerBeat;
-            if (x < -8f || x > rulerRect.xMax + 8f)
+            if (x < -44f || x > rulerRect.xMax + 44f)
                 continue;
 
+            Color color = i == selectedBpmSegmentIndex ? BpmArrowSelectedColor : BpmArrowColor;
+
+            // 箭头：标尺顶部，朝下
             Color previous = GUI.color;
-            GUI.color = i == selectedBpmSegmentIndex ? BpmArrowSelectedColor : BpmArrowColor;
-            GUI.DrawTexture(new Rect(x - 5f, rulerRect.yMax - 9f, 10f, 8f), arrow);
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x - 5f, rulerRect.y + 2f, 10f, 8f), arrow);
             GUI.color = previous;
+
+            // 小字：BPM / 速度
+            labelStyle.normal.textColor = color;
+            GUI.Label(
+                new Rect(x - 44f, rulerRect.y + 11f, 88f, 12f),
+                new GUIContent($"{seg.bpm:0.##}/{seg.speed:0.#}"),
+                labelStyle);
         }
+    }
+
+    private static GUIStyle EnsureBpmLabelStyle()
+    {
+        if (bpmLabelStyle == null)
+        {
+            bpmLabelStyle = new GUIStyle(EditorStyles.miniLabel)
+            {
+                alignment = TextAnchor.MiddleCenter
+            };
+        }
+
+        return bpmLabelStyle;
     }
 
     private static Texture2D EnsureBpmArrowTexture()
