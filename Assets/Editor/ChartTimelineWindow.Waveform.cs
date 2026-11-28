@@ -63,27 +63,25 @@ public partial class ChartTimelineWindow
                 maxs[i] = float.NegativeInfinity;
             }
 
-            float sampleStepSeconds = 1f / (clip.frequency * clip.channels);
-            const int chunkSamples = 1 << 18;
-            var chunk = new float[chunkSamples];
-
-            int offset = 0;
-            while (offset < totalSamples)
+            // GetData 带非零 offset 在部分 Unity 版本会报 invalid parameter，
+            // 这里一次性读取整段音频（offset 恒为 0）。整段数组是瞬时分配，用完即释放。
+            var data = new float[totalSamples];
+            if (!clip.GetData(data, 0))
             {
-                int count = Mathf.Min(chunkSamples, totalSamples - offset);
-                float[] buffer = count < chunkSamples ? new float[count] : chunk;
-                clip.GetData(buffer, offset);
+                ClearWaveform();
+                waveformUnreadable = true;
+                Debug.LogWarning("[Chart] 读取波形失败：GetData 返回 false。");
+                return;
+            }
 
-                for (int i = 0; i < count; i++)
-                {
-                    float time = (offset + i) * sampleStepSeconds;
-                    int bucket = Mathf.Clamp((int)(time / bucketSeconds), 0, bucketCount - 1);
-                    float value = buffer[i];
-                    if (value < mins[bucket]) mins[bucket] = value;
-                    if (value > maxs[bucket]) maxs[bucket] = value;
-                }
-
-                offset += count;
+            float sampleStepSeconds = 1f / (clip.frequency * clip.channels);
+            for (int i = 0; i < totalSamples; i++)
+            {
+                float time = i * sampleStepSeconds;
+                int bucket = Mathf.Clamp((int)(time / bucketSeconds), 0, bucketCount - 1);
+                float value = data[i];
+                if (value < mins[bucket]) mins[bucket] = value;
+                if (value > maxs[bucket]) maxs[bucket] = value;
             }
 
             for (int i = 0; i < bucketCount; i++)
