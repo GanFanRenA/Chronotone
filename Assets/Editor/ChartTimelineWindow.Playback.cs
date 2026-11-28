@@ -277,15 +277,38 @@ public partial class ChartTimelineWindow
             var source = go.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
+            if (clickClip != null)
+                source.clip = clickClip;
             clickSources.Add(source);
+            clickSourceFreeAt.Add(0d);
         }
     }
 
-    private AudioSource GetClickSource()
+    /// <summary>拿一个空闲的音源来调度点击音；没有空闲就新建一个，避免复用仍被占用的音源导致漏音。</summary>
+    private AudioSource AcquireClickSource(double startDspTime)
     {
-        EnsureClickSources();
-        clickSourceCursor = (clickSourceCursor + 1) % clickSources.Count;
-        return clickSources[clickSourceCursor];
+        double now = AudioSettings.dspTime;
+        for (int i = 0; i < clickSources.Count; i++)
+        {
+            if (clickSourceFreeAt[i] <= now)
+            {
+                clickSourceFreeAt[i] = startDspTime + clickClip.length + ClickSourceReleaseMargin;
+                return clickSources[i];
+            }
+        }
+
+        var go = new GameObject("~ChartClickAudio")
+        {
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        var source = go.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        if (clickClip != null)
+            source.clip = clickClip;
+        clickSources.Add(source);
+        clickSourceFreeAt.Add(startDspTime + clickClip.length + ClickSourceReleaseMargin);
+        return source;
     }
 
     /// <summary>预热判定音效：窗口打开时就加载 Clip 并创建好 AudioSource，避免首次播放时临时创建导致无声。</summary>
@@ -350,6 +373,8 @@ public partial class ChartTimelineWindow
             if (source != null)
                 source.Stop();
         }
+        for (int i = 0; i < clickSourceFreeAt.Count; i++)
+            clickSourceFreeAt[i] = 0d;
         scheduledClickBeat = float.NegativeInfinity;
     }
 
@@ -387,7 +412,7 @@ public partial class ChartTimelineWindow
                 break;
 
             if (dsp >= now - ClickPastGraceSeconds)
-                GetClickSource().PlayScheduled(dsp);
+                AcquireClickSource(dsp).PlayScheduled(dsp);
 
             if (marker.beat > scheduledClickBeat)
                 scheduledClickBeat = marker.beat;
@@ -413,6 +438,8 @@ public partial class ChartTimelineWindow
             if (source != null)
                 source.Stop();
         }
+        for (int i = 0; i < clickSourceFreeAt.Count; i++)
+            clickSourceFreeAt[i] = 0d;
 
         if (playbackUsesAudio && previewSource != null)
         {
