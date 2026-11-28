@@ -217,7 +217,7 @@ public partial class ChartTimelineWindow
             EditorUtility.SetDirty(settings);
             currentOffset = newOffset;
             if (playing)
-                ResetClickSweep();
+                RescheduleClicks();
         }
 
         GUILayout.Label(
@@ -243,7 +243,7 @@ public partial class ChartTimelineWindow
             if (playing)
             {
                 playheadBeat = currentBeat;
-                ResetClickSweep();
+                RescheduleClicks();
             }
         }
         GUILayout.Label($"{playbackSpeed:0.0}x", EditorStyles.miniLabel, GUILayout.Width(36));
