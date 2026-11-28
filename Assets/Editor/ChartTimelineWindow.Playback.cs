@@ -279,6 +279,19 @@ public partial class ChartTimelineWindow
         clickSource.spatialBlend = 0f;
     }
 
+    /// <summary>预热判定音效：窗口打开时就加载 Clip 并创建好 AudioSource，避免首次播放时临时创建导致无声。</summary>
+    private void PrepareClickSound()
+    {
+        if (clickClip == null)
+            clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ClickSoundPath);
+        if (clickClip == null)
+            return;
+
+        EnsureClickSource();
+        if (clickSource.clip != clickClip)
+            clickSource.clip = clickClip;
+    }
+
     private void StopClicks()
     {
         if (clickSource != null)
@@ -294,18 +307,35 @@ public partial class ChartTimelineWindow
 
         if (clickClip == null)
             clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ClickSoundPath);
-        if (clickClip == null) return;
+        if (clickClip == null)
+        {
+            if (!clickDiagnosticsLogged)
+            {
+                clickDiagnosticsLogged = true;
+                Debug.LogError("[ChartTimeline] 判定音效加载失败，请确认文件存在：" + ClickSoundPath);
+            }
+            return;
+        }
 
         EnsureClickSource();
         if (clickSource.clip != clickClip)
             clickSource.clip = clickClip;
 
         NodeMarker[] markers = GetMarkers();
-        if (markers == null || markers.Length == 0) return;
+        if (markers == null || markers.Length == 0)
+        {
+            if (!clickDiagnosticsLogged)
+            {
+                clickDiagnosticsLogged = true;
+                Debug.LogWarning("[ChartTimeline] 判定音效：当前 Chart 没有可用的节点。");
+            }
+            return;
+        }
 
         double now = AudioSettings.dspTime;
         double horizon = now + ClickScheduleLookaheadSeconds;
         float fromBeat = scheduledClickBeat + ClickTriggerEpsilon;
+        int scheduledCount = 0;
 
         for (int i = 0; i < markers.Length; i++)
         {
@@ -324,10 +354,21 @@ public partial class ChartTimelineWindow
                 break;
 
             if (dsp >= now - ClickPastGraceSeconds)
+            {
                 clickSource.PlayScheduled(dsp);
+                scheduledCount++;
+            }
 
             if (marker.beat > scheduledClickBeat)
                 scheduledClickBeat = marker.beat;
+        }
+
+        if (scheduledCount > 0 && !clickDiagnosticsLogged)
+        {
+            clickDiagnosticsLogged = true;
+            Debug.Log(
+                $"[ChartTimeline] 判定音效就绪：{clickClip.name} ({clickClip.length:F3}s, " +
+                $"{clickClip.frequency}Hz, {clickClip.channels}ch)，节点总数 {markers.Length}，本次预排 {scheduledCount} 个。");
         }
     }
 

@@ -86,6 +86,7 @@ public partial class ChartTimelineWindow : EditorWindow
     private double clickAnchorDspTime;
     private float clickAnchorPosition;
     private float scheduledClickBeat;
+    private bool clickDiagnosticsLogged;
 
     private float MinScrollBeat =>
         -RedAxisLeftInsetPixels / pixelsPerBeat;
@@ -121,6 +122,7 @@ public partial class ChartTimelineWindow : EditorWindow
         InvalidateMarkerCache();
         EnsurePreviewSource();
         PreparePreviewClip();
+        PrepareClickSound();
     }
 
     private void OnDisable()
