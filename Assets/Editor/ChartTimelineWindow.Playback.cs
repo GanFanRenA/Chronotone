@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 public partial class ChartTimelineWindow
@@ -62,6 +63,7 @@ public partial class ChartTimelineWindow
                 MinScrollBeat,
                 playheadBeat - viewBeats * 0.2f);
 
+        ExtendClickSchedule();
         RequestRepaint();
     }
 
@@ -135,6 +137,7 @@ public partial class ChartTimelineWindow
                         targetPlayer.GlobalOffsetSeconds));
             playStartDspTime = AudioSettings.dspTime + PlaybackLeadTime;
             previewSource.PlayScheduled(playStartDspTime);
+            clickAnchorPosition = clampedAudioSeconds;
         }
         else
         {
@@ -144,9 +147,14 @@ public partial class ChartTimelineWindow
                 previewSource.clip = null;
             }
             playStartDspTime = AudioSettings.dspTime;
+            clickAnchorPosition =
+                targetPlayer.BpmTimeline.BeatToSeconds(playbackAnchorBeat);
         }
 
+        clickAnchorDspTime = playStartDspTime;
         playing = true;
+        scheduledClickBeat = playbackAnchorBeat;
+        ExtendClickSchedule();
         RequestRepaint();
     }
 
@@ -216,6 +224,7 @@ public partial class ChartTimelineWindow
         playbackUsesAudio = false;
         if (previewSource != null)
             previewSource.Stop();
+        StopClicks();
         ResetBeatMarkLoops();
     }
 
@@ -255,5 +264,104 @@ public partial class ChartTimelineWindow
 
         if (previewSource.clip != clip)
             previewSource.clip = clip;
+    }
+
+    private void EnsureClickSource()
+    {
+        if (clickSource != null) return;
+
+        var go = new GameObject("~ChartClickAudio")
+        {
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        clickSource = go.AddComponent<AudioSource>();
+        clickSource.playOnAwake = false;
+        clickSource.spatialBlend = 0f;
+    }
+
+    private void StopClicks()
+    {
+        if (clickSource != null)
+            clickSource.Stop();
+        scheduledClickBeat = float.NegativeInfinity;
+    }
+
+    /// <summary>为即将到达的节点预排判定音效，保证音效在黄轴恰好压到节点时响起。</summary>
+    private void ExtendClickSchedule()
+    {
+        if (!playing) return;
+        if (targetPlayer == null || targetPlayer.BpmTimeline == null) return;
+
+        if (clickClip == null)
+            clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ClickSoundPath);
+        if (clickClip == null) return;
+
+        EnsureClickSource();
+        if (clickSource.clip != clickClip)
+            clickSource.clip = clickClip;
+
+        NodeMarker[] markers = GetMarkers();
+        if (markers == null || markers.Length == 0) return;
+
+        double now = AudioSettings.dspTime;
+        double horizon = now + ClickScheduleLookaheadSeconds;
+        float fromBeat = scheduledClickBeat + ClickTriggerEpsilon;
+
+        for (int i = 0; i < markers.Length; i++)
+        {
+            NodeMarker marker = markers[i];
+            if (marker == null) continue;
+
+            if (loopEnabled && loopEndBeat > playStartBeat &&
+                marker.beat >= loopEndBeat - ClickTriggerEpsilon)
+                break;
+
+            if (marker.beat < fromBeat)
+                continue;
+
+            double dsp = ComputeClickDspTime(marker.beat);
+            if (dsp > horizon)
+                break;
+
+            if (dsp >= now - ClickPastGraceSeconds)
+                clickSource.PlayScheduled(dsp);
+
+            if (marker.beat > scheduledClickBeat)
+                scheduledClickBeat = marker.beat;
+        }
+    }
+
+    private double ComputeClickDspTime(float beat)
+    {
+        BpmTimeline timeline = targetPlayer.BpmTimeline;
+        float speed = Mathf.Max(0.1f, playbackSpeed);
+
+        float position = timeline.BeatToSeconds(beat);
+        if (playbackUsesAudio)
+            position += targetPlayer.GlobalOffsetSeconds;
+
+        return clickAnchorDspTime + (position - clickAnchorPosition) / speed;
+    }
+
+    private void RescheduleClicks()
+    {
+        if (clickSource != null)
+            clickSource.Stop();
+
+        if (playbackUsesAudio && previewSource != null)
+        {
+            clickAnchorDspTime = AudioSettings.dspTime;
+            clickAnchorPosition = previewSource.time;
+        }
+        else
+        {
+            clickAnchorDspTime = playStartDspTime;
+            clickAnchorPosition =
+                targetPlayer.BpmTimeline.BeatToSeconds(playbackAnchorBeat);
+        }
+
+        float currentBeat = GetCurrentPlaybackBeat(playbackSpeed);
+        scheduledClickBeat = currentBeat;
+        ExtendClickSchedule();
     }
 }

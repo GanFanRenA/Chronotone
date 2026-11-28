@@ -42,6 +42,10 @@ public partial class ChartTimelineWindow : EditorWindow
     private const float RedAxisLeftInsetPixels = 24f;
     private const string NodePrefabPath = "Assets/Prefabs/Node.prefab";
     private const float PlaybackLeadTime = 0.1f;
+    private const string ClickSoundPath = "Assets/Audio/TimeLineChart/AudioClickSound.ogg";
+    private const float ClickScheduleLookaheadSeconds = 2f;
+    private const float ClickTriggerEpsilon = 0.0001f;
+    private const float ClickPastGraceSeconds = 0.05f;
     private const int BeatMarkMaxLoops = 5;
     private static readonly string[] SnapLabels = { "1", "1/2", "1/4", "1/8", "1/16", "1/32", "关" };
     private static readonly float[] SnapValues = { 1f, 0.5f, 0.25f, 0.125f, 0.0625f, 0.03125f, 0f };
@@ -77,6 +81,11 @@ public partial class ChartTimelineWindow : EditorWindow
     private double playStartDspTime;
     private float playbackAnchorBeat;
     private AudioSource previewSource;
+    private AudioSource clickSource;
+    private AudioClip clickClip;
+    private double clickAnchorDspTime;
+    private float clickAnchorPosition;
+    private float scheduledClickBeat;
 
     private float MinScrollBeat =>
         -RedAxisLeftInsetPixels / pixelsPerBeat;
@@ -132,6 +141,9 @@ public partial class ChartTimelineWindow : EditorWindow
         if (previewSource != null && previewSource.gameObject != null)
             DestroyImmediate(previewSource.gameObject);
         previewSource = null;
+        if (clickSource != null && clickSource.gameObject != null)
+            DestroyImmediate(clickSource.gameObject);
+        clickSource = null;
     }
 
     private void OnNodeAppearanceChanged(NodeAppearanceSet appearanceSet)

@@ -216,6 +216,8 @@ public partial class ChartTimelineWindow
             settings.GlobalOffsetSeconds = newOffset;
             EditorUtility.SetDirty(settings);
             currentOffset = newOffset;
+            if (playing)
+                RescheduleClicks();
         }
 
         GUILayout.Label(
@@ -239,7 +241,10 @@ public partial class ChartTimelineWindow
             if (previewSource != null)
                 previewSource.pitch = playbackSpeed;
             if (playing)
+            {
                 playheadBeat = currentBeat;
+                RescheduleClicks();
+            }
         }
         GUILayout.Label($"{playbackSpeed:0.0}x", EditorStyles.miniLabel, GUILayout.Width(36));
 
