@@ -290,6 +290,45 @@ public partial class ChartTimelineWindow
         EnsureClickSource();
         if (clickSource.clip != clickClip)
             clickSource.clip = clickClip;
+
+        LogClickClipInfo();
+    }
+
+    private void LogClickClipInfo()
+    {
+        if (clickClipInfoLogged)
+            return;
+        clickClipInfoLogged = true;
+
+        float peak = 0f;
+        bool readOk = false;
+        if (clickClip != null &&
+            clickClip.loadType == AudioClipLoadType.DecompressOnLoad &&
+            clickClip.samples > 0)
+        {
+            try
+            {
+                float[] data = new float[clickClip.samples * clickClip.channels];
+                if (clickClip.GetData(data, 0))
+                {
+                    readOk = true;
+                    for (int i = 0; i < data.Length; i++)
+                    {
+                        float a = data[i] < 0f ? -data[i] : data[i];
+                        if (a > peak)
+                            peak = a;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        Debug.Log(
+            $"[ChartTimeline] 判定音效信息：{clickClip.name}，时长 {clickClip.length:F3}s，" +
+            $"{clickClip.frequency}Hz {clickClip.channels}ch，" +
+            (readOk
+                ? $"峰值幅度 {peak:F4}（0~1，正常点击声约 0.5~1.0）"
+                : "无法读取波形幅度。"));
     }
 
     private void StopClicks()
