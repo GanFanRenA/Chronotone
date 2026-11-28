@@ -63,7 +63,7 @@ public partial class ChartTimelineWindow
                 MinScrollBeat,
                 playheadBeat - viewBeats * 0.2f);
 
-        ExtendClickSchedule();
+        FireClicksForPassedNodes(playheadBeat);
         RequestRepaint();
     }
 
@@ -137,7 +137,6 @@ public partial class ChartTimelineWindow
                         targetPlayer.GlobalOffsetSeconds));
             playStartDspTime = AudioSettings.dspTime + PlaybackLeadTime;
             previewSource.PlayScheduled(playStartDspTime);
-            clickAnchorPosition = clampedAudioSeconds;
         }
         else
         {
@@ -147,14 +146,10 @@ public partial class ChartTimelineWindow
                 previewSource.clip = null;
             }
             playStartDspTime = AudioSettings.dspTime;
-            clickAnchorPosition =
-                targetPlayer.BpmTimeline.BeatToSeconds(playbackAnchorBeat);
         }
 
-        clickAnchorDspTime = playStartDspTime;
         playing = true;
-        scheduledClickBeat = playbackAnchorBeat;
-        ExtendClickSchedule();
+        lastClickBeat = playbackAnchorBeat;
         RequestRepaint();
     }
 
@@ -335,46 +330,37 @@ public partial class ChartTimelineWindow
     {
         if (clickSource != null)
             clickSource.Stop();
-        scheduledClickBeat = float.NegativeInfinity;
+        lastClickBeat = float.NaN;
     }
 
-    /// <summary>为即将到达的节点预排判定音效，保证音效在黄轴恰好压到节点时响起。</summary>
-    private void ExtendClickSchedule()
+    /// <summary>黄轴每压过一个节点时播放判定音效。使用 PlayOneShot（一次性音效）而非 PlayScheduled，
+    /// 因为同一个 AudioSource 上多次 PlayScheduled 不可靠，会导致点击声不响。</summary>
+    private void FireClicksForPassedNodes(float currentBeat)
     {
         if (!playing) return;
         if (targetPlayer == null || targetPlayer.BpmTimeline == null) return;
-
-        if (clickClip == null)
-            clickClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ClickSoundPath);
-        if (clickClip == null)
-        {
-            if (!clickDiagnosticsLogged)
-            {
-                clickDiagnosticsLogged = true;
-                Debug.LogError("[ChartTimeline] 判定音效加载失败，请确认文件存在：" + ClickSoundPath);
-            }
-            return;
-        }
+        if (clickClip == null) return;
 
         EnsureClickSource();
-        if (clickSource.clip != clickClip)
-            clickSource.clip = clickClip;
 
         NodeMarker[] markers = GetMarkers();
-        if (markers == null || markers.Length == 0)
+        if (markers == null || markers.Length == 0) return;
+
+        if (float.IsNaN(lastClickBeat))
         {
-            if (!clickDiagnosticsLogged)
-            {
-                clickDiagnosticsLogged = true;
-                Debug.LogWarning("[ChartTimeline] 判定音效：当前 Chart 没有可用的节点。");
-            }
+            lastClickBeat = currentBeat;
             return;
         }
 
-        double now = AudioSettings.dspTime;
-        double horizon = now + ClickScheduleLookaheadSeconds;
-        float fromBeat = scheduledClickBeat + ClickTriggerEpsilon;
-        int scheduledCount = 0;
+        float from = lastClickBeat;
+        float to = currentBeat;
+
+        // 向后跳（seek/变速回退）或大幅向前跳：只重置，不误触发一串点击。
+        if (to < from || to - from > MaxClickSweepBeats)
+        {
+            lastClickBeat = to;
+            return;
+        }
 
         for (int i = 0; i < markers.Length; i++)
         {
@@ -385,63 +371,17 @@ public partial class ChartTimelineWindow
                 marker.beat >= loopEndBeat - ClickTriggerEpsilon)
                 break;
 
-            if (marker.beat < fromBeat)
-                continue;
+            if (marker.beat <= from + ClickTriggerEpsilon) continue;
+            if (marker.beat > to + ClickTriggerEpsilon) break;
 
-            double dsp = ComputeClickDspTime(marker.beat);
-            if (dsp > horizon)
-                break;
-
-            if (dsp >= now - ClickPastGraceSeconds)
-            {
-                clickSource.PlayScheduled(dsp);
-                scheduledCount++;
-            }
-
-            if (marker.beat > scheduledClickBeat)
-                scheduledClickBeat = marker.beat;
+            clickSource.PlayOneShot(clickClip);
         }
 
-        if (scheduledCount > 0 && !clickDiagnosticsLogged)
-        {
-            clickDiagnosticsLogged = true;
-            Debug.Log(
-                $"[ChartTimeline] 判定音效就绪：{clickClip.name} ({clickClip.length:F3}s, " +
-                $"{clickClip.frequency}Hz, {clickClip.channels}ch)，节点总数 {markers.Length}，本次预排 {scheduledCount} 个。");
-        }
+        lastClickBeat = to;
     }
 
-    private double ComputeClickDspTime(float beat)
+    private void ResetClickSweep()
     {
-        BpmTimeline timeline = targetPlayer.BpmTimeline;
-        float speed = Mathf.Max(0.1f, playbackSpeed);
-
-        float position = timeline.BeatToSeconds(beat);
-        if (playbackUsesAudio)
-            position += targetPlayer.GlobalOffsetSeconds;
-
-        return clickAnchorDspTime + (position - clickAnchorPosition) / speed;
-    }
-
-    private void RescheduleClicks()
-    {
-        if (clickSource != null)
-            clickSource.Stop();
-
-        if (playbackUsesAudio && previewSource != null)
-        {
-            clickAnchorDspTime = AudioSettings.dspTime;
-            clickAnchorPosition = previewSource.time;
-        }
-        else
-        {
-            clickAnchorDspTime = playStartDspTime;
-            clickAnchorPosition =
-                targetPlayer.BpmTimeline.BeatToSeconds(playbackAnchorBeat);
-        }
-
-        float currentBeat = GetCurrentPlaybackBeat(playbackSpeed);
-        scheduledClickBeat = currentBeat;
-        ExtendClickSchedule();
+        lastClickBeat = GetCurrentPlaybackBeat(playbackSpeed);
     }
 }
