@@ -470,6 +470,7 @@ public partial class ChartTimelineWindow
         targetPlayer.MarkDirty();
         EditorUtility.SetDirty(targetPlayer);
         InvalidateMarkers();
+        InvalidateWaveformTexture();
         RequestRepaint();
         SceneView.RepaintAll();
     }
