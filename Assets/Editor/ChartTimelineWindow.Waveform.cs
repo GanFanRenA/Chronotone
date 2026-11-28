@@ -4,9 +4,11 @@ using UnityEngine;
 
 public partial class ChartTimelineWindow
 {
-    private const float WaveformLaneHeight = 64f;
+    private const float MinWaveformLaneHeight = 24f;
+    private const float DefaultWaveformLaneHeight = 64f;
 
     [SerializeField] private bool waveformEnabled = true;
+    [SerializeField] private float waveformLaneHeight = DefaultWaveformLaneHeight;
 
     private AudioClip cachedWaveformClip;
     private float[] cachedWaveformMin;
@@ -17,8 +19,6 @@ public partial class ChartTimelineWindow
     private Texture2D waveformTexture;
     private float cachedWaveformScrollBeat = float.NaN;
     private float cachedWaveformPixelsPerBeat = float.NaN;
-
-    public float GetWaveformLaneHeight() => waveformEnabled ? WaveformLaneHeight : 0f;
 
     // ---- 数据 ----
 

@@ -190,10 +190,9 @@ public partial class ChartTimelineWindow : EditorWindow
         ValidateBpmSelection();
 
         float detailHeight = GetDetailPanelHeight();
-        ResolveLaneHeights(detailHeight, out float nodeHeight, out float vfxHeight, out float animationHeight);
+        ResolveLaneHeights(detailHeight, out float waveformHeight, out float nodeHeight, out float vfxHeight, out float animationHeight);
         ValidateSegmentSelection();
 
-        float waveformHeight = GetWaveformLaneHeight();
         float contentTop = ToolbarHeight + RulerHeight;
 
         Rect rulerRect = new Rect(0, ToolbarHeight, position.width, RulerHeight);
@@ -224,13 +223,13 @@ public partial class ChartTimelineWindow : EditorWindow
         DrawTrack(trackRect, markers);
         DrawVfxLane(vfxRect, vfxEvents);
         DrawAnimationLane(animationRect, animationEvents);
-        DrawLaneDividers(trackRect, vfxRect);
+        DrawLaneDividers(waveformRect, trackRect, vfxRect);
         DrawPlayhead(rulerRect, waveformRect, segmentRect, trackRect, vfxRect, animationRect);
         DrawBeatMarks(rulerRect, waveformRect, segmentRect, trackRect, vfxRect, animationRect);
         DrawScrollbar(scrollRect, markers, animationEvents, vfxEvents);
         DrawBoxSelection();
 
-        if (!HandleLaneDividerInput(trackRect, vfxRect, detailHeight))
+        if (!HandleLaneDividerInput(waveformRect, trackRect, vfxRect, detailHeight))
         {
             HandleWaveformInput(waveformRect);
             HandleSegmentInput(segmentRect);
