@@ -371,6 +371,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 148
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1293614682}
   type: 0
   trigger: 0
@@ -526,6 +529,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 110
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1600079171}
   type: 1
   trigger: 2
@@ -582,6 +588,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 210
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2090324368}
   type: 0
   trigger: 0
@@ -1159,6 +1168,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 142
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 902022914}
   type: 0
   trigger: 0
@@ -1571,7 +1583,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 101.875
+  beat: 101.8125
   order: 0
   action: 1
   gravity: 0
@@ -1579,6 +1591,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 98
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1264154687}
   type: 0
   trigger: 0
@@ -1591,7 +1606,7 @@ Transform:
   m_GameObject: {fileID: 48657479}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 815, y: -234.76471, z: 0}
+  m_LocalPosition: {x: 814.5, y: -234.76471, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -1635,6 +1650,9 @@ MonoBehaviour:
   visible: 1
   strength: 60
   index: 53
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 94221820}
   type: 4
   trigger: 0
@@ -1964,6 +1982,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 60
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 903836034}
   type: 0
   trigger: 0
@@ -2039,6 +2060,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 10
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 953748532}
   type: 0
   trigger: 0
@@ -2798,6 +2822,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 172
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 997405741}
   type: 0
   trigger: 0
@@ -3226,6 +3253,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 56
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1605063424}
   type: 0
   trigger: 0
@@ -3464,6 +3494,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 180
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1353067959}
   type: 0
   trigger: 0
@@ -3859,6 +3892,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 50
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1768953728}
   type: 0
   trigger: 0
@@ -4130,6 +4166,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 154
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 555116468}
   type: 1
   trigger: 2
@@ -4401,6 +4440,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 135
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1986924670}
   type: 0
   trigger: 0
@@ -5044,6 +5086,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 199
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1553732327}
   type: 0
   trigger: 0
@@ -5133,6 +5178,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 108
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 228882766}
   type: 0
   trigger: 0
@@ -5222,6 +5270,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 32
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1219954477}
   type: 0
   trigger: 0
@@ -5512,6 +5563,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 19
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 268589707}
   type: 5
   trigger: 0
@@ -6516,6 +6570,9 @@ MonoBehaviour:
   visible: 1
   strength: 10
   index: 55
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 152251729}
   type: 5
   trigger: 0
@@ -6754,6 +6811,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 164
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 331887331}
   type: 0
   trigger: 0
@@ -7116,6 +7176,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 146
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1091545677}
   type: 0
   trigger: 0
@@ -7354,6 +7417,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 59
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1137357030}
   type: 0
   trigger: 0
@@ -7512,7 +7578,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 5.25
+  beat: 5
   order: 0
   action: 1
   gravity: 0
@@ -7520,6 +7586,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 2
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 255219327}
   type: 0
   trigger: 0
@@ -7532,7 +7601,7 @@ Transform:
   m_GameObject: {fileID: 251313928}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 42, y: 3.975295, z: 0}
+  m_LocalPosition: {x: 40, y: 3.975295, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -7642,6 +7711,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 211
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 345849031}
   type: 0
   trigger: 0
@@ -7971,6 +8043,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 208
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 104260267}
   type: 0
   trigger: 0
@@ -8325,7 +8400,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 93.125
+  beat: 93.0625
   order: 0
   action: 1
   gravity: 0
@@ -8333,6 +8408,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 90
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 548598665}
   type: 0
   trigger: 0
@@ -8345,7 +8423,7 @@ Transform:
   m_GameObject: {fileID: 291882307}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 745, y: -0.33095318, z: 0}
+  m_LocalPosition: {x: 744.5, y: -0.33095318, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -8422,6 +8500,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 158
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1170564218}
   type: 0
   trigger: 0
@@ -8511,6 +8592,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 62
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1627021362}
   type: 0
   trigger: 0
@@ -10332,6 +10416,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 77
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1009456495}
   type: 0
   trigger: 0
@@ -10570,6 +10657,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 54
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 39883487}
   type: 0
   trigger: 0
@@ -17025,6 +17115,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 113
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1629541403}
   type: 0
   trigger: 0
@@ -17726,6 +17819,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 51
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 798608369}
   type: 6
   trigger: 0
@@ -17884,7 +17980,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 15.125
+  beat: 15
   order: 0
   action: 1
   gravity: 0
@@ -17892,6 +17988,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 11
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1394415207}
   type: 0
   trigger: 0
@@ -17904,7 +18003,7 @@ Transform:
   m_GameObject: {fileID: 354540402}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 121, y: 9.979501, z: 0}
+  m_LocalPosition: {x: 120, y: 9.979501, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -18039,7 +18138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 104.875
+  beat: 104.8125
   order: 0
   action: 1
   gravity: 0
@@ -18047,6 +18146,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 101
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1455253345}
   type: 0
   trigger: 0
@@ -18059,7 +18161,7 @@ Transform:
   m_GameObject: {fileID: 367806925}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 839, y: -279.3623, z: 0}
+  m_LocalPosition: {x: 838.5, y: -279.3623, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -18103,6 +18205,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 217
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 191371582}
   type: 0
   trigger: 0
@@ -18159,6 +18264,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 72
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2033191436}
   type: 0
   trigger: 0
@@ -18496,6 +18604,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 131
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 552581136}
   type: 0
   trigger: 0
@@ -18618,6 +18729,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 196
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 593425368}
   type: 0
   trigger: 0
@@ -18914,7 +19028,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 102.875
+  beat: 102.8125
   order: 0
   action: 1
   gravity: 0
@@ -18922,6 +19036,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 99
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1239417568}
   type: 0
   trigger: 0
@@ -18934,7 +19051,7 @@ Transform:
   m_GameObject: {fileID: 408785443}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 823, y: -249.63364, z: 0}
+  m_LocalPosition: {x: 822.5, y: -249.63364, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -18978,6 +19095,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 141
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 858739954}
   type: 1
   trigger: 2
@@ -19034,6 +19154,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 143
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1547527640}
   type: 0
   trigger: 0
@@ -19090,6 +19213,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 214
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2129069457}
   type: 0
   trigger: 0
@@ -19237,6 +19363,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 125
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 778203951}
   type: 0
   trigger: 0
@@ -20186,6 +20315,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 129
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1020885358}
   type: 0
   trigger: 0
@@ -20631,7 +20763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 100.875
+  beat: 100.8125
   order: 0
   action: 1
   gravity: 0
@@ -20639,6 +20771,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 97
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 451382083}
   type: 0
   trigger: 0
@@ -20651,7 +20786,7 @@ Transform:
   m_GameObject: {fileID: 452954283}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 807, y: -219.76376, z: 0}
+  m_LocalPosition: {x: 806.5, y: -219.76376, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -20786,6 +20921,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 207
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 707297227}
   type: 0
   trigger: 0
@@ -21181,6 +21319,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 20
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 57932746}
   type: 2
   trigger: 0
@@ -27887,6 +28028,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 5
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 946425560}
   type: 1
   trigger: 2
@@ -27943,6 +28087,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 188
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 736056144}
   type: 0
   trigger: 0
@@ -28768,6 +28915,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 46
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1310782019}
   type: 0
   trigger: 0
@@ -28948,6 +29098,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 124
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 590325797}
   type: 0
   trigger: 0
@@ -29354,6 +29507,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 176
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1623970097}
   type: 0
   trigger: 0
@@ -29410,6 +29566,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 151
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1111491941}
   type: 0
   trigger: 0
@@ -29772,6 +29931,9 @@ MonoBehaviour:
   visible: 1
   strength: 15
   index: 42
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 270036159}
   type: 4
   trigger: 0
@@ -30713,6 +30875,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 37
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1051278559}
   type: 0
   trigger: 0
@@ -30860,6 +31025,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 126
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 869304056}
   type: 0
   trigger: 0
@@ -31743,6 +31911,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 171
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 7701663}
   type: 0
   trigger: 0
@@ -31799,6 +31970,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 71
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1535856311}
   type: 0
   trigger: 0
@@ -32128,6 +32302,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 68
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 984125214}
   type: 2
   trigger: 0
@@ -32275,6 +32452,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 49
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1246171141}
   type: 0
   trigger: 0
@@ -32447,7 +32627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 88.125
+  beat: 88.0625
   order: 0
   action: 1
   gravity: 0
@@ -32455,6 +32635,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 85
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 918896043}
   type: 0
   trigger: 0
@@ -32467,7 +32650,7 @@ Transform:
   m_GameObject: {fileID: 597712285}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 705, y: 5.9753485, z: 0}
+  m_LocalPosition: {x: 704.5, y: 5.9753485, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -32635,6 +32818,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 119
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 352414991}
   type: 0
   trigger: 0
@@ -32691,6 +32877,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 152
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 337191279}
   type: 0
   trigger: 0
@@ -32747,6 +32936,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 177
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 450667391}
   type: 0
   trigger: 0
@@ -33076,6 +33268,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 161
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1278267937}
   type: 0
   trigger: 0
@@ -33223,6 +33418,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 38
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1591228587}
   type: 0
   trigger: 0
@@ -33553,6 +33751,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 127
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1766814706}
   type: 0
   trigger: 0
@@ -33609,6 +33810,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 95
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1163330122}
   type: 1
   trigger: 2
@@ -33665,6 +33869,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 76
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1102372724}
   type: 0
   trigger: 0
@@ -33878,6 +34085,9 @@ MonoBehaviour:
   visible: 1
   strength: 60
   index: 63
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1114007815}
   type: 4
   trigger: 0
@@ -34182,6 +34392,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 174
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1903818003}
   type: 0
   trigger: 0
@@ -34329,6 +34542,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 160
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1654502376}
   type: 0
   trigger: 0
@@ -42925,7 +43141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 10.125
+  beat: 10
   order: 0
   action: 0
   gravity: 2
@@ -42933,6 +43149,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 6
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 336990423}
   type: 5
   trigger: 0
@@ -42945,7 +43164,7 @@ Transform:
   m_GameObject: {fileID: 697105066}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 81, y: 11.020499, z: 0}
+  m_LocalPosition: {x: 80, y: 11.020499, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -43022,6 +43241,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 48
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1477476886}
   type: 5
   trigger: 0
@@ -43227,7 +43449,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 87.125
+  beat: 87.0625
   order: 0
   action: 1
   gravity: 0
@@ -43235,6 +43457,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 84
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 893728115}
   type: 0
   trigger: 0
@@ -43247,7 +43472,7 @@ Transform:
   m_GameObject: {fileID: 712144379}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 697, y: 3.975295, z: 0}
+  m_LocalPosition: {x: 696.5, y: 3.975295, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -43382,6 +43607,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 157
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1147713653}
   type: 0
   trigger: 0
@@ -43653,6 +43881,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 24
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1138488875}
   type: 0
   trigger: 0
@@ -43734,7 +43965,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 107.875
+  beat: 107.8125
   order: 0
   action: 1
   gravity: 0
@@ -43742,6 +43973,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 103
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 41368850}
   type: 0
   trigger: 0
@@ -43754,7 +43988,7 @@ Transform:
   m_GameObject: {fileID: 733316225}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 863, y: -385.93076, z: 0}
+  m_LocalPosition: {x: 862.5, y: -385.93076, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -44451,6 +44685,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 213
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1809776859}
   type: 0
   trigger: 0
@@ -44573,6 +44810,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 58
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 943950150}
   type: 0
   trigger: 0
@@ -44720,6 +44960,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 78
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2113563674}
   type: 0
   trigger: 0
@@ -44867,6 +45110,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 216
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1704477525}
   type: 0
   trigger: 0
@@ -44923,6 +45169,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 179
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1329761079}
   type: 0
   trigger: 0
@@ -44979,6 +45228,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 75
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1210706987}
   type: 0
   trigger: 0
@@ -45068,6 +45320,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 74
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 686284208}
   type: 1
   trigger: 2
@@ -45157,6 +45412,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 28
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1900189232}
   type: 0
   trigger: 0
@@ -46184,6 +46442,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 121
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1032042628}
   type: 0
   trigger: 0
@@ -46240,6 +46501,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 36
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1204124235}
   type: 0
   trigger: 0
@@ -46544,6 +46808,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 130
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1813598723}
   type: 0
   trigger: 0
@@ -46600,6 +46867,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 128
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1183931588}
   type: 0
   trigger: 0
@@ -46882,7 +47152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 4.25
+  beat: 4
   order: 0
   action: 1
   gravity: 0
@@ -46890,6 +47160,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 1
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 204010547}
   type: 0
   trigger: 0
@@ -46902,7 +47175,7 @@ Transform:
   m_GameObject: {fileID: 831574488}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 34, y: 1.968271, z: 0}
+  m_LocalPosition: {x: 32, y: 1.968271, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -46946,6 +47219,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 116
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 483162841}
   type: 0
   trigger: 0
@@ -47002,6 +47278,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 69
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 144849817}
   type: 0
   trigger: 0
@@ -47331,6 +47610,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 173
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 217465780}
   type: 0
   trigger: 0
@@ -47420,6 +47702,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 185
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1622585843}
   type: 0
   trigger: 0
@@ -47476,6 +47761,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 194
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 554795599}
   type: 0
   trigger: 0
@@ -47524,7 +47812,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 89.125
+  beat: 89.0625
   order: 0
   action: 1
   gravity: 0
@@ -47532,6 +47820,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 86
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 538361032}
   type: 0
   trigger: 0
@@ -47544,7 +47835,7 @@ Transform:
   m_GameObject: {fileID: 851717573}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 713, y: 7.975294, z: 0}
+  m_LocalPosition: {x: 712.5, y: 7.975294, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -47704,7 +47995,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 112.875
+  beat: 112.75
   order: 0
   action: 1
   gravity: 0
@@ -47712,6 +48003,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 107
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 473939639}
   type: 0
   trigger: 0
@@ -47724,7 +48018,7 @@ Transform:
   m_GameObject: {fileID: 855623605}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 903, y: -523.9159, z: 0}
+  m_LocalPosition: {x: 902, y: -523.9159, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -48074,6 +48368,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 159
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1012733891}
   type: 0
   trigger: 0
@@ -48221,6 +48518,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 41
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1740266983}
   type: 0
   trigger: 0
@@ -48459,6 +48759,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 13
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1587439791}
   type: 0
   trigger: 0
@@ -48507,7 +48810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 97.125
+  beat: 97.0625
   order: 0
   action: 1
   gravity: 0
@@ -48515,6 +48818,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 94
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1225219132}
   type: 0
   trigger: 0
@@ -48527,7 +48833,7 @@ Transform:
   m_GameObject: {fileID: 884954543}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 777, y: -59.78748, z: 0}
+  m_LocalPosition: {x: 776.5, y: -59.78748, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -48571,6 +48877,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 118
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 717751789}
   type: 1
   trigger: 2
@@ -49024,6 +49333,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 52
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1555889601}
   type: 6
   trigger: 0
@@ -49113,6 +49425,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 200
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1254342193}
   type: 0
   trigger: 0
@@ -49475,6 +49790,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 168
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1362858834}
   type: 0
   trigger: 0
@@ -50137,6 +50455,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 9
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1191817086}
   type: 0
   trigger: 0
@@ -50226,6 +50547,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 202
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 221617403}
   type: 0
   trigger: 0
@@ -51109,6 +51433,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 17
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1471447752}
   type: 0
   trigger: 0
@@ -51165,6 +51492,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 204
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 214204385}
   type: 0
   trigger: 0
@@ -51221,6 +51551,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 96
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 481268641}
   type: 0
   trigger: 0
@@ -52296,6 +52629,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 134
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1027974464}
   type: 1
   trigger: 2
@@ -53411,7 +53747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 119.75
+  beat: 119.625
   order: 0
   action: 1
   gravity: 0
@@ -53419,6 +53755,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 112
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1510002475}
   type: 0
   trigger: 0
@@ -53431,7 +53770,7 @@ Transform:
   m_GameObject: {fileID: 1030179992}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 958, y: -805.2116, z: 0}
+  m_LocalPosition: {x: 957, y: -805.2116, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -53486,7 +53825,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 7.25
+  beat: 7
   order: 0
   action: 0
   gravity: 2
@@ -53494,6 +53833,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 4
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1326746727}
   type: 2
   trigger: 0
@@ -53506,7 +53848,7 @@ Transform:
   m_GameObject: {fileID: 1031369448}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 58, y: 2.9794998, z: 0}
+  m_LocalPosition: {x: 56, y: 2.9794998, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -53550,6 +53892,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 40
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 136276177}
   type: 0
   trigger: 0
@@ -53788,6 +54133,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 23
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 563106042}
   type: 0
   trigger: 0
@@ -53844,6 +54192,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 156
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1060097579}
   type: 0
   trigger: 0
@@ -53900,6 +54251,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 162
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1650542544}
   type: 0
   trigger: 0
@@ -54171,6 +54525,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 163
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1814431072}
   type: 0
   trigger: 0
@@ -54632,6 +54989,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 155
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2114637407}
   type: 0
   trigger: 0
@@ -55457,6 +55817,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 33
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 578563270}
   type: 0
   trigger: 0
@@ -55786,6 +56149,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 167
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1324956764}
   type: 0
   trigger: 0
@@ -56690,7 +57056,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 6.25
+  beat: 6
   order: 0
   action: 1
   gravity: 0
@@ -56698,6 +57064,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 3
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 795198733}
   type: 0
   trigger: 0
@@ -56710,7 +57079,7 @@ Transform:
   m_GameObject: {fileID: 1148786265}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 50, y: 5.975295, z: 0}
+  m_LocalPosition: {x: 48, y: 5.975295, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -58317,7 +58686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 121.125
+  beat: 121.0625
   order: 0
   action: 1
   gravity: 0
@@ -58325,6 +58694,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 114
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 999894659}
   type: 0
   trigger: 0
@@ -58337,7 +58709,7 @@ Transform:
   m_GameObject: {fileID: 1213991108}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 969, y: -814.6266, z: 0}
+  m_LocalPosition: {x: 968.5, y: -814.6266, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -59202,6 +59574,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 215
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1847657917}
   type: 0
   trigger: 0
@@ -59349,6 +59724,9 @@ MonoBehaviour:
   visible: 1
   strength: 2
   index: 65
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 610712616}
   type: 3
   trigger: 0
@@ -59893,6 +60271,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 16
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 956392173}
   type: 0
   trigger: 0
@@ -60040,6 +60421,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 132
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1551724779}
   type: 0
   trigger: 0
@@ -60460,6 +60844,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 166
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1283167908}
   type: 1
   trigger: 2
@@ -61925,6 +62312,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 47
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 289947001}
   type: 0
   trigger: 0
@@ -62407,6 +62797,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 139
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 934864095}
   type: 0
   trigger: 0
@@ -62488,7 +62881,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 94.125
+  beat: 94.0625
   order: 0
   action: 1
   gravity: 0
@@ -62496,6 +62889,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 91
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 171407926}
   type: 0
   trigger: 0
@@ -62508,7 +62904,7 @@ Transform:
   m_GameObject: {fileID: 1309397489}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 753, y: -15.191313, z: 0}
+  m_LocalPosition: {x: 752.5, y: -15.191313, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -62676,6 +63072,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 195
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 449916184}
   type: 0
   trigger: 0
@@ -63038,6 +63437,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 183
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 520495945}
   type: 0
   trigger: 0
@@ -64476,6 +64878,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 66
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1261754860}
   type: 0
   trigger: 0
@@ -64689,6 +65094,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 14
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 759751179}
   type: 0
   trigger: 0
@@ -64836,6 +65244,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 140
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 431777131}
   type: 0
   trigger: 0
@@ -65494,6 +65905,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 198
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1845594642}
   type: 0
   trigger: 0
@@ -65757,7 +66171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 86.125
+  beat: 86.0625
   order: 0
   action: 1
   gravity: 0
@@ -65765,6 +66179,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 83
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1313304454}
   type: 0
   trigger: 0
@@ -65777,7 +66194,7 @@ Transform:
   m_GameObject: {fileID: 1387609604}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 689, y: 1.9537592, z: 0}
+  m_LocalPosition: {x: 688.5, y: 1.9537592, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -65978,6 +66395,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 120
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1936237717}
   type: 0
   trigger: 0
@@ -66398,6 +66818,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 122
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 515012139}
   type: 0
   trigger: 0
@@ -66454,6 +66877,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 145
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1757635119}
   type: 0
   trigger: 0
@@ -66510,6 +66936,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 18
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1474768446}
   type: 1
   trigger: 2
@@ -66566,6 +66995,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 44
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 242418524}
   type: 6
   trigger: 0
@@ -66622,6 +67054,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 206
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1015001909}
   type: 0
   trigger: 0
@@ -66769,6 +67204,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 79
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 957173279}
   type: 0
   trigger: 0
@@ -66817,7 +67255,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 91.125
+  beat: 91.0625
   order: 0
   action: 1
   gravity: 0
@@ -66825,6 +67263,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 88
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1286542840}
   type: 0
   trigger: 0
@@ -66837,7 +67278,7 @@ Transform:
   m_GameObject: {fileID: 1437136821}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 729, y: 11.966649, z: 0}
+  m_LocalPosition: {x: 728.5, y: 11.966649, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -66972,6 +67413,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 61
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1722421164}
   type: 0
   trigger: 0
@@ -67152,6 +67596,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 81
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 828694263}
   type: 1
   trigger: 2
@@ -67390,6 +67837,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 178
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 211174897}
   type: 0
   trigger: 0
@@ -67779,6 +68229,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 169
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 37536204}
   type: 0
   trigger: 0
@@ -68017,6 +68470,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 187
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 158074031}
   type: 0
   trigger: 0
@@ -70230,6 +70686,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 31
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 689927336}
   type: 0
   trigger: 0
@@ -72246,6 +72705,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 212
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1319806007}
   type: 0
   trigger: 0
@@ -72484,6 +72946,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 117
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 877863132}
   type: 0
   trigger: 0
@@ -72846,6 +73311,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 30
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 210652942}
   type: 5
   trigger: 0
@@ -73492,7 +73960,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 11.125
+  beat: 11
   order: 0
   action: 1
   gravity: 0
@@ -73500,6 +73968,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 7
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 648245398}
   type: 0
   trigger: 0
@@ -73512,7 +73983,7 @@ Transform:
   m_GameObject: {fileID: 1608337524}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 89, y: 8.979501, z: 0}
+  m_LocalPosition: {x: 88, y: 8.979501, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -73548,7 +74019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 34.875
+  beat: 35
   order: 0
   action: 1
   gravity: 0
@@ -73556,6 +74027,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 26
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2020201921}
   type: 0
   trigger: 0
@@ -73568,7 +74042,7 @@ Transform:
   m_GameObject: {fileID: 1609097234}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 279, y: 13.96674, z: 0}
+  m_LocalPosition: {x: 280, y: 13.96674, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -73612,6 +74086,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 184
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 177957261}
   type: 0
   trigger: 0
@@ -73668,6 +74145,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 136
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1214708505}
   type: 0
   trigger: 0
@@ -73724,6 +74204,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 203
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1339991427}
   type: 0
   trigger: 0
@@ -73780,6 +74263,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 201
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1101514191}
   type: 0
   trigger: 0
@@ -74337,7 +74823,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 118.75
+  beat: 118.5625
   order: 0
   action: 1
   gravity: 0
@@ -74345,6 +74831,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 111
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1035761806}
   type: 0
   trigger: 0
@@ -74357,7 +74846,7 @@ Transform:
   m_GameObject: {fileID: 1629065755}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 950, y: -789.123, z: 0}
+  m_LocalPosition: {x: 948.5, y: -789.123, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -74575,7 +75064,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 96.125
+  beat: 96.0625
   order: 0
   action: 1
   gravity: 0
@@ -74583,6 +75072,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 93
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 313228420}
   type: 0
   trigger: 0
@@ -74595,7 +75087,7 @@ Transform:
   m_GameObject: {fileID: 1639846411}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 769, y: -44.918526, z: 0}
+  m_LocalPosition: {x: 768.5, y: -44.918526, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -78152,6 +78644,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 181
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2129994169}
   type: 0
   trigger: 0
@@ -78291,7 +78786,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 105.875
+  beat: 105.8125
   order: 0
   action: 1
   gravity: 0
@@ -78299,6 +78794,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 102
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1499680303}
   type: 0
   trigger: 0
@@ -78311,7 +78809,7 @@ Transform:
   m_GameObject: {fileID: 1648851138}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 847, y: -294.21832, z: 0}
+  m_LocalPosition: {x: 846.5, y: -294.21832, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -78479,6 +78977,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 197
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 4624111}
   type: 0
   trigger: 0
@@ -78742,7 +79243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 109.875
+  beat: 109.8125
   order: 0
   action: 1
   gravity: 0
@@ -78750,6 +79251,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 105
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1006330473}
   type: 0
   trigger: 0
@@ -78762,7 +79266,7 @@ Transform:
   m_GameObject: {fileID: 1658955884}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 879, y: -416.77805, z: 0}
+  m_LocalPosition: {x: 878.5, y: -416.77805, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -78839,6 +79343,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 153
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1896361126}
   type: 0
   trigger: 0
@@ -79416,6 +79923,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 22
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1204350807}
   type: 0
   trigger: 0
@@ -79681,6 +80191,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 8
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1872938159}
   type: 0
   trigger: 0
@@ -79737,6 +80250,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 123
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1005505604}
   type: 0
   trigger: 0
@@ -80372,6 +80888,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 137
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1246476429}
   type: 0
   trigger: 0
@@ -80610,6 +81129,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 149
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 487194973}
   type: 0
   trigger: 0
@@ -80658,7 +81180,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 90.125
+  beat: 90.0625
   order: 0
   action: 1
   gravity: 0
@@ -80666,6 +81188,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 87
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1396195086}
   type: 0
   trigger: 0
@@ -80678,7 +81203,7 @@ Transform:
   m_GameObject: {fileID: 1728876214}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 721, y: 9.979501, z: 0}
+  m_LocalPosition: {x: 720.5, y: 9.979501, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -80995,6 +81520,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 64
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1995601036}
   type: 6
   trigger: 0
@@ -81142,6 +81670,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 170
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1146236014}
   type: 0
   trigger: 0
@@ -81198,6 +81729,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 43
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2115617364}
   type: 0
   trigger: 0
@@ -81932,6 +82466,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 57
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1317200614}
   type: 6
   trigger: 0
@@ -82021,6 +82558,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 39
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 427585517}
   type: 0
   trigger: 0
@@ -82168,6 +82708,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 70
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1785362302}
   type: 0
   trigger: 0
@@ -82257,6 +82800,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 138
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 458681539}
   type: 0
   trigger: 0
@@ -82528,6 +83074,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 175
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1434558122}
   type: 0
   trigger: 0
@@ -82973,7 +83522,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 121.625
+  beat: 121.5625
   order: 0
   action: 1
   gravity: 0
@@ -82981,6 +83530,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 115
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 310126917}
   type: 0
   trigger: 0
@@ -82993,7 +83545,7 @@ Transform:
   m_GameObject: {fileID: 1830388869}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 973, y: -814.1781, z: 0}
+  m_LocalPosition: {x: 972.5, y: -814.1781, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -83219,6 +83771,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 45
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 610265394}
   type: 1
   trigger: 2
@@ -83267,7 +83822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 103.875
+  beat: 103.8125
   order: 0
   action: 1
   gravity: 0
@@ -83275,6 +83830,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 100
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1343242121}
   type: 0
   trigger: 0
@@ -83287,7 +83845,7 @@ Transform:
   m_GameObject: {fileID: 1831588650}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 831, y: -264.49152, z: 0}
+  m_LocalPosition: {x: 830.5, y: -264.49152, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -83323,7 +83881,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 85.125
+  beat: 85.0625
   order: 0
   action: 1
   gravity: 0
@@ -83331,6 +83889,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 82
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 412083308}
   type: 0
   trigger: 0
@@ -83343,7 +83904,7 @@ Transform:
   m_GameObject: {fileID: 1833010433}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 681, y: -0.07089758, z: 0}
+  m_LocalPosition: {x: 680.5, y: -0.07089758, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -83635,6 +84196,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 150
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 804953949}
   type: 0
   trigger: 0
@@ -84121,6 +84685,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 15
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1550073385}
   type: 0
   trigger: 0
@@ -84483,6 +85050,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 192
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 660252075}
   type: 0
   trigger: 0
@@ -84721,6 +85291,9 @@ MonoBehaviour:
   visible: 1
   strength: 0
   index: 34
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1935803160}
   type: 2
   trigger: 0
@@ -84879,7 +85452,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 2.25
+  beat: 2
   order: 0
   action: 1
   gravity: 0
@@ -84887,6 +85460,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 0
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 989912223}
   type: 0
   trigger: 0
@@ -84899,7 +85475,7 @@ Transform:
   m_GameObject: {fileID: 1891778512}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 18, y: -0.020500004, z: 0}
+  m_LocalPosition: {x: 16, y: -0.020500004, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -85530,6 +86106,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 186
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 460929976}
   type: 0
   trigger: 0
@@ -85834,6 +86413,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 21
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1933403460}
   type: 0
   trigger: 0
@@ -86193,7 +86775,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 110.875
+  beat: 110.8125
   order: 0
   action: 1
   gravity: 0
@@ -86201,6 +86783,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 106
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 304708942}
   type: 0
   trigger: 0
@@ -86213,7 +86798,7 @@ Transform:
   m_GameObject: {fileID: 1937942405}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 887, y: -431.65277, z: 0}
+  m_LocalPosition: {x: 886.5, y: -431.65277, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -86257,6 +86842,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 25
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1168485380}
   type: 1
   trigger: 2
@@ -86561,6 +87149,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 190
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1643902099}
   type: 0
   trigger: 0
@@ -86650,6 +87241,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 193
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1507998894}
   type: 0
   trigger: 0
@@ -86739,6 +87333,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 144
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 127434155}
   type: 0
   trigger: 0
@@ -86886,6 +87483,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 147
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1846827413}
   type: 0
   trigger: 0
@@ -88963,6 +89563,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 133
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1715340630}
   type: 0
   trigger: 0
@@ -89011,7 +89614,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 116.875
+  beat: 116.6875
   order: 0
   action: 1
   gravity: 0
@@ -89019,6 +89622,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 109
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1394255866}
   type: 0
   trigger: 0
@@ -89031,7 +89637,7 @@ Transform:
   m_GameObject: {fileID: 1984600359}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 935, y: -709.456, z: 0}
+  m_LocalPosition: {x: 933.5, y: -709.456, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -89323,6 +89929,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 189
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1209000331}
   type: 0
   trigger: 0
@@ -89685,6 +90294,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 191
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 88211629}
   type: 0
   trigger: 0
@@ -89832,6 +90444,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 35
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 453043100}
   type: 1
   trigger: 2
@@ -89888,6 +90503,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 73
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1633799241}
   type: 0
   trigger: 0
@@ -90035,6 +90653,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 165
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1744777682}
   type: 0
   trigger: 0
@@ -90298,7 +90919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 95.125
+  beat: 95.0625
   order: 0
   action: 1
   gravity: 0
@@ -90306,6 +90927,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 92
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 837726928}
   type: 0
   trigger: 0
@@ -90318,7 +90942,7 @@ Transform:
   m_GameObject: {fileID: 2020116005}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 761, y: -30.059214, z: 0}
+  m_LocalPosition: {x: 760.5, y: -30.059214, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -90999,7 +91623,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 92.125
+  beat: 92.0625
   order: 0
   action: 1
   gravity: 0
@@ -91007,6 +91631,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 89
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1324019346}
   type: 0
   trigger: 0
@@ -91019,7 +91646,7 @@ Transform:
   m_GameObject: {fileID: 2037611652}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 737, y: 13.952591, z: 0}
+  m_LocalPosition: {x: 736.5, y: 13.952591, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -91096,6 +91723,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 80
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1839217402}
   type: 0
   trigger: 0
@@ -92274,6 +92904,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 205
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1027677240}
   type: 0
   trigger: 0
@@ -92330,6 +92963,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 182
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1388955013}
   type: 0
   trigger: 0
@@ -92568,6 +93204,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 209
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1064644483}
   type: 0
   trigger: 0
@@ -94214,6 +94853,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 29
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 26994743}
   type: 0
   trigger: 0
@@ -94262,7 +94904,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dfb7874ba0d6994bb043b82d1ca4b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
-  beat: 108.875
+  beat: 108.8125
   order: 0
   action: 1
   gravity: 0
@@ -94270,6 +94912,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 104
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 521592754}
   type: 0
   trigger: 0
@@ -94282,7 +94927,7 @@ Transform:
   m_GameObject: {fileID: 2132679192}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 871, y: -401.92453, z: 0}
+  m_LocalPosition: {x: 870.5, y: -401.92453, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -94326,6 +94971,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 27
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 438804536}
   type: 0
   trigger: 0
@@ -94473,6 +95121,9 @@ MonoBehaviour:
   visible: 0
   strength: 0
   index: 12
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1385340166}
   type: 1
   trigger: 2
@@ -102814,6 +103465,9 @@ MonoBehaviour:
   visible: 1
   strength: 20
   index: 67
+  segmentTemplateId: 
+  segmentInstanceId: 
+  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 31498735}
   type: 6
   trigger: 0
@@ -102873,7 +103527,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.838829
+      value: 3.3708153
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -102999,7 +103653,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.838829
+      value: 3.3708153
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103066,8 +103720,9 @@ MonoBehaviour:
   bpmTimeline:
     segments:
     - beat: 0
-      bpm: 69
+      bpm: 70
       speed: 8
+  chartOffsetMilliseconds: 200
   bakedData: {fileID: 11400000, guid: 677885f45c7445b49b2c4adcd5573716, type: 2}
   bakedNodes: []
   bakedTrackSamples: []
@@ -103082,16 +103737,27 @@ MonoBehaviour:
     durationBeats: 0.5
     strength: 10
     frequency: 2
+    segmentTemplateId: 
+    segmentInstanceId: 
+    segmentTemplateVfxIndex: -1
   - beat: 39.25
     kind: 0
     durationBeats: 0.5
     strength: 20
     frequency: 1
+    segmentTemplateId: 
+    segmentInstanceId: 
+    segmentTemplateVfxIndex: -1
   - beat: 28
     kind: 0
     durationBeats: 2
     strength: 0.7
     frequency: 1
+    segmentTemplateId: 
+    segmentInstanceId: 
+    segmentTemplateVfxIndex: -1
+  rhythmSegments: []
+  segmentTemplates: []
   nodeDataVersion: 2
 --- !u!114 &3966886579063229550
 MonoBehaviour:
