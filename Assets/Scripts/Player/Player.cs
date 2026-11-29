@@ -66,6 +66,7 @@ public class Player : MonoBehaviour
     private double rewindCheckpointSongTime;
     private double lastRecordedSongTime;
     [System.NonSerialized] private GameSettingsSO gameSettings;
+    [System.NonSerialized] private bool judgementClipMissingReported;
 
     public bool IsRunning => songClock.IsRunning;
     public bool AudioHasStarted => songClock.AudioHasStarted;
@@ -434,6 +435,7 @@ public class Player : MonoBehaviour
         if (result.IsSuccessfulHit)
         {
             basicJudgementFeedback?.ShowTimingSuccess(result);
+            PlayJudgementSuccessSound();
             trackEnabled = true;
             trackReleaseNodeIndex = -1;
             if (nodes[result.NoteIndex].action == NodeAction.Respawn)
@@ -452,6 +454,25 @@ public class Player : MonoBehaviour
             return;
 
         ReleaseTrack(result.NoteIndex, result.SongTime);
+    }
+
+    private void PlayJudgementSuccessSound()
+    {
+        AudioClip clip = GameSettings.JudgementSuccessClip;
+        if (clip == null)
+        {
+            if (!judgementClipMissingReported)
+            {
+                judgementClipMissingReported = true;
+                Debug.LogWarning(
+                    "[判定] 判定成功音效未配置：请在 GameSettings 的 Judgement Success Clip 字段赋值。",
+                    this);
+            }
+            return;
+        }
+
+        if (audioSource != null)
+            audioSource.PlayOneShot(clip);
     }
 
     private void ReleaseTrack(int nodeIndex, double songTime)

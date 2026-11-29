@@ -67,6 +67,8 @@ public sealed class GameSettingsSO : ScriptableObject
     [SerializeField, Min(0f)] private float shardSize = 13f;
     [SerializeField, Min(0f)] private float shardDistance = 74f;
     [SerializeField] private Vector2 crossSize = new Vector2(64f, 10f);
+    [Tooltip("判定成功（Perfect / Great）时播放的音效。")]
+    [SerializeField] private AudioClip judgementSuccessClip;
 
     public float PerfectWindowSeconds => perfectWindowSeconds;
     public float GreatWindowSeconds => greatWindowSeconds;
@@ -128,6 +130,7 @@ public sealed class GameSettingsSO : ScriptableObject
     public float ShardSize => shardSize;
     public float ShardDistance => shardDistance;
     public Vector2 CrossSize => crossSize;
+    public AudioClip JudgementSuccessClip => judgementSuccessClip;
 
     public static GameSettingsSO LoadDefault()
     {
