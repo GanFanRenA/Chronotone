@@ -20,6 +20,11 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
              "不要把上万条采样直接序列化在组件上，否则 Unity 会写成逐元素覆盖，打开场景极慢。")]
     [SerializeField] private BakedStageData bakedData;
 
+    [Header("Playtest")]
+    [Tooltip("免烘焙试玩：进入 Play 时用当前场景的 NodeMarker 在内存里重建完美轨道，" +
+             "不写资产、不需要保存场景；轨道被阻挡或未完成时也会尽量跟随，便于边改边测。")]
+    [SerializeField] private bool noBakePlaytest;
+
     // 旧版内联烘焙数据，只为兼容与迁移保留；新烘焙只写 bakedData。
     [HideInInspector, SerializeField] private NodeData[] bakedNodes =
         System.Array.Empty<NodeData>();
@@ -52,6 +57,8 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
 
     [System.NonSerialized] private bool updatingPositions;
     [System.NonSerialized] private GameSettingsSO gameSettings;
+    [System.NonSerialized] private NodeData[] runtimePreviewNodes;
+    [System.NonSerialized] private PerfectRoute runtimePreviewRoute;
     [SerializeField, HideInInspector] private int nodeDataVersion;
 
     private const int CurrentNodeDataVersion = 2;
@@ -73,8 +80,16 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         DeviceOffsetSeconds + ChartOffsetSeconds;
 
     public BakedStageData BakedData => bakedData;
+    public bool NoBakePlaytest
+    {
+        get => noBakePlaytest;
+        set => noBakePlaytest = value;
+    }
+
     public IReadOnlyList<NodeData> Nodes =>
-        bakedData != null ? bakedData.Nodes : bakedNodes;
+        HasRuntimePreviewTrack
+            ? runtimePreviewNodes
+            : (bakedData != null ? bakedData.Nodes : bakedNodes);
     public IReadOnlyList<StageVfxEvent> VfxEvents => vfxEvents;
 #if UNITY_EDITOR
     public List<StageVfxEvent> VfxEventsEditable => vfxEvents;
@@ -89,26 +104,37 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
 #endif
     public bool HasStageData => clip != null && bpmTimeline != null;
     public bool HasBakedTrack =>
+        HasRuntimePreviewTrack || HasBakedAssetTrack;
+    public bool IsUpdatingPositions => updatingPositions;
+
+    private bool HasBakedAssetTrack =>
         bakedData != null
             ? bakedData.HasRoute
             : bakedTrackSamples != null &&
               bakedTrackSamples.Length > 0 &&
               bakedTrackComplete &&
               !bakedTrackBlocked;
-    public bool IsUpdatingPositions => updatingPositions;
+
+    private bool HasRuntimePreviewTrack =>
+        runtimePreviewRoute != null && runtimePreviewRoute.Count > 0;
 
     /// <summary>还在用旧版内联数组（还没迁移到独立资产）。</summary>
     public bool HasLegacyBakedData =>
         (bakedNodes != null && bakedNodes.Length > 0) ||
         (bakedTrackSamples != null && bakedTrackSamples.Length > 0);
 
-    public PerfectRoute CreateBakedRoute() =>
-        HasBakedTrack
+    public PerfectRoute CreateBakedRoute()
+    {
+        if (HasRuntimePreviewTrack)
+            return runtimePreviewRoute;
+
+        return HasBakedTrack
             ? new PerfectRoute(
                 bakedData != null ? bakedData.SamplesArray : bakedTrackSamples,
                 bakedData != null ? bakedData.Blocked : bakedTrackBlocked,
                 bakedData != null ? bakedData.Complete : bakedTrackComplete)
             : null;
+    }
 
     public GameSettingsSO GameSettings
     {
@@ -159,11 +185,21 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             return;
         }
 
+        if (noBakePlaytest && !HasRuntimePreviewTrack)
+        {
+            if (!PrepareRuntimePreview())
+            {
+                enabled = false;
+                return;
+            }
+        }
+
         if (!HasBakedTrack)
         {
             Debug.LogError(
                 "关卡尚未烘焙：请先在编辑器里对 ChartPlayer 执行 " +
-                "“Bake Stage”，再进入 Play。运行阶段不会自动重烘焙。",
+                "“Bake Stage”，或勾选 “免烘焙试玩”，再进入 Play。" +
+                "运行阶段不会自动重烘焙。",
                 this);
             enabled = false;
             return;
@@ -359,7 +395,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
 
                 bool changed = marker.UpdatePos(x, deltaX);
 #if UNITY_EDITOR
-                if (changed)
+                if (changed && !Application.isPlaying)
                 {
                     EditorUtility.SetDirty(marker);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(marker);
@@ -388,44 +424,87 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         if (this == null || Application.isPlaying)
             return;
 
+        if (!TryCollectNodes(out NodeData[] nodes))
+            return;
+
+        if (!TrySimulateRoute(nodes, out PerfectRoute route))
+            return;
+
+        PerfectRouteSample[] samples = new PerfectRouteSample[route.Count];
+        for (int i = 0; i < route.Count; i++)
+            samples[i] = route.Samples[i];
+
+#if UNITY_EDITOR
+        BakedStageData data = GetOrCreateBakedDataAsset();
+        if (data == null)
+            return;
+
+        data.SetData(nodes, samples, route.Blocked, route.IsComplete);
+        EditorUtility.SetDirty(data);
+        AssetDatabase.SaveAssets();
+
+        bakedData = data;
+        ClearLegacyBakedData();
+        NotifyBakedDataChanged();
+
+        Debug.Log(
+            $"烘焙完成：{nodes.Length} 个节点，{samples.Length} 个轨道样本，" +
+            $"已写入 {AssetDatabase.GetAssetPath(data)}。",
+            this);
+#else
+        Debug.LogError("Bake 只能在编辑器里执行。", this);
+#endif
+    }
+
+    /// <summary>
+    /// 扫描场景 NodeMarker 并生成 NodeData[]（Bake 与免烘焙试玩共用的第一步，不写资产）。
+    /// </summary>
+    private bool TryCollectNodes(out NodeData[] nodes)
+    {
+        nodes = System.Array.Empty<NodeData>();
+
         if (bpmTimeline == null)
         {
-            Debug.LogError("Bake 需要先配置 BpmTimeline", this);
-            return;
+            Debug.LogError("构建节点需要先配置 BpmTimeline", this);
+            return false;
         }
 
         Transform root = scanRoot != null ? scanRoot : transform;
-        if (root.GetComponentsInChildren<NodeMarker>(false).Length == 0)
+        NodeMarker[] markers = root.GetComponentsInChildren<NodeMarker>(false);
+        if (markers.Length == 0)
         {
             Debug.LogError(
-                "Bake 已取消：扫描范围内没有任何启用的 NodeMarker。" +
-                "空谱面只会把整首歌模拟成上万条采样，没有意义。",
+                "构建节点已取消：扫描范围内没有任何启用的 NodeMarker。",
                 this);
-            return;
+            return false;
         }
 
         EnsureNodeDataMigrated();
         UpdatePos();
 
-        NodeMarker[] markers = root.GetComponentsInChildren<NodeMarker>(false);
-
+        markers = root.GetComponentsInChildren<NodeMarker>(false);
         System.Array.Sort(markers, (a, b) =>
         {
             int byBeat = a.beat.CompareTo(b.beat);
             return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
         });
 
-        var nodes = new List<NodeData>(markers.Length);
+        var list = new List<NodeData>(markers.Length);
         for (int i = 0; i < markers.Length; i++)
         {
             NodeMarker m = markers[i];
             m.index = i;
 
-            string newName = $"Node_{i}:{m.beat:0.##}_{m.order}";
-            if (m.name != newName)
-                m.name = newName;
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                string newName = $"Node_{i}:{m.beat:0.##}_{m.order}";
+                if (m.name != newName)
+                    m.name = newName;
 
-            m.transform.SetSiblingIndex(i);
+                m.transform.SetSiblingIndex(i);
+            }
+#endif
 
             var node = new NodeData
             {
@@ -440,43 +519,44 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                 deltaX = m.deltaX
             };
             node.MarkMigrated();
-            nodes.Add(node);
+            list.Add(node);
         }
 
-        if (!TrySimulateRoute(nodes, out PerfectRoute route))
-            return;
-
-        PerfectRouteSample[] samples = new PerfectRouteSample[route.Count];
-        for (int i = 0; i < route.Count; i++)
-            samples[i] = route.Samples[i];
-
-#if UNITY_EDITOR
-        BakedStageData data = GetOrCreateBakedDataAsset();
-        if (data == null)
-            return;
-
-        data.SetData(nodes.ToArray(), samples, route.Blocked, route.IsComplete);
-        EditorUtility.SetDirty(data);
-        AssetDatabase.SaveAssets();
-
-        bakedData = data;
-        ClearLegacyBakedData();
-        NotifyBakedDataChanged();
-
-        Debug.Log(
-            $"烘焙完成：{nodes.Count} 个节点，{samples.Length} 个轨道样本，" +
-            $"已写入 {AssetDatabase.GetAssetPath(data)}。",
-            this);
-#else
-        Debug.LogError("Bake 只能在编辑器里执行。", this);
-#endif
+        nodes = list.ToArray();
+        return true;
     }
 
+    /// <summary>严格模式（Bake 用）：要求轨道完整且未被阻挡。</summary>
     private bool TrySimulateRoute(
         IReadOnlyList<NodeData> nodes,
         out PerfectRoute route)
     {
         route = null;
+
+        if (!TryBuildRoute(nodes, out route, out PerfectRouteBuildFailure failure))
+            return false;
+
+        if (route.Blocked || !route.IsComplete)
+        {
+            route = null;
+            LogTrackBuildFailure(failure, nodes);
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// 从 NodeData 构建完美轨道（内存，不写资产）。只做组件/锚点校验，
+    /// 不拒绝被阻挡或未完成的轨道，由调用方决定是否接受。
+    /// </summary>
+    private bool TryBuildRoute(
+        IReadOnlyList<NodeData> nodes,
+        out PerfectRoute route,
+        out PerfectRouteBuildFailure failure)
+    {
+        route = null;
+        failure = default;
 
         Player scenePlayer = ResolvePlayer();
         PhysicsActionMode physicsMode = scenePlayer != null
@@ -495,7 +575,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             bodyCollider == null)
         {
             Debug.LogError(
-                "烘焙 Stage 需要 Player、PhysicsActionMode 和 BoxCollider2D。",
+                "构建轨道需要 Player、PhysicsActionMode 和 BoxCollider2D。",
                 this);
             return false;
         }
@@ -536,13 +616,10 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             bodyCollider,
             body,
             endSongTime,
-            out PerfectRouteBuildFailure failure,
+            out failure,
             presence.IsActive);
 
-        if (route == null ||
-            route.Count == 0 ||
-            route.Blocked ||
-            !route.IsComplete)
+        if (route == null || route.Count == 0)
         {
             route = null;
             LogTrackBuildFailure(failure, nodes);
@@ -572,6 +649,36 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         return true;
     }
 
+    /// <summary>
+    /// 免烘焙试玩：进入 Play 时用当前场景节点在内存里重建轨道。
+    /// 即使轨道被阻挡或未完成也会尽量跟随，方便边改边测。
+    /// </summary>
+    private bool PrepareRuntimePreview()
+    {
+        runtimePreviewNodes = null;
+        runtimePreviewRoute = null;
+
+        if (!TryCollectNodes(out NodeData[] nodes))
+            return false;
+
+        if (!TryBuildRoute(nodes, out PerfectRoute route, out PerfectRouteBuildFailure failure))
+            return false;
+
+        if (route.Blocked || !route.IsComplete)
+        {
+            Debug.LogWarning(
+                "免烘焙试玩：轨道未完整生成" +
+                (route.Blocked ? "（被阻挡）" : "（未完成）") +
+                $"，将沿用现有 {route.Count} 个样本继续跟轨。",
+                this);
+            LogTrackBuildFailure(failure, nodes, true);
+        }
+
+        runtimePreviewNodes = nodes;
+        runtimePreviewRoute = route;
+        return true;
+    }
+
     private StageCollisionPresence BuildStageCollisionPresence()
     {
         GameObject[] roots = gameObject.scene.IsValid()
@@ -582,13 +689,20 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
 
     private void LogTrackBuildFailure(
         PerfectRouteBuildFailure failure,
-        IReadOnlyList<NodeData> nodes)
+        IReadOnlyList<NodeData> nodes,
+        bool asWarning = false)
     {
+        void Log(string message)
+        {
+            if (asWarning)
+                Debug.LogWarning(message, this);
+            else
+                Debug.LogError(message, this);
+        }
+
         if (!failure.Failed)
         {
-            Debug.LogError(
-                "轨道烘焙失败：轨道构建没有返回可用样本。",
-                this);
+            Log("轨道构建失败：轨道构建没有返回可用样本。");
             return;
         }
 
@@ -602,22 +716,20 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         switch (failure.Reason)
         {
             case PerfectRouteBuildFailureReason.MissingBpmTimeline:
-                Debug.LogError(
-                    "轨道烘焙失败。\n" +
-                    "原因：ChartPlayer 没有配置 BpmTimeline。",
-                    this);
+                Log(
+                    "轨道构建失败。\n" +
+                    "原因：ChartPlayer 没有配置 BpmTimeline。");
                 return;
 
             case PerfectRouteBuildFailureReason.MissingBodyCollider:
-                Debug.LogError(
-                    "轨道烘焙失败。\n" +
-                    "原因：Player 缺少 BoxCollider2D。",
-                    this);
+                Log(
+                    "轨道构建失败。\n" +
+                    "原因：Player 缺少 BoxCollider2D。");
                 return;
 
             case PerfectRouteBuildFailureReason.Blocked:
-                Debug.LogError(
-                    "轨道烘焙失败。\n" +
+                Log(
+                    "轨道构建失败。\n" +
                     $"相关节点：前往 {targetNode} 的路径，" +
                     $"上一个节点是 {previousNode}。\n" +
                     $"原因：角色在歌曲时间 {failure.SongTime:0.###} 秒、" +
@@ -627,25 +739,21 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                     $"角度={failure.Angle:0.##}°，" +
                     $"竖直速度={failure.VerticalSpeed:0.###}。\n" +
                     "处理建议：检查该节点前后的跳跃/重力模式，或把地面物体从 " +
-                    "PhysicsActionMode 的 Blocking Layers 移到专用的 Wall 层。",
-                    this);
+                    "PhysicsActionMode 的 Blocking Layers 移到专用的 Wall 层。");
                 return;
 
             case PerfectRouteBuildFailureReason.SimulationIncomplete:
-                Debug.LogError(
-                    "轨道烘焙失败。\n" +
+                Log(
+                    "轨道构建失败。\n" +
                     $"相关节点：前往 {targetNode} 的路径，" +
                     $"上一个节点是 {previousNode}。\n" +
                     $"原因：模拟在歌曲时间 {failure.SongTime:0.###} 秒仍未完成，" +
                     "达到了模拟步数上限。\n" +
-                    $"最后位置：{failure.Position}。",
-                    this);
+                    $"最后位置：{failure.Position}。");
                 return;
 
             default:
-                Debug.LogError(
-                    "轨道烘焙失败，未识别的构建错误。",
-                    this);
+                Log("轨道构建失败，未识别的构建错误。");
                 return;
         }
     }

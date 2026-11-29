@@ -10,6 +10,7 @@ public class ChartPlayerEditor : Editor
     private SerializedProperty scanRootProperty;
     private SerializedProperty nodePrefabProperty;
     private SerializedProperty nodeAppearanceSetProperty;
+    private SerializedProperty noBakePlaytestProperty;
 
     private void OnEnable()
     {
@@ -20,6 +21,8 @@ public class ChartPlayerEditor : Editor
         nodePrefabProperty = serializedObject.FindProperty("nodePrefab");
         nodeAppearanceSetProperty =
             serializedObject.FindProperty("nodeAppearanceSet");
+        noBakePlaytestProperty =
+            serializedObject.FindProperty("noBakePlaytest");
     }
 
     public override void OnInspectorGUI()
@@ -62,6 +65,21 @@ public class ChartPlayerEditor : Editor
             EditorGUILayout.HelpBox(
                 "尚未烘焙。进入 Play 前请点击下方 “Bake Stage”。",
                 MessageType.Warning);
+        }
+
+        EditorGUILayout.Space(6);
+        EditorGUILayout.LabelField(
+            "Playtest（免烘焙试玩）",
+            EditorStyles.boldLabel);
+        EditorGUILayout.PropertyField(noBakePlaytestProperty);
+        if (p.NoBakePlaytest)
+        {
+            EditorGUILayout.HelpBox(
+                "进入 Play 时用当前场景的 NodeMarker 在内存里重建完美轨道，" +
+                "不写资产、不需要保存场景；轨道被阻挡或未完成时也会尽量跟随。\n" +
+                "需要场景里有 Player（PhysicsActionMode + BoxCollider2D）。" +
+                "自动模式由 GameSettings 的 Auto Mode 控制。",
+                MessageType.Info);
         }
 
         EditorGUILayout.Space(6);
