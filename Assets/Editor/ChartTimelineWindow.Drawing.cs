@@ -213,9 +213,11 @@ public partial class ChartTimelineWindow
             Undo.RecordObject(targetPlayer, "Change Chart Offset");
             targetPlayer.ChartOffsetMilliseconds = newOffset;
             EditorUtility.SetDirty(targetPlayer);
+            InvalidateWaveformTexture();
             currentOffset = newOffset;
             if (playing)
                 RescheduleClicks();
+            RequestRepaint();
         }
 
         GUILayout.Label(

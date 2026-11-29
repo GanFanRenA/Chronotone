@@ -19,6 +19,7 @@ public partial class ChartTimelineWindow
     private Texture2D waveformTexture;
     private float cachedWaveformScrollBeat = float.NaN;
     private float cachedWaveformPixelsPerBeat = float.NaN;
+    private float cachedWaveformOffsetSeconds = float.NaN;
 
     // ---- 数据 ----
 
@@ -115,12 +116,17 @@ public partial class ChartTimelineWindow
         InvalidateWaveformTexture();
     }
 
-    /// <summary>BPM 变化会改变 beat→秒 映射，调用后下次绘制会重新生成波形纹理。</summary>
+    /// <summary>BPM 或偏移变化会改变 beat→秒 映射，调用后下次绘制会重新生成波形纹理。</summary>
     public void InvalidateWaveformTexture()
     {
         cachedWaveformScrollBeat = float.NaN;
         cachedWaveformPixelsPerBeat = float.NaN;
+        cachedWaveformOffsetSeconds = float.NaN;
     }
+
+    /// <summary>波形要与实际音频对齐，采样时按总偏移（设备 + 铺面）换算音频时间。</summary>
+    private float WaveformOffsetSeconds =>
+        targetPlayer != null ? targetPlayer.TotalOffsetSeconds : 0f;
 
     // ---- 绘制 ----
 
@@ -168,7 +174,8 @@ public partial class ChartTimelineWindow
             waveformTexture.width != width ||
             waveformTexture.height != height ||
             cachedWaveformScrollBeat != scrollBeat ||
-            cachedWaveformPixelsPerBeat != pixelsPerBeat)
+            cachedWaveformPixelsPerBeat != pixelsPerBeat ||
+            cachedWaveformOffsetSeconds != WaveformOffsetSeconds)
         {
             RegenerateWaveformTexture(width, height);
         }
@@ -215,7 +222,7 @@ public partial class ChartTimelineWindow
                 if (beat < 0f)
                     continue;
 
-                float time = bpm.BeatToSeconds(beat);
+                float time = bpm.BeatToSeconds(beat) + WaveformOffsetSeconds;
                 int bucket = (int)(time / bucketSeconds);
                 if (bucket < 0 || bucket >= bucketCount)
                     continue;
@@ -237,6 +244,7 @@ public partial class ChartTimelineWindow
 
         cachedWaveformScrollBeat = scrollBeat;
         cachedWaveformPixelsPerBeat = pixelsPerBeat;
+        cachedWaveformOffsetSeconds = WaveformOffsetSeconds;
     }
 
     // ---- 输入：仅滚轮/缩放 ----
