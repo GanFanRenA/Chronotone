@@ -735,11 +735,15 @@ public partial class ChartTimelineWindow
 
         float mouseBeat = ScreenXToBeat(e.mousePosition.x, laneRect);
         float delta = mouseBeat - segmentDragMouseStartBeat;
-        if (!(e.control || e.command) && snap > 0f)
-            delta = Mathf.Round(delta / snap) * snap;
+        bool snapEnabled = !(e.control || e.command) && snap > 0f;
         delta = Mathf.Max(delta, -segmentDragMinBeat);
 
-        if (Mathf.Approximately(delta, segmentDragAppliedDelta))
+        float targetStartBeat = segmentDragStartBeat + delta;
+        if (snapEnabled)
+            targetStartBeat = Mathf.Round(targetStartBeat / snap) * snap;
+        float totalStep = targetStartBeat - segmentDragStartBeat;
+
+        if (Mathf.Approximately(totalStep, segmentDragAppliedDelta))
             return;
 
         if (!segmentDragRecorded)
@@ -748,9 +752,9 @@ public partial class ChartTimelineWindow
             segmentDragRecorded = true;
         }
 
-        float step = delta - segmentDragAppliedDelta;
+        float step = totalStep - segmentDragAppliedDelta;
 
-        segmentDragSegment.startBeat = segmentDragStartBeat + delta;
+        segmentDragSegment.startBeat = targetStartBeat;
 
         foreach (NodeMarker marker in segmentDragNodes)
         {
@@ -764,7 +768,7 @@ public partial class ChartTimelineWindow
                 vfx.beat += step;
         }
 
-        segmentDragAppliedDelta = delta;
+        segmentDragAppliedDelta = totalStep;
         segmentDragChanged = true;
         targetPlayer.MarkDirty();
     }

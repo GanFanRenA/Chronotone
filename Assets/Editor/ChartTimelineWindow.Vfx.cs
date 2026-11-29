@@ -494,15 +494,22 @@ public partial class ChartTimelineWindow
         StageVfxEvent evt = events[vfxDragIndex];
         float mouseBeat = ScreenXToBeatVfx(e.mousePosition.x, rect);
         float delta = mouseBeat - vfxDragMouseStartBeat;
-        if (!(e.control || e.command) && snap > 0f)
-            delta = Mathf.Round(delta / snap) * snap;
 
         float newBeat = evt.beat;
         float newDuration = evt.durationBeats;
         if (vfxDragResize)
+        {
+            if (!(e.control || e.command) && snap > 0f)
+                delta = Mathf.Round(delta / snap) * snap;
             newDuration = Mathf.Max(0f, vfxDragStartDurationBeats + delta);
+        }
         else
-            newBeat = Mathf.Max(0f, vfxDragStartBeat + delta);
+        {
+            newBeat = vfxDragStartBeat + delta;
+            if (!(e.control || e.command) && snap > 0f)
+                newBeat = Mathf.Round(newBeat / snap) * snap;
+            newBeat = Mathf.Max(0f, newBeat);
+        }
 
         if (Mathf.Approximately(evt.beat, newBeat) &&
             Mathf.Approximately(evt.durationBeats, newDuration))

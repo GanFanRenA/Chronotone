@@ -360,10 +360,7 @@ public partial class ChartTimelineWindow
     {
         float mouseBeat = scrollBeat + (e.mousePosition.x - trackRect.x) / pixelsPerBeat;
         float delta = mouseBeat - dragMouseStartBeat;
-
-        if (!(e.control || e.command) && snap > 0f)
-            delta = Mathf.Round(delta / snap) * snap;
-
+        bool snapEnabled = !(e.control || e.command) && snap > 0f;
         delta = Mathf.Max(delta, -dragMinBeat);
 
         NodeMarker[] markers = GetMarkers();
@@ -371,6 +368,8 @@ public partial class ChartTimelineWindow
         {
             if (kv.Key == null) continue;
             float newBeat = kv.Value + delta;
+            if (snapEnabled)
+                newBeat = Mathf.Round(newBeat / snap) * snap;
             if (FindMarkerAtBeat(newBeat, markers, true) != null)
             {
                 if (!duplicateDragNotificationShown)
@@ -386,6 +385,8 @@ public partial class ChartTimelineWindow
         {
             if (kv.Key == null) continue;
             float newBeat = kv.Value + delta;
+            if (snapEnabled)
+                newBeat = Mathf.Round(newBeat / snap) * snap;
             if (!Mathf.Approximately(kv.Key.beat, newBeat))
             {
                 kv.Key.beat = newBeat;

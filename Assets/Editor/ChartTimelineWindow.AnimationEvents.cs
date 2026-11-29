@@ -849,19 +849,22 @@ public partial class ChartTimelineWindow
     {
         float mouseBeat = ScreenXToBeat(e.mousePosition.x, laneRect);
         float delta = mouseBeat - animMoveMouseStartBeat;
-        if (!(e.control || e.command) && snap > 0f)
-            delta = Mathf.Round(delta / snap) * snap;
+        bool snapEnabled = !(e.control || e.command) && snap > 0f;
         delta = Mathf.Max(delta, -animMoveMinBeat);
 
         foreach (AnimationComponentTarget target in animationMoveTargets)
         {
             foreach (AnimationBeatField field in target.Fields)
             {
-                field.Beat.floatValue = Mathf.Max(0f, field.StartBeat + delta);
+                float startBeat = field.StartBeat + delta;
+                if (snapEnabled)
+                    startBeat = Mathf.Round(startBeat / snap) * snap;
+                float displacement = startBeat - field.StartBeat;
+                field.Beat.floatValue = Mathf.Max(0f, startBeat);
                 if (field.EndBeat != null)
                 {
                     field.EndBeat.floatValue =
-                        Mathf.Max(0f, field.StartEndBeat + delta);
+                        Mathf.Max(0f, field.StartEndBeat + displacement);
                 }
             }
 

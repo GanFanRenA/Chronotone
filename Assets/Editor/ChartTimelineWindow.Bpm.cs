@@ -349,10 +349,11 @@ public partial class ChartTimelineWindow
 
         float mouseBeat = ScreenXToBeat(e.mousePosition.x, rect);
         float delta = mouseBeat - bpmDragMouseStartBeat;
+        float newBeat = bpmDragStartBeat + delta;
         if (!(e.control || e.command) && snap > 0f)
-            delta = Mathf.Round(delta / snap) * snap;
+            newBeat = Mathf.Round(newBeat / snap) * snap;
 
-        float newBeat = Mathf.Clamp(bpmDragStartBeat + delta, bpmDragMinBeat, bpmDragMaxBeat);
+        newBeat = Mathf.Clamp(newBeat, bpmDragMinBeat, bpmDragMaxBeat);
         if (Mathf.Approximately(segments[bpmDragIndex].beat, newBeat))
             return;
 
