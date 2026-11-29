@@ -49,8 +49,8 @@ public partial class ChartTimelineWindow : EditorWindow
     private const int ClickSourcePoolSize = 8;
     private const float ClickSourceReleaseMargin = 0.05f;
     private const int BeatMarkMaxLoops = 5;
-    private static readonly string[] SnapLabels = { "1", "1/2", "1/4", "1/8", "1/16", "1/32", "关" };
-    private static readonly float[] SnapValues = { 1f, 0.5f, 0.25f, 0.125f, 0.0625f, 0.03125f, 0f };
+    private const int MinSnapDivisions = 1;
+    private const int MaxSnapDivisions = 32;
     private static readonly GUIContent OffsetLabel =
         new GUIContent("铺面偏移", "铺面偏移，单位是毫秒；每个谱面单独设置。正值让谱面整体晚于音乐。");
     private static readonly GUIContent PlaybackSpeedLabel =
@@ -94,6 +94,17 @@ public partial class ChartTimelineWindow : EditorWindow
     private float MinScrollBeat =>
         -RedAxisLeftInsetPixels / pixelsPerBeat;
 
+    /// <summary>吸附的分母 N：每个 beat 分成 N 份，步长 = 1/N；范围 1..32。</summary>
+    private int SnapDivisions
+    {
+        get => Mathf.Clamp(
+            Mathf.RoundToInt(1f / snap),
+            MinSnapDivisions,
+            MaxSnapDivisions);
+        set => snap = 1f / Mathf.Clamp(
+            value, MinSnapDivisions, MaxSnapDivisions);
+    }
+
     [MenuItem("Window/Rhythm/Chart Timeline")]
     public static void Open() => GetWindow<ChartTimelineWindow>("Chart Timeline");
 
@@ -101,6 +112,9 @@ public partial class ChartTimelineWindow : EditorWindow
     {
         titleContent = new GUIContent("Chart Timeline");
         minSize = new Vector2(400, 280);
+        // 吸附不再提供「关」；把旧版保存的 0 迁移为按整拍吸附（N=1）。
+        if (snap <= 0f)
+            snap = 1f;
         NodeAppearanceSet.Changed -= OnNodeAppearanceChanged;
         NodeAppearanceSet.Changed += OnNodeAppearanceChanged;
         NodeMarker.EditorChanged -= OnNodeMarkerChanged;

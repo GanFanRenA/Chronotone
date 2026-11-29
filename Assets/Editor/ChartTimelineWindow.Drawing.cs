@@ -152,9 +152,31 @@ public partial class ChartTimelineWindow
         PreparePreviewClip();
 
         GUILayout.Label("吸附", GUILayout.Width(28));
-        int current = Mathf.Max(0, System.Array.IndexOf(SnapValues, snap));
-        int next = EditorGUILayout.Popup(current, SnapLabels, GUILayout.Width(48));
-        if (next != current) snap = SnapValues[next];
+        int divisions = SnapDivisions;
+        EditorGUI.BeginChangeCheck();
+        int newDivisions = EditorGUILayout.DelayedIntField(
+            divisions, GUILayout.Width(30));
+        if (EditorGUI.EndChangeCheck())
+        {
+            SnapDivisions = newDivisions;
+            divisions = SnapDivisions;
+        }
+
+        if (GUILayout.Button(
+                new GUIContent("+1", "吸附分母 +1"),
+                EditorStyles.miniButton,
+                GUILayout.Width(24)))
+        {
+            SnapDivisions = divisions + 1;
+        }
+
+        if (GUILayout.Button(
+                new GUIContent("-1", "吸附分母 -1"),
+                EditorStyles.miniButton,
+                GUILayout.Width(24)))
+        {
+            SnapDivisions = divisions - 1;
+        }
 
         GUILayout.Space(8);
         EditorGUI.BeginDisabledGroup(!playing && !CanPlay());
@@ -308,7 +330,8 @@ public partial class ChartTimelineWindow
             GUI.Label(new Rect(x + 3, rect.y + 2, 80, 16), b.ToString("0.##"), EditorStyles.miniLabel);
         }
 
-        float minorStep = majorStep / 4f;
+        // 小点按吸附细分：每个 beat 之间 N-1 个小点。
+        float minorStep = snap;
         if (minorStep * pixelsPerBeat >= 6f)
         {
             float firstMinor = Mathf.Floor(startBeat / minorStep) * minorStep;
