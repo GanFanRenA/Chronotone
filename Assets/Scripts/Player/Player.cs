@@ -238,7 +238,7 @@ public class Player : MonoBehaviour
         if (playbackStartNodeIndex < 0 && playbackStartBeat <= 0f)
         {
             playbackStartPosition = OriginalPosition;
-            playbackStartSongTime = -chartPlayer.GlobalOffsetSeconds;
+            playbackStartSongTime = -chartPlayer.TotalOffsetSeconds;
             audioSeconds = 0d;
         }
         else
@@ -246,7 +246,7 @@ public class Player : MonoBehaviour
             playbackStartSongTime = startSongTime;
             playbackStartPosition = ResolvePlaybackStartPosition();
 
-            audioSeconds = startSongTime + chartPlayer.GlobalOffsetSeconds;
+            audioSeconds = startSongTime + chartPlayer.TotalOffsetSeconds;
             double maxAudioSeconds =
                 Math.Max(0d, audioSource.clip.length - 0.001d);
             if (audioSeconds < 0d || audioSeconds > maxAudioSeconds)
@@ -264,7 +264,7 @@ public class Player : MonoBehaviour
             playbackStartBeat <= 0f
                 ? songClock.Schedule(
                     ScheduleLead,
-                    chartPlayer.GlobalOffsetSeconds)
+                    chartPlayer.TotalOffsetSeconds)
                 : songClock.Seek(
                     ScheduleLead,
                     playbackStartSongTime);
@@ -715,7 +715,7 @@ public class Player : MonoBehaviour
 
         float maxAudioSeconds = Mathf.Max(
             0f,
-            clip.length - 0.001f - chartPlayer.GlobalOffsetSeconds);
+            clip.length - 0.001f - chartPlayer.TotalOffsetSeconds);
         float maxBeat = chartPlayer.BpmTimeline.SecondsToBeat(maxAudioSeconds);
         float clampedBeat = Mathf.Clamp(
             playbackStartBeat,
@@ -778,7 +778,7 @@ public class Player : MonoBehaviour
 
         var baseline = new ChartMotionTimeline(
             OriginalPosition,
-            -chartPlayer.GlobalOffsetSeconds,
+            -chartPlayer.TotalOffsetSeconds,
             nodes,
             chartPlayer.BpmTimeline);
         return baseline.Sample(
@@ -828,7 +828,7 @@ public class Player : MonoBehaviour
         double checkpointSongTime = rewindCheckpointSongTime;
 
         double audioSeconds =
-            checkpointSongTime + chartPlayer.GlobalOffsetSeconds;
+            checkpointSongTime + chartPlayer.TotalOffsetSeconds;
         double maxAudioSeconds = Math.Max(0d, audioSource.clip.length - 0.001d);
         audioSeconds = Math.Max(0d, Math.Min(audioSeconds, maxAudioSeconds));
 

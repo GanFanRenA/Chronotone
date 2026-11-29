@@ -200,28 +200,26 @@ public partial class ChartTimelineWindow
         GUILayout.BeginHorizontal(EditorStyles.toolbar);
         EditorGUI.BeginDisabledGroup(targetPlayer == null);
 
-        GUILayout.Label(OffsetLabel, EditorStyles.miniLabel, GUILayout.Width(40));
-        GameSettingsSO settings = targetPlayer != null
-            ? targetPlayer.GameSettings
-            : null;
-        float currentOffset = settings != null
-            ? settings.GlobalOffsetSeconds
-            : 0f;
+        GUILayout.Label(OffsetLabel, EditorStyles.miniLabel, GUILayout.Width(64));
+        int currentOffset = targetPlayer != null
+            ? targetPlayer.ChartOffsetMilliseconds
+            : 0;
 
         EditorGUI.BeginChangeCheck();
-        float newOffset = EditorGUILayout.DelayedFloatField(currentOffset, GUILayout.Width(62));
-        if (EditorGUI.EndChangeCheck() && settings != null)
+        int newOffset = EditorGUILayout.DelayedIntField(
+            currentOffset, GUILayout.Width(62));
+        if (EditorGUI.EndChangeCheck() && targetPlayer != null)
         {
-            Undo.RecordObject(settings, "Change Global Offset");
-            settings.GlobalOffsetSeconds = newOffset;
-            EditorUtility.SetDirty(settings);
+            Undo.RecordObject(targetPlayer, "Change Chart Offset");
+            targetPlayer.ChartOffsetMilliseconds = newOffset;
+            EditorUtility.SetDirty(targetPlayer);
             currentOffset = newOffset;
             if (playing)
                 RescheduleClicks();
         }
 
         GUILayout.Label(
-            $"{currentOffset * 1000f:+0.0;-0.0;0} ms",
+            $"{currentOffset:+0;-0;0} ms",
             EditorStyles.miniLabel,
             GUILayout.Width(54));
 

@@ -22,7 +22,7 @@ public sealed class ChartSongInfo
 {
     public string id;
     public string clip;
-    public float globalOffsetSeconds;
+    public int chartOffsetMilliseconds;
 }
 
 /// <summary>BPM 时间轴的一段，与 BpmSegment 对应。首段 beat 必须为 0。</summary>

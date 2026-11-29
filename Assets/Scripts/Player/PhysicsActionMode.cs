@@ -796,7 +796,7 @@ public sealed class PhysicsActionMode : PlayerActionMode
         PerfectRouteSample first = perfectRoute.Samples[0];
         bool anchorMatches =
             System.Math.Abs(
-                first.Time + Player.chartPlayer.GlobalOffsetSeconds) <=
+                first.Time + Player.chartPlayer.TotalOffsetSeconds) <=
             0.00001d &&
             Vector2.SqrMagnitude(
                 first.Position - Player.OriginalPosition) <=

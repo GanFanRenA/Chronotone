@@ -28,8 +28,11 @@ public sealed class GameSettingsSO : ScriptableObject
 
     [Header("Playback")]
     [SerializeField, Min(0f)] private float scheduleLeadSeconds = 0.15f;
-    [Tooltip("全局音画偏移，单位为秒。正值让谱面整体晚于音乐。")]
-    [SerializeField] private float globalOffsetSeconds;
+
+    [Header("Offset")]
+    [Tooltip("设备偏移（音频/输入延迟补偿），单位为毫秒；对全部谱面生效。正值让谱面整体晚于音乐。")]
+    [SerializeField, Range(-300, 500)]
+    private int deviceOffsetMilliseconds;
 
     [Header("Death Rewind")]
     [SerializeField, Min(0f)] private float respawnDelaySeconds = 0.35f;
@@ -92,11 +95,14 @@ public sealed class GameSettingsSO : ScriptableObject
     }
 
     public float ScheduleLeadSeconds => scheduleLeadSeconds;
-    public float GlobalOffsetSeconds
+
+    public int DeviceOffsetMilliseconds
     {
-        get => globalOffsetSeconds;
-        set => globalOffsetSeconds = value;
+        get => deviceOffsetMilliseconds;
+        set => deviceOffsetMilliseconds = Mathf.Clamp(value, -300, 500);
     }
+
+    public float DeviceOffsetSeconds => deviceOffsetMilliseconds / 1000f;
     public float RespawnDelaySeconds => respawnDelaySeconds;
     public float RewindDurationSeconds => rewindDurationSeconds;
     public int MotionSamplesPerSecond => motionSamplesPerSecond;
@@ -178,6 +184,8 @@ public sealed class GameSettingsSO : ScriptableObject
             autoPlayLimit);
 
         scheduleLeadSeconds = Mathf.Max(0f, scheduleLeadSeconds);
+        deviceOffsetMilliseconds = Mathf.Clamp(
+            deviceOffsetMilliseconds, -300, 500);
 
         respawnDelaySeconds = Mathf.Max(0f, respawnDelaySeconds);
         rewindDurationSeconds =

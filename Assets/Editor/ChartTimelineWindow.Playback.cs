@@ -37,7 +37,7 @@ public partial class ChartTimelineWindow
             }
 
             previewSource.pitch = playbackSpeed;
-            float chartSeconds = previewSource.time - targetPlayer.GlobalOffsetSeconds;
+            float chartSeconds = previewSource.time - targetPlayer.TotalOffsetSeconds;
             playheadBeat = targetPlayer.BpmTimeline.SecondsToBeat(
                 Mathf.Max(0f, chartSeconds));
         }
@@ -84,7 +84,7 @@ public partial class ChartTimelineWindow
 
             float chartSeconds =
                 previewSource.time -
-                targetPlayer.GlobalOffsetSeconds;
+                targetPlayer.TotalOffsetSeconds;
             return timeline.SecondsToBeat(
                 Mathf.Max(0f, chartSeconds));
         }
@@ -123,7 +123,7 @@ public partial class ChartTimelineWindow
 
             float audioSeconds =
                 targetPlayer.BpmTimeline.BeatToSeconds(playbackAnchorBeat) +
-                targetPlayer.GlobalOffsetSeconds;
+                targetPlayer.TotalOffsetSeconds;
             float clampedAudioSeconds = Mathf.Clamp(
                 audioSeconds,
                 0f,
@@ -134,7 +134,7 @@ public partial class ChartTimelineWindow
                     Mathf.Max(
                         0f,
                         clampedAudioSeconds -
-                        targetPlayer.GlobalOffsetSeconds));
+                        targetPlayer.TotalOffsetSeconds));
             playStartDspTime = AudioSettings.dspTime + PlaybackLeadTime;
             previewSource.PlayScheduled(playStartDspTime);
             clickAnchorPosition = clampedAudioSeconds;
@@ -426,7 +426,7 @@ public partial class ChartTimelineWindow
 
         float position = timeline.BeatToSeconds(beat);
         if (playbackUsesAudio)
-            position += targetPlayer.GlobalOffsetSeconds;
+            position += targetPlayer.TotalOffsetSeconds;
 
         return clickAnchorDspTime + (position - clickAnchorPosition) / speed;
     }

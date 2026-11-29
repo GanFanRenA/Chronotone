@@ -11,6 +11,10 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     [SerializeField] private AudioClip clip;
     [SerializeField] private BpmTimeline bpmTimeline = new BpmTimeline();
 
+    [Header("Offset")]
+    [Tooltip("铺面偏移，单位为毫秒；每个谱面单独设置。正值让该谱面整体晚于音乐。")]
+    [SerializeField] private int chartOffsetMilliseconds;
+
     [Header("Baked")]
     [Tooltip("烘焙产物资产。由 “Bake Stage” 生成，场景/预制体实例里只保存这一个引用。" +
              "不要把上万条采样直接序列化在组件上，否则 Unity 会写成逐元素覆盖，打开场景极慢。")]
@@ -55,7 +59,18 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     public AudioClip Clip => clip;
     public BpmTimeline BpmTimeline => bpmTimeline;
 
-    public float GlobalOffsetSeconds => GameSettings.GlobalOffsetSeconds;
+    public int ChartOffsetMilliseconds
+    {
+        get => chartOffsetMilliseconds;
+        set => chartOffsetMilliseconds = value;
+    }
+
+    public float DeviceOffsetSeconds => GameSettings.DeviceOffsetSeconds;
+    public float ChartOffsetSeconds => chartOffsetMilliseconds / 1000f;
+
+    /// <summary>设备偏移 + 铺面偏移，单位为秒；正值让谱面整体晚于音乐。</summary>
+    public float TotalOffsetSeconds =>
+        DeviceOffsetSeconds + ChartOffsetSeconds;
 
     public BakedStageData BakedData => bakedData;
     public IReadOnlyList<NodeData> Nodes =>
@@ -485,7 +500,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             return false;
         }
 
-        double startSongTime = -GlobalOffsetSeconds;
+        double startSongTime = -TotalOffsetSeconds;
         double endSongTime = startSongTime;
         for (int i = 0; i < nodes.Count; i++)
         {
@@ -502,7 +517,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         {
             endSongTime = System.Math.Max(
                 endSongTime,
-                clip.length - GlobalOffsetSeconds);
+                clip.length - TotalOffsetSeconds);
         }
 
         endSongTime += Mathf.Max(1f, Time.fixedDeltaTime * 2f);

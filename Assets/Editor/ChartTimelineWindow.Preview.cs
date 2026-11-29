@@ -238,8 +238,8 @@ public partial class ChartTimelineWindow
             return null;
         }
 
-        double chartOffset =
-            targetPlayer.GlobalOffsetSeconds;
+        double totalOffset =
+            targetPlayer.TotalOffsetSeconds;
         float uprightAngle =
             player.transform.localEulerAngles.z;
         int nodeSignature = ComputeRouteNodeSignature(markers);
@@ -283,14 +283,14 @@ public partial class ChartTimelineWindow
             Mathf.Approximately(
                 cachedRouteFixedDeltaTime,
                 Time.fixedDeltaTime) &&
-            System.Math.Abs(cachedRouteOffset - chartOffset) <=
+            System.Math.Abs(cachedRouteOffset - totalOffset) <=
             0.000001d)
         {
             return cachedEditorPerfectRoute;
         }
 
         var nodes = new List<NodeData>(markers.Length);
-        double endSongTime = -chartOffset;
+        double endSongTime = -totalOffset;
         foreach (NodeMarker marker in markers)
         {
             if (marker == null)
@@ -326,7 +326,7 @@ public partial class ChartTimelineWindow
             targetPlayer.gameObject.scene.GetRootGameObjects());
         cachedEditorPerfectRoute = PerfectRouteBuilder.Build(
             player.transform.position,
-            -chartOffset,
+            -totalOffset,
             nodes,
             targetPlayer.BpmTimeline,
             config,
@@ -351,7 +351,7 @@ public partial class ChartTimelineWindow
         cachedRouteGroundProbeDistance =
             physicsMode.GroundProbeDistance;
         cachedRouteFixedDeltaTime = Time.fixedDeltaTime;
-        cachedRouteOffset = chartOffset;
+        cachedRouteOffset = totalOffset;
         cachedRouteMarkerCount = markers.Length;
         cachedRouteNodeSignature = nodeSignature;
         editorPerfectRouteDirty = false;

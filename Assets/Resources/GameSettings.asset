@@ -15,10 +15,10 @@ MonoBehaviour:
   perfectWindowSeconds: 0.045
   greatWindowSeconds: 0.12
   badWindowSeconds: 0.24
-  autoModeEnabled: 0
+  autoModeEnabled: 1
   autoPlayOffsetMilliseconds: 0
   scheduleLeadSeconds: 0.15
-  globalOffsetSeconds: 0
+  deviceOffsetMilliseconds: 0
   respawnDelaySeconds: 0.35
   rewindDurationSeconds: 0.65
   motionSamplesPerSecond: 30
@@ -48,3 +48,4 @@ MonoBehaviour:
   shardSize: 13
   shardDistance: 74
   crossSize: {x: 64, y: 10}
+  judgementSuccessClip: {fileID: 8300000, guid: 4ef0308d782ff7148a75bd357fc0c909, type: 3}

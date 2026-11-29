@@ -9,7 +9,7 @@ using UnityEngine;
 /// <summary>
 /// 谱面 JSON 存档的导入导出：ChartDocument(JSON) ↔ 场景 NodeMarker + ChartPlayer 数据。
 /// 采用「覆盖式」：导入会清空现有节点 / 视效 / 节奏段并重建；烘焙产物会被清空，需重新 Bake Stage。
-/// 范围 = 节点 + BPM + 视效 + 节奏段 + 全局偏移；舞台动画事件与 Tilemap 几何留在场景，不纳入 JSON。
+/// 范围 = 节点 + BPM + 视效 + 节奏段 + 铺面偏移；舞台动画事件与 Tilemap 几何留在场景，不纳入 JSON。
 /// </summary>
 public static class ChartSerializer
 {
@@ -128,7 +128,7 @@ public static class ChartSerializer
             {
                 id = BuildDocumentId(player),
                 clip = player.Clip != null ? AssetDatabase.GetAssetPath(player.Clip) : null,
-                globalOffsetSeconds = player.GlobalOffsetSeconds
+                chartOffsetMilliseconds = player.ChartOffsetMilliseconds
             }
         };
 
@@ -466,13 +466,10 @@ public static class ChartSerializer
     {
         if (doc.song == null) return;
 
-        GameSettingsSO settings = player.GameSettings;
-        if (settings == null) return;
-
-        // 注意：当前全局偏移存在共享 GameSettings 资产里，导入会修改该资产。
-        Undo.RecordObject(settings, "Import Chart Offset");
-        settings.GlobalOffsetSeconds = doc.song.globalOffsetSeconds;
-        EditorUtility.SetDirty(settings);
+        // 铺面偏移属于每个谱面，存回 ChartPlayer 组件本身。
+        Undo.RecordObject(player, "Import Chart Offset");
+        player.ChartOffsetMilliseconds = doc.song.chartOffsetMilliseconds;
+        EditorUtility.SetDirty(player);
     }
 
     // ---------- 工具 ----------
