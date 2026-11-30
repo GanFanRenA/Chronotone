@@ -52,7 +52,7 @@ public partial class ChartTimelineWindow : EditorWindow
     private static readonly GUIContent OffsetLabel =
         new GUIContent("铺面偏移", "铺面偏移，单位是毫秒；每个谱面单独设置。正值让谱面整体晚于音乐。");
     private static readonly GUIContent PlaybackSpeedLabel =
-        new GUIContent("速度", "只调整时间轴试听速度，不改变游戏运行速度。范围 0.1–2.0。");
+        new GUIContent("倍速", "只调整时间轴试听速度，不改变游戏运行速度。可选 1 / 0.75 / 0.5 / 0.25 / 0.125。");
 
     private readonly List<NodeMarker> selection = new List<NodeMarker>();
     private readonly HashSet<NodeMarker> selectionLookup = new HashSet<NodeMarker>();

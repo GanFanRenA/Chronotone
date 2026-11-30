@@ -4,8 +4,10 @@ using UnityEngine;
 
 public partial class ChartTimelineWindow
 {
-    private const float MinPlaybackSpeed = 0.1f;
-    private const float MaxPlaybackSpeed = 2f;
+    private static readonly float[] PlaybackSpeedOptions =
+        { 1f, 0.75f, 0.5f, 0.25f, 0.125f };
+    private static readonly string[] PlaybackSpeedOptionLabels =
+        { "1", "0.75", "0.5", "0.25", "0.125" };
 
     private void DrawPlayhead(
         Rect rulerRect,
@@ -224,12 +226,13 @@ public partial class ChartTimelineWindow
         GUILayout.Space(4);
         GUILayout.Label(PlaybackSpeedLabel, EditorStyles.miniLabel, GUILayout.Width(28));
         float previousPlaybackSpeed = playbackSpeed;
-        playbackSpeed = GUILayout.HorizontalSlider(
-            NormalizePlaybackSpeed(playbackSpeed),
-            MinPlaybackSpeed,
-            MaxPlaybackSpeed,
-            GUILayout.Width(100));
-        playbackSpeed = NormalizePlaybackSpeed(playbackSpeed);
+        int speedIndex = IndexOfPlaybackSpeed(playbackSpeed);
+        int newSpeedIndex = EditorGUILayout.Popup(
+            speedIndex,
+            PlaybackSpeedOptionLabels,
+            EditorStyles.toolbarPopup,
+            GUILayout.Width(68));
+        playbackSpeed = PlaybackSpeedOptions[newSpeedIndex];
         if (!Mathf.Approximately(previousPlaybackSpeed, playbackSpeed))
         {
             float currentBeat =
@@ -242,7 +245,7 @@ public partial class ChartTimelineWindow
                 RescheduleClicks();
             }
         }
-        GUILayout.Label($"{playbackSpeed:0.0}x", EditorStyles.miniLabel, GUILayout.Width(36));
+        GUILayout.Label($"{playbackSpeed:0.###}x", EditorStyles.miniLabel, GUILayout.Width(44));
 
         GUILayout.Space(8);
         bool newPreviewEnabled = GUILayout.Toggle(
@@ -288,10 +291,21 @@ public partial class ChartTimelineWindow
         GUILayout.EndArea();
     }
 
-    private static float NormalizePlaybackSpeed(float value)
+    private static int IndexOfPlaybackSpeed(float speed)
     {
-        value = Mathf.Clamp(value, MinPlaybackSpeed, MaxPlaybackSpeed);
-        return Mathf.Floor(value * 10f + 0.5f) / 10f;
+        int best = 0;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < PlaybackSpeedOptions.Length; i++)
+        {
+            float distance = Mathf.Abs(PlaybackSpeedOptions[i] - speed);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+
+        return best;
     }
 
     private void DrawRuler(Rect rect)
