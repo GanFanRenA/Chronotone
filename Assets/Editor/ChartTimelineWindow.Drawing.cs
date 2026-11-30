@@ -13,6 +13,7 @@ public partial class ChartTimelineWindow
         Rect rulerRect,
         Rect waveformRect,
         Rect segmentRect,
+        Rect previewRect,
         Rect trackRect,
         Rect vfxRect,
         Rect animationRect)
@@ -21,6 +22,7 @@ public partial class ChartTimelineWindow
             rulerRect,
             waveformRect,
             segmentRect,
+            previewRect,
             trackRect,
             vfxRect,
             animationRect,
@@ -33,6 +35,7 @@ public partial class ChartTimelineWindow
                 rulerRect,
                 waveformRect,
                 segmentRect,
+                previewRect,
                 trackRect,
                 vfxRect,
                 animationRect,
@@ -45,6 +48,7 @@ public partial class ChartTimelineWindow
             rulerRect,
             waveformRect,
             segmentRect,
+            previewRect,
             trackRect,
             vfxRect,
             animationRect,
@@ -56,6 +60,7 @@ public partial class ChartTimelineWindow
         Rect rulerRect,
         Rect waveformRect,
         Rect segmentRect,
+        Rect previewRect,
         Rect trackRect,
         Rect vfxRect,
         Rect animationRect,
@@ -68,6 +73,7 @@ public partial class ChartTimelineWindow
         EditorGUI.DrawRect(new Rect(x - 1, rulerRect.y, 2, rulerRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, waveformRect.y, 2, waveformRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, segmentRect.y, 2, segmentRect.height), color);
+        EditorGUI.DrawRect(new Rect(x - 1, previewRect.y, 2, previewRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, trackRect.y, 2, trackRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, vfxRect.y, 2, vfxRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, animationRect.y, 2, animationRect.height), color);
@@ -174,7 +180,7 @@ public partial class ChartTimelineWindow
             targetPlayer == null ||
             EditorApplication.isPlayingOrWillChangePlaymode);
         if (GUILayout.Button(
-                new GUIContent("导入CSV", "导入每行一个 beat 数字的 CSV，并追加到当前谱面"),
+                new GUIContent("导入CSV", "导入每行一个 beat 数字的 CSV，作为预览参考节拍（不写入谱面）"),
                 EditorStyles.toolbarButton,
                 GUILayout.Width(64)))
         {
@@ -406,6 +412,15 @@ public partial class ChartTimelineWindow
     {
         float viewBeats = Mathf.Max(1f, position.width) / pixelsPerBeat;
         float maxBeat = markers.Length > 0 ? markers[markers.Length - 1].beat : 0f;
+        if (previewBeats != null)
+        {
+            foreach (float rawBeat in previewBeats)
+            {
+                float previewBeat = rawBeat + previewBeatOffset;
+                if (previewBeat > maxBeat)
+                    maxBeat = previewBeat;
+            }
+        }
         if (animationEvents != null && animationEvents.Count > 0)
         {
             foreach (StageAnimationEvent e in animationEvents)

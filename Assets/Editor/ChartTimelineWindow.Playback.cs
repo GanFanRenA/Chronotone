@@ -64,6 +64,7 @@ public partial class ChartTimelineWindow
                 playheadBeat - viewBeats * 0.2f);
 
         ExtendClickSchedule();
+        ExtendPreviewClickSchedule();
         RequestRepaint();
     }
 
@@ -154,7 +155,9 @@ public partial class ChartTimelineWindow
         clickAnchorDspTime = playStartDspTime;
         playing = true;
         scheduledClickBeat = playbackAnchorBeat;
+        scheduledPreviewClickBeat = playbackAnchorBeat;
         ExtendClickSchedule();
+        ExtendPreviewClickSchedule();
         RequestRepaint();
     }
 
@@ -339,6 +342,7 @@ public partial class ChartTimelineWindow
         for (int i = 0; i < clickSourceFreeAt.Count; i++)
             clickSourceFreeAt[i] = 0d;
         scheduledClickBeat = float.NegativeInfinity;
+        scheduledPreviewClickBeat = float.NegativeInfinity;
     }
 
     /// <summary>为即将到达的节点预排判定音效。每个点击音用独立的 AudioSource（池）调度，
@@ -418,6 +422,8 @@ public partial class ChartTimelineWindow
 
         float currentBeat = GetCurrentPlaybackBeat(playbackSpeed);
         scheduledClickBeat = currentBeat;
+        scheduledPreviewClickBeat = currentBeat;
         ExtendClickSchedule();
+        ExtendPreviewClickSchedule();
     }
 }

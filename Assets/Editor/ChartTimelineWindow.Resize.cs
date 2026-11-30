@@ -39,7 +39,8 @@ public partial class ChartTimelineWindow
         out float animationHeight)
     {
         float fixedHeight =
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight;
+            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight +
+            PreviewLaneVisibleHeight;
         float available = position.height - fixedHeight;
         float minAnimation = detailHeight > 0f ? 0f : MinAnimationLaneHeight;
 
@@ -194,7 +195,8 @@ public partial class ChartTimelineWindow
     {
         float delta = mouseY - resizeStartMouseY;
         float fixedHeight =
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight;
+            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight +
+            PreviewLaneVisibleHeight;
         float totalAvailable = position.height - fixedHeight;
         float minAnimation = detailHeight > 0f ? 0f : MinAnimationLaneHeight;
 

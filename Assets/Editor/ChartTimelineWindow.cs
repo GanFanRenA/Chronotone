@@ -236,6 +236,9 @@ public partial class ChartTimelineWindow : EditorWindow
         Rect segmentRect = new Rect(0, contentTop, position.width, SegmentLaneHeight);
         contentTop += SegmentLaneHeight;
 
+        Rect previewRect = new Rect(0, contentTop, position.width, PreviewLaneVisibleHeight);
+        contentTop += previewRect.height;
+
         Rect trackRect = new Rect(0, contentTop, position.width, nodeHeight);
         contentTop += nodeHeight;
 
@@ -253,11 +256,12 @@ public partial class ChartTimelineWindow : EditorWindow
         DrawRuler(rulerRect);
         DrawWaveformLane(waveformRect);
         DrawSegmentLane(segmentRect);
+        DrawPreviewLane(previewRect);
         DrawTrack(trackRect, markers);
         DrawVfxLane(vfxRect, vfxEvents);
         DrawAnimationLane(animationRect, animationEvents);
         DrawLaneDividers(waveformRect, trackRect, vfxRect);
-        DrawPlayhead(rulerRect, waveformRect, segmentRect, trackRect, vfxRect, animationRect);
+        DrawPlayhead(rulerRect, waveformRect, segmentRect, previewRect, trackRect, vfxRect, animationRect);
         DrawScrollbar(scrollRect, markers, animationEvents, vfxEvents);
         DrawBoxSelection();
 
@@ -265,6 +269,7 @@ public partial class ChartTimelineWindow : EditorWindow
         {
             HandleWaveformInput(waveformRect);
             HandleSegmentInput(segmentRect);
+            HandlePreviewLaneInput(previewRect);
             HandleInput(rulerRect, trackRect, scrollRect, markers);
             HandleVfxInput(vfxRect);
             HandleAnimationInput(animationRect);

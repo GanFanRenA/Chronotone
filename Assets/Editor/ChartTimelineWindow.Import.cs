@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
 
 public partial class ChartTimelineWindow
 {
+    /// <summary>导入 CSV 作为预览参考节拍（替换旧预览，不写入谱面，不创建场景节点）。</summary>
     private void ImportBeatsFromCsv()
     {
         if (targetPlayer == null) return;
@@ -21,7 +21,7 @@ public partial class ChartTimelineWindow
             return;
         }
 
-        string path = EditorUtility.OpenFilePanel("导入 Beat CSV", string.Empty, "csv");
+        string path = EditorUtility.OpenFilePanel("导入 Beat CSV（预览参考）", string.Empty, "csv");
         if (string.IsNullOrEmpty(path)) return;
 
         if (!TryReadBeatCsv(path, out List<float> beats, out string error))
@@ -30,44 +30,19 @@ public partial class ChartTimelineWindow
             return;
         }
 
-        NodeMarker prefab = targetPlayer.nodePrefab != null
-            ? targetPlayer.nodePrefab
-            : nodePrefab;
-        if (prefab == null)
-            prefab = AssetDatabase.LoadAssetAtPath<NodeMarker>(NodePrefabPath);
-        if (prefab == null)
-        {
-            EditorUtility.DisplayDialog(
-                "CSV 导入失败",
-                $"无法加载 Node Prefab：{NodePrefabPath}",
-                "确定");
-            return;
-        }
+        if (previewBeats == null)
+            previewBeats = new List<float>();
+        else
+            previewBeats.Clear();
+        previewBeats.AddRange(beats);
+        InvalidatePreviewBeatCache();
+        scheduledPreviewClickBeat = float.NegativeInfinity;
 
-        Transform root = targetPlayer.scanRoot != null
-            ? targetPlayer.scanRoot
-            : targetPlayer.transform;
-        NodeMarker[] existingMarkers =
-            root.GetComponentsInChildren<NodeMarker>(false);
-        if (TryFindDuplicateImportedBeat(
-                beats,
-                existingMarkers,
-                out float duplicateBeat,
-                out string conflictDescription))
-        {
-            EditorUtility.DisplayDialog(
-                "CSV 导入失败",
-                conflictDescription +
-                $"\nBeat {duplicateBeat:0.###} 已存在或重复，禁止双压。",
-                "确定");
-            return;
-        }
-
-        int createdCount = CreateImportedBeatNodes(beats, prefab);
         Debug.Log(
-            $"Chart Timeline: 已从 CSV 导入 {createdCount} 个 beat：" +
+            $"Chart Timeline: 已从 CSV 导入 {beats.Count} 个参考 beat（预览栏，不写入谱面）：" +
             $"{Path.GetFileName(path)}");
-        ShowNotification(new GUIContent($"已导入 {createdCount} 个 beat"));
+        ShowNotification(new GUIContent($"已导入 {beats.Count} 个参考 beat"));
+        RequestRepaint();
     }
 
     private static bool TryReadBeatCsv(
@@ -149,165 +124,5 @@ public partial class ChartTimelineWindow
         }
 
         return true;
-    }
-
-    private static bool TryFindDuplicateImportedBeat(
-        List<float> beats,
-        NodeMarker[] existingMarkers,
-        out float duplicateBeat,
-        out string conflictDescription)
-    {
-        duplicateBeat = 0f;
-        conflictDescription = string.Empty;
-
-        float[] sortedBeats = beats.OrderBy(beat => beat).ToArray();
-        for (int i = 1; i < sortedBeats.Length; i++)
-        {
-            if (Mathf.Abs(sortedBeats[i] - sortedBeats[i - 1]) >
-                DuplicateBeatEpsilon)
-            {
-                continue;
-            }
-
-            duplicateBeat = sortedBeats[i];
-            conflictDescription = "CSV 内包含相同 Beat。";
-            return true;
-        }
-
-        NodeMarker[] sortedMarkers = existingMarkers
-            .Where(marker => marker != null)
-            .OrderBy(marker => marker.beat)
-            .ToArray();
-        int markerIndex = 0;
-        foreach (float beat in sortedBeats)
-        {
-            while (markerIndex < sortedMarkers.Length &&
-                   sortedMarkers[markerIndex].beat <
-                   beat - DuplicateBeatEpsilon)
-            {
-                markerIndex++;
-            }
-
-            if (markerIndex < sortedMarkers.Length &&
-                Mathf.Abs(sortedMarkers[markerIndex].beat - beat) <=
-                DuplicateBeatEpsilon)
-            {
-                duplicateBeat = beat;
-                conflictDescription = "当前谱面中已经有相同 Beat 的节点。";
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private int CreateImportedBeatNodes(List<float> beats, NodeMarker prefab)
-    {
-        targetPlayer.EnsureNodeDataMigrated();
-
-        Transform root = targetPlayer.scanRoot != null
-            ? targetPlayer.scanRoot
-            : targetPlayer.transform;
-
-        NodeMarker[] existingMarkers = root.GetComponentsInChildren<NodeMarker>(false);
-        var nextOrderByBeat = new Dictionary<float, int>();
-        foreach (NodeMarker marker in existingMarkers)
-        {
-            if (marker == null) continue;
-            nextOrderByBeat.TryGetValue(marker.beat, out int nextOrder);
-            nextOrderByBeat[marker.beat] = Mathf.Max(nextOrder, marker.order + 1);
-        }
-
-        List<float> orderedBeats = beats
-            .Select((beat, sourceIndex) => new { beat, sourceIndex })
-            .OrderBy(item => item.beat)
-            .ThenBy(item => item.sourceIndex)
-            .Select(item => item.beat)
-            .ToList();
-
-        NodeMarker[] sortedExisting = existingMarkers
-            .Where(marker => marker != null)
-            .OrderBy(marker => marker.beat)
-            .ThenBy(marker => marker.order)
-            .ToArray();
-
-        Undo.IncrementCurrentGroup();
-        int undoGroup = Undo.GetCurrentGroup();
-        Undo.SetCurrentGroupName($"Import {orderedBeats.Count} Beats From CSV");
-
-        var importedMarkers = new List<NodeMarker>(orderedBeats.Count);
-        int existingCursor = 0;
-        NodeMarker previous = null;
-        foreach (float beat in orderedBeats)
-        {
-            while (existingCursor < sortedExisting.Length &&
-                   sortedExisting[existingCursor].beat <= beat)
-            {
-                previous = sortedExisting[existingCursor];
-                existingCursor++;
-            }
-
-            GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(
-                prefab.gameObject,
-                root);
-            if (go == null)
-            {
-                Debug.LogError($"Chart Timeline 无法实例化 Node Prefab：{prefab.name}");
-                break;
-            }
-
-            Undo.RegisterCreatedObjectUndo(go, "Import Beat From CSV");
-
-            NodeMarker marker = go.GetComponent<NodeMarker>();
-            marker.beat = beat;
-            nextOrderByBeat.TryGetValue(beat, out int order);
-            marker.order = order;
-            nextOrderByBeat[beat] = order + 1;
-            marker.action = previous != null
-                ? previous.action
-                : prefab.action;
-            marker.gravity = previous != null
-                ? previous.gravity
-                : prefab.gravity;
-            marker.auto = previous != null
-                ? previous.auto
-                : prefab.auto;
-            marker.visible = previous != null
-                ? previous.visible
-                : prefab.visible;
-            marker.strength = previous != null
-                ? previous.strength
-                : prefab.strength;
-            marker.ApplyAppearance(targetPlayer.ResolveNodeAppearanceSet());
-            marker.ApplyVisibility();
-
-            Vector3 position = previous != null ? previous.transform.position : root.position;
-            position.x = root.position.x;
-            marker.transform.position = position;
-
-            PrefabUtility.RecordPrefabInstancePropertyModifications(go);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(marker);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(marker.transform);
-            EditorUtility.SetDirty(marker);
-
-            importedMarkers.Add(marker);
-            previous = marker;
-        }
-
-        if (orderedBeats.Count > 0)
-            targetPlayer.UpdatePos(orderedBeats[0]);
-
-        Undo.CollapseUndoOperations(undoGroup);
-
-        targetPlayer.MarkDirty();
-        EditorUtility.SetDirty(targetPlayer);
-        InvalidateMarkers();
-
-        ReplaceSelection(importedMarkers);
-        SyncSelectionToUnity();
-        SceneView.RepaintAll();
-        RequestRepaint();
-
-        return importedMarkers.Count;
     }
 }
