@@ -2,6 +2,13 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
+[System.Serializable]
+public struct PreviewBeatEntry
+{
+    public float beat;
+    public int flag; // 1 = 黄色，0 = 蓝色
+}
+
 public partial class ChartTimelineWindow
 {
     private const float PreviewLaneHeaderHeight = 18f;
@@ -9,18 +16,23 @@ public partial class ChartTimelineWindow
     private const float PreviewLaneHeight =
         PreviewLaneHeaderHeight + PreviewLaneMarkerHeight;
 
-    /// <summary>预览参考节拍的颜色：只作节拍参考，用统一的浅青色区分正式节点。</summary>
-    private static readonly Color PreviewTickColor =
-        new Color(0.40f, 0.85f, 0.95f, 0.95f);
+    /// <summary>预览参考节拍颜色：flag=1 黄色，flag=0 蓝色。</summary>
+    private static readonly Color PreviewYellowColor =
+        new Color(1f, 0.84f, 0.25f, 0.95f);
+    private static readonly Color PreviewBlueColor =
+        new Color(0.35f, 0.62f, 1f, 0.95f);
 
-    [SerializeField] private List<float> previewBeats = new List<float>();
+    [SerializeField] private List<PreviewBeatEntry> previewBeats = new List<PreviewBeatEntry>();
     [SerializeField] private float previewBeatOffset;
     [SerializeField] private bool previewPlayJudgementSound = true;
 
     /// <summary>已为预览参考节拍预排判定音到的最晚有效拍（与 scheduledClickBeat 同域）。</summary>
     private float scheduledPreviewClickBeat = float.NegativeInfinity;
 
-    private List<float> cachedSortedPreviewBeats;
+    private List<PreviewBeatEntry> cachedSortedPreviewBeats;
+
+    private static Color PreviewColorForFlag(int flag) =>
+        flag == 1 ? PreviewYellowColor : PreviewBlueColor;
 
     private bool HasPreviewBeats =>
         previewBeats != null && previewBeats.Count > 0;
@@ -39,7 +51,7 @@ public partial class ChartTimelineWindow
     private void ClearPreviewBeats()
     {
         if (previewBeats == null)
-            previewBeats = new List<float>();
+            previewBeats = new List<PreviewBeatEntry>();
         else
             previewBeats.Clear();
 
@@ -48,15 +60,15 @@ public partial class ChartTimelineWindow
         RequestRepaint();
     }
 
-    private List<float> GetSortedPreviewBeats()
+    private List<PreviewBeatEntry> GetSortedPreviewBeats()
     {
         if (cachedSortedPreviewBeats != null)
             return cachedSortedPreviewBeats;
 
         cachedSortedPreviewBeats = previewBeats != null
-            ? new List<float>(previewBeats)
-            : new List<float>();
-        cachedSortedPreviewBeats.Sort();
+            ? new List<PreviewBeatEntry>(previewBeats)
+            : new List<PreviewBeatEntry>();
+        cachedSortedPreviewBeats.Sort((a, b) => a.beat.CompareTo(b.beat));
         return cachedSortedPreviewBeats;
     }
 
@@ -92,7 +104,10 @@ public partial class ChartTimelineWindow
         GUILayout.BeginHorizontal(EditorStyles.toolbar);
 
         GUILayout.Label("预览节点", EditorStyles.miniLabel, GUILayout.Width(56));
-        if (GUILayout.Button("导入CSV", EditorStyles.toolbarButton, GUILayout.Width(60)))
+        if (GUILayout.Button(
+                new GUIContent("导入CSV", "每行两个数字：beat 和 0/1（1=黄，0=蓝）"),
+                EditorStyles.toolbarButton,
+                GUILayout.Width(60)))
             ImportBeatsFromCsv();
         if (GUILayout.Button("清空", EditorStyles.toolbarButton, GUILayout.Width(40)))
             ClearPreviewBeats();
@@ -131,16 +146,16 @@ public partial class ChartTimelineWindow
         if (!HasPreviewBeats)
             return;
 
-        foreach (float rawBeat in previewBeats)
+        foreach (PreviewBeatEntry entry in previewBeats)
         {
-            float beat = rawBeat + previewBeatOffset;
+            float beat = entry.beat + previewBeatOffset;
             float x = content.x + (beat - scrollBeat) * pixelsPerBeat;
             if (x < -6f || x > content.x + content.width + 6f)
                 continue;
 
             EditorGUI.DrawRect(
                 new Rect(x - 1.5f, content.y + 2f, 3f, content.height - 4f),
-                PreviewTickColor);
+                PreviewColorForFlag(entry.flag));
         }
     }
 
@@ -171,11 +186,11 @@ public partial class ChartTimelineWindow
         double horizon = now + ClickScheduleLookaheadSeconds;
         float fromBeat = scheduledPreviewClickBeat + ClickTriggerEpsilon;
 
-        List<float> sorted = GetSortedPreviewBeats();
+        List<PreviewBeatEntry> sorted = GetSortedPreviewBeats();
 
         for (int i = 0; i < sorted.Count; i++)
         {
-            float beat = sorted[i] + previewBeatOffset;
+            float beat = sorted[i].beat + previewBeatOffset;
 
             if (loopEnabled && loopEndBeat > playStartBeat &&
                 beat >= loopEndBeat - ClickTriggerEpsilon)

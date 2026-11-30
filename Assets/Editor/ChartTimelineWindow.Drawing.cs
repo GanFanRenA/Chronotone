@@ -180,7 +180,7 @@ public partial class ChartTimelineWindow
             targetPlayer == null ||
             EditorApplication.isPlayingOrWillChangePlaymode);
         if (GUILayout.Button(
-                new GUIContent("导入CSV", "导入每行一个 beat 数字的 CSV，作为预览参考节拍（不写入谱面）"),
+                new GUIContent("导入CSV", "导入 CSV 作为预览参考节拍：每行两个数字 beat 和 0/1（1=黄，0=蓝），不写入谱面"),
                 EditorStyles.toolbarButton,
                 GUILayout.Width(64)))
         {
@@ -414,9 +414,9 @@ public partial class ChartTimelineWindow
         float maxBeat = markers.Length > 0 ? markers[markers.Length - 1].beat : 0f;
         if (previewBeats != null)
         {
-            foreach (float rawBeat in previewBeats)
+            foreach (PreviewBeatEntry entry in previewBeats)
             {
-                float previewBeat = rawBeat + previewBeatOffset;
+                float previewBeat = entry.beat + previewBeatOffset;
                 if (previewBeat > maxBeat)
                     maxBeat = previewBeat;
             }
