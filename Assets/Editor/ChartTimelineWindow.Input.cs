@@ -301,7 +301,7 @@ public partial class ChartTimelineWindow
         singleNoteMode = !singleNoteMode;
     }
 
-    /// <summary>单音模式：点击标尺，红轴=前一格吸附刻度、蓝轴=后一格，并立即播放。</summary>
+    /// <summary>单音模式：点击标尺，红轴=点击点前半格、蓝轴=点击点后半格（各为吸附的一半），并立即播放。</summary>
     private bool HandleSingleNoteRulerClick(Event e, Rect rulerRect)
     {
         float rawBeat = scrollBeat + (e.mousePosition.x - rulerRect.x) / pixelsPerBeat;
@@ -309,17 +309,18 @@ public partial class ChartTimelineWindow
             ? Mathf.Round(rawBeat / snap) * snap
             : rawBeat;
 
-        float prevBeat = snapped - snap;
+        float halfSnap = snap * 0.5f;
+        float prevBeat = snapped - halfSnap;
         if (prevBeat < 0f)
         {
-            // 缺少前一个刻度，不响应。
+            // 缺少前半个吸附，不响应。
             e.Use();
             RequestRepaint();
             return true;
         }
 
         playStartBeat = prevBeat;
-        loopEndBeat = snapped + snap;
+        loopEndBeat = snapped + halfSnap;
         loopEnabled = true;
         playheadBeat = playStartBeat;
         StartPlayback();

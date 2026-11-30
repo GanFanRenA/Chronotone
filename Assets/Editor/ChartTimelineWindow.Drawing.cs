@@ -276,7 +276,7 @@ public partial class ChartTimelineWindow
             singleNoteMode,
             new GUIContent(
                 "单音",
-                "单音模式 (K)：点击标尺，红轴=前一格、蓝轴=后一格并自动播放。"),
+                "单音模式 (K)：点击标尺，红轴=前1/2格、蓝轴=后1/2格并自动播放。"),
             EditorStyles.toolbarButton,
             GUILayout.Width(52));
         if (newSingleNoteMode != singleNoteMode)
