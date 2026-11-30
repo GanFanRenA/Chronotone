@@ -85,6 +85,8 @@ public partial class ChartTimelineWindow
                     }
                     rangeSelectionAnchor = hit;
                     BeginDrag(e, trackRect);
+                    if (singleNoteMode)
+                        AuditionAtBeat(hit.beat);
                 }
                 SyncSelectionToUnity();
                 e.Use(); RequestRepaint(); return;
@@ -301,7 +303,7 @@ public partial class ChartTimelineWindow
         singleNoteMode = !singleNoteMode;
     }
 
-    /// <summary>单音模式：点击标尺，红轴=点击点前半格、蓝轴=点击点后半格（各为吸附的一半），并立即播放。</summary>
+    /// <summary>单音模式：点击标尺，以吸附刻度为中间取 ±snap/2 的红蓝轴并立即播放。</summary>
     private bool HandleSingleNoteRulerClick(Event e, Rect rulerRect)
     {
         float rawBeat = scrollBeat + (e.mousePosition.x - rulerRect.x) / pixelsPerBeat;
@@ -309,24 +311,30 @@ public partial class ChartTimelineWindow
             ? Mathf.Round(rawBeat / snap) * snap
             : rawBeat;
 
-        float halfSnap = snap * 0.5f;
-        float prevBeat = snapped - halfSnap;
-        if (prevBeat < 0f)
-        {
-            // 缺少前半个吸附，不响应。
-            e.Use();
-            RequestRepaint();
-            return true;
-        }
-
-        playStartBeat = prevBeat;
-        loopEndBeat = snapped + halfSnap;
-        loopEnabled = true;
-        playheadBeat = playStartBeat;
-        StartPlayback();
+        AuditionAtBeat(snapped);
         e.Use();
         RequestRepaint();
         return true;
+    }
+
+    /// <summary>以给定 beat 为中间：红轴=beat-半个吸附、蓝轴=beat+半个吸附并播放；缺少前半个吸附则不响应。</summary>
+    private void AuditionAtBeat(float centerBeat)
+    {
+        float halfSnap = snap * 0.5f;
+        float prevBeat = centerBeat - halfSnap;
+        if (prevBeat < 0f)
+        {
+            // 缺少前半个吸附，不响应。
+            RequestRepaint();
+            return;
+        }
+
+        playStartBeat = prevBeat;
+        loopEndBeat = centerBeat + halfSnap;
+        loopEnabled = true;
+        playheadBeat = playStartBeat;
+        StartPlayback();
+        RequestRepaint();
     }
 
     private NodeMarker FindMarkerAt(NodeMarker[] markers, float mouseX, Rect trackRect)
