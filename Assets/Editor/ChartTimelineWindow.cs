@@ -25,12 +25,11 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private float playStartBeat;
     [SerializeField] private float loopEndBeat;
     [SerializeField] private bool loopEnabled;
-    [SerializeField] private List<float> beatMarks = new List<float>();
-    [SerializeField] private List<int> beatMarkLoopCounts = new List<int>();
     [SerializeField] private List<NodeClipboardEntry> clipboardNodes = new List<NodeClipboardEntry>();
     [SerializeField] private float playbackSpeed = 1f;
     [SerializeField] private NodeMarker nodePrefab;
     [SerializeField] private bool previewEnabled;
+    [SerializeField] private bool singleNoteMode;
 
     private const float ToolbarHeight = 54f;
     private const float RulerHeight = 32f;
@@ -48,7 +47,6 @@ public partial class ChartTimelineWindow : EditorWindow
     private const float ClickPastGraceSeconds = 0.05f;
     private const int ClickSourcePoolSize = 8;
     private const float ClickSourceReleaseMargin = 0.05f;
-    private const int BeatMarkMaxLoops = 5;
     private const int MinSnapDivisions = 1;
     private const int MaxSnapDivisions = 32;
     private static readonly GUIContent OffsetLabel =
@@ -260,7 +258,6 @@ public partial class ChartTimelineWindow : EditorWindow
         DrawAnimationLane(animationRect, animationEvents);
         DrawLaneDividers(waveformRect, trackRect, vfxRect);
         DrawPlayhead(rulerRect, waveformRect, segmentRect, trackRect, vfxRect, animationRect);
-        DrawBeatMarks(rulerRect, waveformRect, segmentRect, trackRect, vfxRect, animationRect);
         DrawScrollbar(scrollRect, markers, animationEvents, vfxEvents);
         DrawBoxSelection();
 

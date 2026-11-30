@@ -18,6 +18,12 @@ public partial class ChartTimelineWindow
 
         if (e.type == EventType.MouseDown && e.button == 0 && rulerRect.Contains(e.mousePosition))
         {
+            if (singleNoteMode)
+            {
+                if (HandleSingleNoteRulerClick(e, rulerRect))
+                    return;
+            }
+
             float newBeat = scrollBeat + (e.mousePosition.x - rulerRect.x) / pixelsPerBeat;
             if (snap > 0f) newBeat = Mathf.Round(newBeat / snap) * snap;
             playStartBeat = Mathf.Max(0f, newBeat);
@@ -202,8 +208,6 @@ public partial class ChartTimelineWindow
                 else DeleteSelection();
                 break;
             case KeyCode.Backspace:
-                if (beatMarks != null) beatMarks.Clear();
-                if (beatMarkLoopCounts != null) beatMarkLoopCounts.Clear();
                 loopEnabled = false;
                 RequestRepaint();
                 break;
@@ -250,7 +254,7 @@ public partial class ChartTimelineWindow
                 break;
             case KeyCode.K:
                 if (e.control || e.command || e.alt) return false;
-                AddBeatMarkAtPlayhead();
+                ToggleSingleNoteMode();
                 RequestRepaint();
                 break;
             case KeyCode.B:
@@ -292,17 +296,36 @@ public partial class ChartTimelineWindow
         return true;
     }
 
-    private void AddBeatMarkAtPlayhead()
+    private void ToggleSingleNoteMode()
     {
-        float beat = Mathf.Max(0f, playheadBeat);
+        singleNoteMode = !singleNoteMode;
+    }
 
-        if (beatMarks == null)
-            beatMarks = new List<float>();
-        if (beatMarkLoopCounts == null)
-            beatMarkLoopCounts = new List<int>();
+    /// <summary>单音模式：点击标尺，红轴=前一格吸附刻度、蓝轴=后一格，并立即播放。</summary>
+    private bool HandleSingleNoteRulerClick(Event e, Rect rulerRect)
+    {
+        float rawBeat = scrollBeat + (e.mousePosition.x - rulerRect.x) / pixelsPerBeat;
+        float snapped = snap > 0f
+            ? Mathf.Round(rawBeat / snap) * snap
+            : rawBeat;
 
-        beatMarks.Add(beat);
-        beatMarkLoopCounts.Add(0);
+        float prevBeat = snapped - snap;
+        if (prevBeat < 0f)
+        {
+            // 缺少前一个刻度，不响应。
+            e.Use();
+            RequestRepaint();
+            return true;
+        }
+
+        playStartBeat = prevBeat;
+        loopEndBeat = snapped + snap;
+        loopEnabled = true;
+        playheadBeat = playStartBeat;
+        StartPlayback();
+        e.Use();
+        RequestRepaint();
+        return true;
     }
 
     private NodeMarker FindMarkerAt(NodeMarker[] markers, float mouseX, Rect trackRect)
