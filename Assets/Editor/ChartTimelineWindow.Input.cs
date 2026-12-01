@@ -62,6 +62,7 @@ public partial class ChartTimelineWindow
             if (hit != null)
             {
                 boxSelectionBase.Clear();
+                ClearNonNodeSelections();
                 if (ctrl)
                 {
                     if (IsSelected(hit)) RemoveFromSelection(hit);
@@ -470,5 +471,8 @@ public partial class ChartTimelineWindow
             if (m.beat >= firstBeat && m.beat <= lastBeat)
                 AddToSelection(m);
         }
+
+        if (selection.Count > 0)
+            ClearNonNodeSelections();
     }
 }

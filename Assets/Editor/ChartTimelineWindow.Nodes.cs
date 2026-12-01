@@ -98,6 +98,17 @@ public partial class ChartTimelineWindow
         selectionLookup.Clear();
     }
 
+    /// <summary>
+    /// 节点成为当前选中后调用，清空节奏段 / BPM / 屏幕震动等其他轨道的选中态，
+    /// 避免按下 Delete 时优先级误判（例如删不掉节点、反而删掉其他轨道）。
+    /// </summary>
+    private void ClearNonNodeSelections()
+    {
+        selectedSegmentIndex = -1;
+        selectedBpmSegmentIndex = -1;
+        selectedVfxIndex = -1;
+    }
+
     private void ReplaceSelection(IEnumerable<NodeMarker> markers)
     {
         ClearSelection();
@@ -182,6 +193,7 @@ public partial class ChartTimelineWindow
         if (targetPlayer == null) return;
 
         ReplaceSelection(GetMarkers());
+        ClearNonNodeSelections();
         SyncSelectionToUnity();
         RequestRepaint();
         SceneView.RepaintAll();
@@ -552,6 +564,7 @@ public partial class ChartTimelineWindow
 
         if (newSelection.Count > 0)
         {
+            ClearNonNodeSelections();
             float minBeat = newSelection.Min(m => m.beat);
             float viewBeats = Mathf.Max(1f, position.width) / pixelsPerBeat;
             if (minBeat < scrollBeat || minBeat > scrollBeat + viewBeats * 0.8f)
