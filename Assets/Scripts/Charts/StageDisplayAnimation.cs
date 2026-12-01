@@ -5,8 +5,7 @@ using UnityEngine.Tilemaps;
 /// <summary>
 /// 场景「显示」动画组件（动画组件系列之一）。
 /// 按 beat 定时对目标做淡入 / 淡出，只改透明度（Tilemap.color / SpriteRenderer.color），
-/// 从头到尾不改变碰撞体，也不参与 StageSceneController 的物理在场调度。
-/// Platform 的碰撞开关由 StageSceneController 的硬切换事件与飞入飞出动画负责。
+/// 从头到尾不改变碰撞体；Platform 的碰撞开关由 StageFlyAnimation 自行门控。
 ///
 /// 目标与时间源全部自动获取，不在 Inspector 暴露：
 /// - 目标：优先本物体、其次子物体上的 Tilemap / SpriteRenderer。

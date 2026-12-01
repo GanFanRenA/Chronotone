@@ -4,9 +4,8 @@ using UnityEngine;
 /// <summary>动画事件大类，用于 Chart Timeline 上色与图例。</summary>
 public enum StageAnimationEventKind
 {
-    LayerVisibility = 0,
-    Fade = 1,
-    Fly = 2
+    Fade = 0,
+    Fly = 1
 }
 
 /// <summary>

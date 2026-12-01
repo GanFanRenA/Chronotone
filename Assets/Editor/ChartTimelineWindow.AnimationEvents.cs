@@ -16,8 +16,6 @@ public partial class ChartTimelineWindow
     private const float AnimationWheelScrollSpeed = 40f;
     private const float AnimationDragThreshold = 3f;
 
-    private static readonly Color LayerVisibilityColor =
-        new Color(0.45f, 0.85f, 1f);
     private static readonly Color FadeColor =
         new Color(0.35f, 0.95f, 0.55f);
     private static readonly Color FlyColor =
@@ -77,31 +75,6 @@ public partial class ChartTimelineWindow
         public SerializedObject Serialized;
         public readonly List<AnimationBeatField> Fields =
             new List<AnimationBeatField>();
-    }
-
-    private sealed class VisibilityBindingKey
-    {
-        public readonly int ControllerId;
-        public readonly string LayerId;
-
-        public VisibilityBindingKey(int controllerId, string layerId)
-        {
-            ControllerId = controllerId;
-            LayerId = layerId;
-        }
-
-        public override bool Equals(object obj)
-        {
-            return obj is VisibilityBindingKey other &&
-                   other.ControllerId == ControllerId &&
-                   string.Equals(other.LayerId, LayerId, System.StringComparison.Ordinal);
-        }
-
-        public override int GetHashCode()
-        {
-            return ControllerId * 397 ^
-                   (LayerId != null ? LayerId.GetHashCode() : 0);
-        }
     }
 
     // ---- 事件收集 ----
@@ -393,12 +366,11 @@ public partial class ChartTimelineWindow
     private void DrawAnimationLegend(Rect header)
     {
         float y = header.y + 2f;
-        DrawLegendItem(4f, y, LayerVisibilityColor, "显隐", 34f);
-        DrawLegendItem(46f, y, FadeColor, "淡入/淡出", 64f);
-        DrawLegendItem(122f, y, FlyColor, "飞入/飞出", 64f);
+        DrawLegendItem(4f, y, FadeColor, "淡入/淡出", 64f);
+        DrawLegendItem(80f, y, FlyColor, "飞入/飞出", 64f);
         GUI.Label(
-            new Rect(194f, y, header.width - 198f, 14f),
-            "单击拖动 · 双击跳转 · ctrl多选 · 右键添加显隐",
+            new Rect(152f, y, header.width - 156f, 14f),
+            "单击拖动 · 双击跳转 · ctrl多选",
             EditorStyles.miniLabel);
     }
 
@@ -440,7 +412,7 @@ public partial class ChartTimelineWindow
             case StageAnimationEventKind.Fly:
                 return FlyColor;
             default:
-                return LayerVisibilityColor;
+                return Color.white;
         }
     }
 
@@ -516,16 +488,6 @@ public partial class ChartTimelineWindow
 
             if (HandleTimelineWheel(e, laneRect))
                 return;
-        }
-
-        bool rightClick =
-            e.type == EventType.ContextClick ||
-            (e.type == EventType.MouseDown && e.button == 1);
-        if (rightClick && laneRect.Contains(e.mousePosition))
-        {
-            ShowAnimationContextMenu(laneRect, e.mousePosition);
-            e.Use();
-            return;
         }
 
         if (e.type == EventType.MouseDown && e.button == 0 &&
@@ -932,8 +894,6 @@ public partial class ChartTimelineWindow
                     return gameObject.GetComponent<StageFlyAnimation>();
                 case StageAnimationEventKind.Fade:
                     return gameObject.GetComponent<StageDisplayAnimation>();
-                case StageAnimationEventKind.LayerVisibility:
-                    return gameObject.GetComponent<StageSceneController>();
                 default:
                     return null;
             }
@@ -966,21 +926,6 @@ public partial class ChartTimelineWindow
                     return CreateBeatField(serialized, "fadeOutStartBeat", null);
                 return null;
 
-            case StageAnimationEventKind.LayerVisibility:
-            {
-                int index = FindVisibilityEventIndex(serialized, evt);
-                if (index < 0)
-                    return null;
-
-                SerializedProperty beat = serialized
-                    .FindProperty("visibilityEvents")
-                    .GetArrayElementAtIndex(index)
-                    .FindPropertyRelative("beat");
-                return beat != null
-                    ? new AnimationBeatField { Beat = beat }
-                    : null;
-            }
-
             default:
                 return null;
         }
@@ -1002,32 +947,6 @@ public partial class ChartTimelineWindow
                 ? null
                 : serialized.FindProperty(endBeatPath)
         };
-    }
-
-    private static int FindVisibilityEventIndex(
-        SerializedObject serialized,
-        StageAnimationEvent evt)
-    {
-        SerializedProperty array = serialized.FindProperty("visibilityEvents");
-        if (array == null || !array.isArray)
-            return -1;
-
-        for (int i = 0; i < array.arraySize; i++)
-        {
-            SerializedProperty element = array.GetArrayElementAtIndex(i);
-            string layerId = element.FindPropertyRelative("layerId")?.stringValue;
-            float beat = element.FindPropertyRelative("beat")?.floatValue ?? 0f;
-            bool visible = element.FindPropertyRelative("visible")?.boolValue ?? true;
-
-            string label = $"显隐 {layerId}→{(visible ? "显示" : "隐藏")}";
-            if (string.Equals(label, evt.label, System.StringComparison.Ordinal) &&
-                Mathf.Approximately(beat, evt.beat))
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     // ---- 场景选中同步 ----
@@ -1087,248 +1006,15 @@ public partial class ChartTimelineWindow
                 ownerObjects.Add(go);
         }
 
-        // 2. 查找这些 GameObject 在场景控制器里绑定到的图层（显隐事件用）。
-        var visibilityKeys = new HashSet<VisibilityBindingKey>();
-        CollectVisibilityBindingsForObjects(ownerObjects, visibilityKeys);
-
-        // 3. 匹配：owner 直接命中，或图层显隐事件命中。
+        // 2. 匹配：owner 直接命中。
         List<StageAnimationEvent> events = GetAnimationEvents();
         foreach (StageAnimationEvent evt in events)
         {
             if (evt.owner is GameObject ownerGO && ownerObjects.Contains(ownerGO))
-            {
                 result.Add(evt);
-                continue;
-            }
-
-            if (evt.kind == StageAnimationEventKind.LayerVisibility &&
-                evt.owner is GameObject controllerGO)
-            {
-                bool matched = false;
-                foreach (VisibilityBindingKey key in visibilityKeys)
-                {
-                    if (key.ControllerId == controllerGO.GetInstanceID() &&
-                        evt.label.StartsWith(
-                            $"显隐 {key.LayerId}→",
-                            System.StringComparison.Ordinal))
-                    {
-                        matched = true;
-                        break;
-                    }
-                }
-
-                if (matched)
-                    result.Add(evt);
-            }
         }
 
         return result;
     }
 
-    private void CollectVisibilityBindingsForObjects(
-        HashSet<GameObject> ownerObjects,
-        HashSet<VisibilityBindingKey> visibilityKeys)
-    {
-        Scene scene = targetPlayer.gameObject.scene;
-        if (!scene.IsValid())
-            return;
-
-        GameObject[] roots = scene.GetRootGameObjects();
-        foreach (GameObject root in roots)
-        {
-            if (root == null)
-                continue;
-
-            StageSceneController[] controllers =
-                root.GetComponentsInChildren<StageSceneController>(true);
-            foreach (StageSceneController controller in controllers)
-            {
-                if (controller == null)
-                    continue;
-
-                var so = new SerializedObject(controller);
-                SerializedProperty bindings = so.FindProperty("bindings");
-                if (bindings == null || !bindings.isArray)
-                {
-                    so.Dispose();
-                    continue;
-                }
-
-                for (int i = 0; i < bindings.arraySize; i++)
-                {
-                    SerializedProperty binding = bindings.GetArrayElementAtIndex(i);
-                    string layerId = binding.FindPropertyRelative("id")?.stringValue;
-                    if (string.IsNullOrEmpty(layerId))
-                        continue;
-
-                    GameObject boundGO = ResolveBindingGameObject(binding);
-                    if (boundGO != null && ownerObjects.Contains(boundGO))
-                    {
-                        visibilityKeys.Add(new VisibilityBindingKey(
-                            controller.gameObject.GetInstanceID(),
-                            layerId));
-                    }
-                }
-
-                so.Dispose();
-            }
-        }
-    }
-
-    private static GameObject ResolveBindingGameObject(SerializedProperty binding)
-    {
-        Component component = null;
-
-        SerializedProperty tilemapProp = binding.FindPropertyRelative("tilemap");
-        if (tilemapProp != null)
-            component = tilemapProp.objectReferenceValue as Component;
-
-        if (component == null)
-        {
-            SerializedProperty rendererProp = binding.FindPropertyRelative("renderer");
-            if (rendererProp != null)
-                component = rendererProp.objectReferenceValue as Component;
-        }
-
-        if (component == null)
-        {
-            SerializedProperty colliderProp = binding.FindPropertyRelative("collider");
-            if (colliderProp != null)
-                component = colliderProp.objectReferenceValue as Component;
-        }
-
-        return component != null ? component.gameObject : null;
-    }
-
-    // ---- 右键添加显隐事件 ----
-
-    private void ShowAnimationContextMenu(Rect laneRect, Vector2 mouse)
-    {
-        float beat = ScreenXToBeat(mouse.x, laneRect);
-        if (snap > 0f)
-            beat = Mathf.Round(beat / snap) * snap;
-        beat = Mathf.Max(0f, beat);
-
-        var menu = new GenericMenu();
-        AddLayerVisibilityMenuItems(menu, beat);
-        menu.ShowAsContext();
-    }
-
-    private void AddLayerVisibilityMenuItems(GenericMenu menu, float beat)
-    {
-        StageSceneController[] controllers = GetSceneStageControllers();
-        if (controllers.Length == 0)
-        {
-            menu.AddDisabledItem(
-                new GUIContent("场景中没有 StageSceneController，无法添加显隐事件"));
-            return;
-        }
-
-        menu.AddDisabledItem(new GUIContent($"在 beat {beat:0.###} 添加显隐事件"));
-
-        foreach (StageSceneController controller in controllers)
-        {
-            string[] layerIds = GetStageLayerIds(controller);
-            if (layerIds.Length == 0)
-                continue;
-
-            string controllerName = controller.gameObject.name;
-            foreach (string layerId in layerIds)
-            {
-                menu.AddItem(
-                    new GUIContent($"{controllerName}/{layerId} → 显示"),
-                    false,
-                    () => AddVisibilityEventAt(controller, layerId, beat, true));
-                menu.AddItem(
-                    new GUIContent($"{controllerName}/{layerId} → 隐藏"),
-                    false,
-                    () => AddVisibilityEventAt(controller, layerId, beat, false));
-            }
-        }
-    }
-
-    private StageSceneController[] GetSceneStageControllers()
-    {
-        if (targetPlayer == null)
-            return System.Array.Empty<StageSceneController>();
-
-        Scene scene = targetPlayer.gameObject.scene;
-        if (!scene.IsValid())
-            return System.Array.Empty<StageSceneController>();
-
-        var result = new List<StageSceneController>();
-        GameObject[] roots = scene.GetRootGameObjects();
-        foreach (GameObject root in roots)
-        {
-            if (root == null)
-                continue;
-
-            result.AddRange(root.GetComponentsInChildren<StageSceneController>(true));
-        }
-
-        return result.ToArray();
-    }
-
-    private static string[] GetStageLayerIds(StageSceneController controller)
-    {
-        if (controller == null)
-            return System.Array.Empty<string>();
-
-        var ids = new List<string>();
-        var so = new SerializedObject(controller);
-        SerializedProperty layers = so.FindProperty("layers");
-        if (layers != null && layers.isArray)
-        {
-            for (int i = 0; i < layers.arraySize; i++)
-            {
-                SerializedProperty def = layers.GetArrayElementAtIndex(i);
-                SerializedProperty idProp = def.FindPropertyRelative("id");
-                if (idProp != null && !string.IsNullOrEmpty(idProp.stringValue))
-                    ids.Add(idProp.stringValue);
-            }
-        }
-        so.Dispose();
-        return ids.ToArray();
-    }
-
-    private void AddVisibilityEventAt(
-        StageSceneController controller,
-        string layerId,
-        float beat,
-        bool visible)
-    {
-        if (controller == null || string.IsNullOrEmpty(layerId))
-            return;
-
-        Undo.RecordObject(controller, "Add Visibility Event");
-
-        var so = new SerializedObject(controller);
-        SerializedProperty array = so.FindProperty("visibilityEvents");
-        if (array == null || !array.isArray)
-        {
-            so.Dispose();
-            return;
-        }
-
-        int index = array.arraySize;
-        array.InsertArrayElementAtIndex(index);
-        SerializedProperty element = array.GetArrayElementAtIndex(index);
-        SerializedProperty layerIdProp = element.FindPropertyRelative("layerId");
-        SerializedProperty beatProp = element.FindPropertyRelative("beat");
-        SerializedProperty visibleProp = element.FindPropertyRelative("visible");
-        if (layerIdProp != null) layerIdProp.stringValue = layerId;
-        if (beatProp != null) beatProp.floatValue = beat;
-        if (visibleProp != null) visibleProp.boolValue = visible;
-
-        so.ApplyModifiedProperties();
-        so.Dispose();
-
-        EditorUtility.SetDirty(controller);
-        if (PrefabUtility.IsPartOfPrefabInstance(controller))
-            PrefabUtility.RecordPrefabInstancePropertyModifications(controller);
-
-        animationEventsDirty = true;
-        RequestRepaint();
-        SceneView.RepaintAll();
-    }
 }
