@@ -56,7 +56,6 @@ public static class StageFlyGizmo
             Vector3 newPoint = Handles.FreeMoveHandle(
                 GUIUtility.GetControlID(FocusType.Passive),
                 point,
-                Quaternion.identity,
                 handleSize,
                 Vector3.zero,
                 Handles.SphereHandleCap);
@@ -76,7 +75,6 @@ public static class StageFlyGizmo
             Vector3 newPoint = Handles.FreeMoveHandle(
                 GUIUtility.GetControlID(FocusType.Passive),
                 point,
-                Quaternion.identity,
                 handleSize,
                 Vector3.zero,
                 Handles.SphereHandleCap);
