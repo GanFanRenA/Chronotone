@@ -109,6 +109,11 @@ public partial class ChartTimelineWindow
                 EditorStyles.toolbarButton,
                 GUILayout.Width(60)))
             ImportBeatsFromCsv();
+        if (GUILayout.Button(
+                new GUIContent("覆盖铺面", "把预览节拍写入铺面（仅当原铺面没有任何 Node 时可用）"),
+                EditorStyles.toolbarButton,
+                GUILayout.Width(70)))
+            OverwriteChartFromPreview();
         if (GUILayout.Button("清空", EditorStyles.toolbarButton, GUILayout.Width(40)))
             ClearPreviewBeats();
 
@@ -135,8 +140,6 @@ public partial class ChartTimelineWindow
             RequestRepaint();
         }
 
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("仅作节拍参考", EditorStyles.miniLabel);
         GUILayout.EndHorizontal();
         GUILayout.EndArea();
     }
