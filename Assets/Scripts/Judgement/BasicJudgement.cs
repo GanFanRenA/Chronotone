@@ -16,8 +16,8 @@ public class BasicJudgement : MonoBehaviour
     private bool[] judged;
     private int nextPendingNodeIndex;
     private bool blocked;
-    private bool manualInputQueued;
-    private double manualInputSongTime;
+    private readonly Queue<double> pendingInputTimes =
+        new Queue<double>();
     public float GreatWindowSeconds
     {
         get
@@ -108,31 +108,38 @@ public class BasicJudgement : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null &&
-            Keyboard.current.anyKey.wasPressedThisFrame)
+        double songTime = player.SongTime;
+        bool pressedAny = false;
+
+        if (Keyboard.current != null)
         {
-            manualInputQueued = true;
-            manualInputSongTime = player.SongTime;
-            InputPressed?.Invoke();
-            return;
+            foreach (var key in Keyboard.current.allKeys)
+            {
+                if (key.wasPressedThisFrame)
+                {
+                    pendingInputTimes.Enqueue(songTime);
+                    pressedAny = true;
+                }
+            }
         }
 
         Touchscreen touchscreen = Touchscreen.current;
-        if (touchscreen == null)
-            return;
-
-        var touches = touchscreen.touches;
-        for (int i = 0; i < touches.Count; i++)
+        if (touchscreen != null)
         {
-            var touch = touches[i];
-            if (touch != null && touch.press.wasPressedThisFrame)
+            var touches = touchscreen.touches;
+            for (int i = 0; i < touches.Count; i++)
             {
-                manualInputQueued = true;
-                manualInputSongTime = player.SongTime;
-                InputPressed?.Invoke();
-                return;
+                var touch = touches[i];
+                if (touch != null && touch.press.wasPressedThisFrame)
+                {
+                    pendingInputTimes.Enqueue(songTime);
+                    pressedAny = true;
+                }
             }
         }
+
+        if (pressedAny)
+            InputPressed?.Invoke();
     }
 
     public void Tick(double songTime)
@@ -142,20 +149,18 @@ public class BasicJudgement : MonoBehaviour
             !player.IsRunning || !player.AudioHasStarted)
             return;
 
-        bool hasInput = manualInputQueued;
-        double inputSongTime = manualInputSongTime;
-        manualInputQueued = false;
-
-        if (!hasInput &&
+        if (pendingInputTimes.Count == 0 &&
             player.AutoModeEnabled &&
             TryGetAutoPlayInput(songTime, out double autoInputSongTime))
         {
-            hasInput = true;
-            inputSongTime = autoInputSongTime;
+            pendingInputTimes.Enqueue(autoInputSongTime);
         }
 
-        if (hasInput)
+        while (pendingInputTimes.Count > 0 && !blocked)
+        {
+            double inputSongTime = pendingInputTimes.Dequeue();
             HandlePress(inputSongTime);
+        }
 
         if (blocked)
             return;
@@ -288,7 +293,7 @@ public class BasicJudgement : MonoBehaviour
     public void Pause()
     {
         blocked = true;
-        manualInputQueued = false;
+        pendingInputTimes.Clear();
     }
 
     public void ResetFromCheckpoint(int checkpointNodeIndex)
@@ -303,7 +308,7 @@ public class BasicJudgement : MonoBehaviour
         nextPendingNodeIndex = nextIndex;
         AdvanceToNextPendingNode();
         blocked = false;
-        manualInputQueued = false;
+        pendingInputTimes.Clear();
     }
 
     private bool IsValidPendingNode(int nodeIndex)
