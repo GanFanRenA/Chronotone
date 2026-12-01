@@ -269,6 +269,10 @@ public partial class ChartTimelineWindow
         BuildAnimationLayout(rect, events);
 
         Rect content = AnimationContentRect(rect);
+        PositionedAnimationEvent hovered =
+            Event.current != null
+                ? FindAnimationHit(Event.current.mousePosition)
+                : null;
 
         // 先画所有区间带。
         foreach (PositionedAnimationEvent p in positionedAnimationEvents)
@@ -280,13 +284,13 @@ public partial class ChartTimelineWindow
             Color bar = new Color(c.r, c.g, c.b, 0.35f);
             float left = Mathf.Min(p.X, p.EndX);
             float right = Mathf.Max(p.X, p.EndX);
-            EditorGUI.DrawRect(
-                new Rect(
-                    left,
-                    p.CenterY - AnimationBarThickness * 0.5f,
-                    right - left,
-                    AnimationBarThickness),
-                bar);
+            Rect barRect = new Rect(
+                left,
+                p.CenterY - AnimationBarThickness * 0.5f,
+                right - left,
+                AnimationBarThickness);
+            EditorGUI.DrawRect(barRect, bar);
+            GUI.Label(barRect, new GUIContent(string.Empty, TooltipFor(p.Event)));
         }
 
         // 再画点（区间两端的小点 + 独立事件点）。
@@ -310,6 +314,10 @@ public partial class ChartTimelineWindow
                 GUI.Label(p.DotRect, new GUIContent(string.Empty, TooltipFor(p.Event)));
             }
         }
+
+        // 悬停高亮（先于选中，选中会覆盖）。
+        if (hovered != null && !IsAnimationSelected(hovered.Event))
+            DrawHoverOutline(hovered);
 
         // 选中高亮（区间整体、单点仅点）。
         foreach (PositionedAnimationEvent p in positionedAnimationEvents)
@@ -337,6 +345,23 @@ public partial class ChartTimelineWindow
         }
 
         DrawAnimationScrollbar(rect);
+    }
+
+    private static void DrawHoverOutline(PositionedAnimationEvent p)
+    {
+        Rect r = p.Event.IsSpan
+            ? new Rect(
+                Mathf.Min(p.X, p.EndX) - 1f,
+                p.CenterY - AnimationDotSize * 0.5f - 1f,
+                Mathf.Abs(p.EndX - p.X) + 2f,
+                AnimationDotSize + 2f)
+            : p.DotRect;
+
+        Color outline = new Color(0.6f, 0.95f, 1f, 0.9f);
+        EditorGUI.DrawRect(new Rect(r.x - 1, r.y - 1, r.width + 2, 1), outline);
+        EditorGUI.DrawRect(new Rect(r.x - 1, r.yMax, r.width + 2, 1), outline);
+        EditorGUI.DrawRect(new Rect(r.x - 1, r.y - 1, 1, r.height + 2), outline);
+        EditorGUI.DrawRect(new Rect(r.xMax, r.y - 1, 1, r.height + 2), outline);
     }
 
     private void DrawAnimationScrollbar(Rect laneRect)
