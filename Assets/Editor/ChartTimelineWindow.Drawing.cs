@@ -291,6 +291,21 @@ public partial class ChartTimelineWindow
             RequestRepaint();
         }
 
+        bool newNodeSound = GUILayout.Toggle(
+            nodePlayJudgementSound,
+            new GUIContent(
+                "节点判定音",
+                "播放时经过节点播放提示音；与预览节点的判定声开关独立。"),
+            EditorStyles.toolbarButton,
+            GUILayout.Width(88));
+        if (newNodeSound != nodePlayJudgementSound)
+        {
+            nodePlayJudgementSound = newNodeSound;
+            if (playing)
+                RescheduleClicks();
+            RequestRepaint();
+        }
+
         EditorGUI.EndDisabledGroup();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();

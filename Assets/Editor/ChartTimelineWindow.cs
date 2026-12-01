@@ -30,6 +30,7 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private NodeMarker nodePrefab;
     [SerializeField] private bool previewEnabled;
     [SerializeField] private bool singleNoteMode;
+    [SerializeField] private bool nodePlayJudgementSound = true;
 
     private const float ToolbarHeight = 54f;
     private const float RulerHeight = 32f;

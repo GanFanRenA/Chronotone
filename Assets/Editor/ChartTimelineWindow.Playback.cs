@@ -351,6 +351,7 @@ public partial class ChartTimelineWindow
     {
         if (!playing) return;
         if (targetPlayer == null || targetPlayer.BpmTimeline == null) return;
+        if (!nodePlayJudgementSound) return;
         if (clickClip == null) return;
 
         EnsureClickSources();
