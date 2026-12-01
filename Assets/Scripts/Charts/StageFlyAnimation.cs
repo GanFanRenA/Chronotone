@@ -2,12 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 场景「飞入 / 飞出」动画组件（动画组件系列之一）。
-/// 按 beat 定时移动物体自身 Transform，只改 localPosition，不碰碰撞体开关。
-/// 通过 IStageVisibilityAnimation 暴露可见窗口：飞入开始前、飞出结束后
-/// 由 StageSceneController 隐藏渲染器（其余时间可见）。
-/// 碰撞窗口由 collideDuringFly 控制：开启时飞入开始 ~ 飞出结束之间可碰撞；
-/// 关闭时只在飞入结束 ~ 飞出开始之间可碰撞。动画尚未开始 / 已飞出后始终无碰撞。
+/// 场景「飞入 / 飞出」动画组件（物体式舞台动画）。
+/// 按 beat 定时移动物体自身 Transform（只改 localPosition），并自行门控自身碰撞体：
+/// 碰撞体只在 [CollisionEnterBeat, CollisionExitBeat) 窗口内开启，其余时间关闭，
+/// 因此 collideDuringFly 在运行时同样生效（无需外部控制器）。
 ///
 /// 目标（自身 Transform）与时间源全部自动获取，不在 Inspector 暴露：
 /// - ChartPlayer：场景内首个 ChartPlayer；Player：由其 ResolvePlayer() 解析。
@@ -24,7 +22,6 @@ public sealed class StageFlyAnimation :
     IStageAnimationEventSource,
     IStageAnimationSource,
     IStageAppearanceAnimation,
-    IStageVisibilityAnimation,
     IBeatMappable
 {
     [Header("Fly In（飞入）")]
@@ -62,11 +59,15 @@ public sealed class StageFlyAnimation :
     private Vector3 originalLocalPosition;
     private StageAnimationDriver driver;
     private bool driverDriven;
+    private Collider2D[] managedColliders = System.Array.Empty<Collider2D>();
+
+    private const float BeatEpsilon = 0.0001f;
 
     private void Awake()
     {
         ResolveTimeSource();
         originalLocalPosition = transform.localPosition;
+        CacheManagedColliders();
     }
 
     private void OnEnable()
@@ -107,7 +108,7 @@ public sealed class StageFlyAnimation :
 
     private void Start()
     {
-        ApplyOffset(ComputeOffset(double.NegativeInfinity));
+        ApplyState(double.NegativeInfinity);
     }
 
     private void Update()
@@ -118,12 +119,55 @@ public sealed class StageFlyAnimation :
         double songTime = resolvedPlayer != null
             ? resolvedPlayer.SongTime
             : 0d;
-        ApplyOffset(ComputeOffset(songTime));
+        ApplyState(songTime);
     }
 
     public void ApplyAt(double songTime)
     {
+        ApplyState(songTime);
+    }
+
+    private void ApplyState(double songTime)
+    {
         ApplyOffset(ComputeOffset(songTime));
+        ApplyCollision(songTime);
+    }
+
+    private void ApplyCollision(double songTime)
+    {
+        if (managedColliders.Length == 0)
+            return;
+
+        float currentBeat = ToBeat(songTime);
+        bool collidable =
+            currentBeat >= CollisionEnterBeat - BeatEpsilon &&
+            currentBeat < CollisionExitBeat - BeatEpsilon;
+
+        foreach (Collider2D collider in managedColliders)
+        {
+            if (collider != null && collider.enabled != collidable)
+                collider.enabled = collidable;
+        }
+    }
+
+    private void CacheManagedColliders()
+    {
+        var colliders = new List<Collider2D>();
+        foreach (Collider2D collider in GetComponentsInChildren<Collider2D>(true))
+        {
+            if (collider != null && !collider.isTrigger)
+                colliders.Add(collider);
+        }
+
+        managedColliders = colliders.ToArray();
+    }
+
+    private float ToBeat(double songTime)
+    {
+        if (chartPlayer != null && chartPlayer.BpmTimeline != null)
+            return chartPlayer.BpmTimeline.SecondsToBeat((float)songTime);
+
+        return (float)songTime * 2f; // 兜底 120 BPM
     }
 
     public float CollisionEnterBeat
@@ -151,16 +195,6 @@ public sealed class StageFlyAnimation :
                 : flyOutStartBeat;
         }
     }
-
-    public float VisibilityEnterBeat =>
-        flyInEnabled
-            ? flyInEndBeat - flyInDurationBeats
-            : float.NegativeInfinity;
-
-    public float VisibilityExitBeat =>
-        flyOutEnabled
-            ? flyOutStartBeat + flyOutDurationBeats
-            : float.PositiveInfinity;
 
     public void CollectAnimationEvents(List<StageAnimationEvent> events)
     {
