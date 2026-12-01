@@ -5,12 +5,13 @@ using UnityEngine.Serialization;
 public enum StageVfxEventKind
 {
     ScreenShake = 0,
-    CameraLock = 1
+    CameraLock = 1,
+    CameraRotate = 2
 }
 
 /// <summary>
 /// 视效事件：直接写在 ChartPlayer 上、在 Chart Timeline 里编辑的演出事件。
-/// 目前有屏幕震动（ScreenShake）与镜头锁定（CameraLock）两种，共用同一视效栏。
+/// 目前有屏幕震动（ScreenShake）、镜头锁定（CameraLock）与镜头旋转（CameraRotate）三种，共用同一视效栏。
 /// beat 是触发拍点，运行时用 ChartPlayer.BpmTimeline 转成秒。
 /// </summary>
 [System.Serializable]
@@ -49,6 +50,16 @@ public sealed class StageVfxEvent
     [Tooltip("镜头锁定离开时间（秒，仅 CameraLock 使用）：锁定结束后相机平滑回到跟随的耗时；0 表示瞬间回到跟随。")]
     [Min(0f)]
     public float leaveSeconds;
+
+    [Tooltip("镜头旋转目标角度（度，绝对角度，仅 CameraRotate 使用）。")]
+    public float rotationAngle;
+
+    [Tooltip("镜头旋转方向（仅 CameraRotate 使用）：true 为逆时针，false 为顺时针。")]
+    public bool counterClockwise;
+
+    [Tooltip("镜头旋转时长（秒，仅 CameraRotate 使用）：旋转到目标角度的耗时；0 表示瞬间到位。")]
+    [Min(0f)]
+    public float rotationDuration;
 
     // 由节奏段模板展开生成时打标，用于识别/同步/重生成。
     [HideInInspector] public string segmentTemplateId;

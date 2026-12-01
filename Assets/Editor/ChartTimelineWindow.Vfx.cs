@@ -15,6 +15,8 @@ public partial class ChartTimelineWindow
         new Color(0.85f, 0.5f, 1f);
     private static readonly Color CameraLockColor =
         new Color(0.35f, 0.85f, 0.95f);
+    private static readonly Color CameraRotateColor =
+        new Color(0.55f, 0.9f, 0.45f);
 
     private enum VfxHitPart
     {
@@ -155,9 +157,10 @@ public partial class ChartTimelineWindow
     {
         DrawLegendItem(4f, header.y + 2f, ScreenShakeColor, "屏幕震动", 72f);
         DrawLegendItem(80f, header.y + 2f, CameraLockColor, "镜头锁定", 72f);
+        DrawLegendItem(156f, header.y + 2f, CameraRotateColor, "镜头旋转", 72f);
         GUI.Label(
-            new Rect(156f, header.y + 2f, header.width - 160f, 14f),
-            "右键添加震动/镜头锁定 · S 播放头加震动 · 拖起点改拍点 · 拖末端改时长 · Delete 删除",
+            new Rect(232f, header.y + 2f, header.width - 236f, 14f),
+            "右键添加震动/锁定/旋转 · S 播放头加震动 · 拖起点改拍点 · 拖末端改时长 · Delete 删除",
             EditorStyles.miniLabel);
     }
 
@@ -189,52 +192,69 @@ public partial class ChartTimelineWindow
         const float row1Y = 6f;
         const float row2Y = row1Y + 18f + 4f;
 
-        bool cameraLock = e.kind == StageVfxEventKind.CameraLock;
-
         float previousLabelWidth = EditorGUIUtility.labelWidth;
         EditorGUIUtility.labelWidth = 42f;
 
         EditorGUI.BeginChangeCheck();
 
-        // 第一行：拍点、时长拍，以及随类型而变的两个字段。
+        float newBeat = e.beat;
+        float newDuration = e.durationBeats;
+        float newValueA = 0f;
+        float newValueB = 0f;
+        float newValueC = 0f;
+        float newValueD = 0f;
+        bool newCounterClockwise = e.counterClockwise;
+
+        // 第一行：拍点 + 随类型而变的字段。
         float x = rect.x + left;
-        float newBeat = EditorGUI.FloatField(
+        newBeat = EditorGUI.FloatField(
             new Rect(x, rect.y + row1Y, fieldWidth, 18f), "拍点", e.beat);
         x += fieldWidth + gap;
-        float newDuration = EditorGUI.FloatField(
-            new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
-        x += fieldWidth + gap;
 
-        float newValueA;
-        float newValueB;
-        if (cameraLock)
+        switch (e.kind)
         {
-            newValueA = EditorGUI.FloatField(
-                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "X", e.positionX);
-            x += fieldWidth + gap;
-            newValueB = EditorGUI.FloatField(
-                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "Y", e.positionY);
-        }
-        else
-        {
-            newValueA = EditorGUI.FloatField(
-                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "强度", e.strength);
-            x += fieldWidth + gap;
-            newValueB = EditorGUI.FloatField(
-                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "频率", e.frequency);
-        }
+            case StageVfxEventKind.ScreenShake:
+                newDuration = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
+                x += fieldWidth + gap;
+                newValueA = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "强度", e.strength);
+                x += fieldWidth + gap;
+                newValueB = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "频率", e.frequency);
+                break;
 
-        // 第二行：镜头锁定的进入/离开时间（秒）。
-        float newEnter = e.enterSeconds;
-        float newLeave = e.leaveSeconds;
-        if (cameraLock)
-        {
-            x = rect.x + left;
-            newEnter = EditorGUI.FloatField(
-                new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入", e.enterSeconds);
-            x += fieldWidth + gap;
-            newLeave = EditorGUI.FloatField(
-                new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开", e.leaveSeconds);
+            case StageVfxEventKind.CameraLock:
+                newDuration = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
+                x += fieldWidth + gap;
+                newValueA = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "X", e.positionX);
+                x += fieldWidth + gap;
+                newValueB = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "Y", e.positionY);
+
+                // 第二行：进入/离开时间（秒）。
+                x = rect.x + left;
+                newValueC = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入", e.enterSeconds);
+                x += fieldWidth + gap;
+                newValueD = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开", e.leaveSeconds);
+                break;
+
+            case StageVfxEventKind.CameraRotate:
+                newValueA = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "旋转到", e.rotationAngle);
+                x += fieldWidth + gap;
+                newCounterClockwise = EditorGUI.Toggle(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f),
+                    new GUIContent("逆时针", "勾选为逆时针旋转，取消勾选为顺时针旋转"),
+                    e.counterClockwise);
+                x += fieldWidth + gap;
+                newValueB = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长秒", e.rotationDuration);
+                break;
         }
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
@@ -243,18 +263,27 @@ public partial class ChartTimelineWindow
         {
             RecordVfxUndo("Edit VFX Event");
             e.beat = Mathf.Max(0f, newBeat);
-            e.durationBeats = Mathf.Max(0f, newDuration);
-            if (cameraLock)
+            switch (e.kind)
             {
-                e.positionX = newValueA;
-                e.positionY = newValueB;
-                e.enterSeconds = Mathf.Max(0f, newEnter);
-                e.leaveSeconds = Mathf.Max(0f, newLeave);
-            }
-            else
-            {
-                e.strength = Mathf.Max(0f, newValueA);
-                e.frequency = Mathf.Max(0f, newValueB);
+                case StageVfxEventKind.ScreenShake:
+                    e.durationBeats = Mathf.Max(0f, newDuration);
+                    e.strength = Mathf.Max(0f, newValueA);
+                    e.frequency = Mathf.Max(0f, newValueB);
+                    break;
+
+                case StageVfxEventKind.CameraLock:
+                    e.durationBeats = Mathf.Max(0f, newDuration);
+                    e.positionX = newValueA;
+                    e.positionY = newValueB;
+                    e.enterSeconds = Mathf.Max(0f, newValueC);
+                    e.leaveSeconds = Mathf.Max(0f, newValueD);
+                    break;
+
+                case StageVfxEventKind.CameraRotate:
+                    e.rotationAngle = newValueA;
+                    e.counterClockwise = newCounterClockwise;
+                    e.rotationDuration = Mathf.Max(0f, newValueB);
+                    break;
             }
             CommitVfxEdit();
             SyncVfxToTemplate(e);
@@ -269,6 +298,8 @@ public partial class ChartTimelineWindow
                 return ScreenShakeColor;
             case StageVfxEventKind.CameraLock:
                 return CameraLockColor;
+            case StageVfxEventKind.CameraRotate:
+                return CameraRotateColor;
             default:
                 return Color.white;
         }
@@ -287,6 +318,12 @@ public partial class ChartTimelineWindow
             return $"镜头锁定 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
                    $"X {e.positionX:0.##} · Y {e.positionY:0.##} · " +
                    $"进入 {e.enterSeconds:0.##}s · 离开 {e.leaveSeconds:0.##}s";
+        }
+
+        if (e.kind == StageVfxEventKind.CameraRotate)
+        {
+            return $"镜头旋转 · beat {e.beat:0.###} · 旋转到 {e.rotationAngle:0.##}° · " +
+                   $"{(e.counterClockwise ? "逆时针" : "顺时针")} · 时长 {e.rotationDuration:0.##}s";
         }
 
         return $"视效 · beat {e.beat:0.###}";
@@ -372,10 +409,7 @@ public partial class ChartTimelineWindow
         if (hit >= 0)
         {
             StageVfxEvent hitEvent = events[hit];
-            string kindName = hitEvent != null &&
-                hitEvent.kind == StageVfxEventKind.CameraLock
-                ? "镜头锁定"
-                : "屏幕震动";
+            string kindName = hitEvent != null ? VfxKindName(hitEvent.kind) : "视效";
             menu.AddItem(
                 new GUIContent($"删除{kindName}事件 (beat {events[hit].beat:0.###})"),
                 false,
@@ -391,7 +425,26 @@ public partial class ChartTimelineWindow
             new GUIContent($"添加镜头锁定事件 (beat {beat:0.###})"),
             false,
             () => AddVfxEventAt(beat, StageVfxEventKind.CameraLock));
+        menu.AddItem(
+            new GUIContent($"添加镜头旋转事件 (beat {beat:0.###})"),
+            false,
+            () => AddVfxEventAt(beat, StageVfxEventKind.CameraRotate));
         menu.ShowAsContext();
+    }
+
+    private static string VfxKindName(StageVfxEventKind kind)
+    {
+        switch (kind)
+        {
+            case StageVfxEventKind.ScreenShake:
+                return "屏幕震动";
+            case StageVfxEventKind.CameraLock:
+                return "镜头锁定";
+            case StageVfxEventKind.CameraRotate:
+                return "镜头旋转";
+            default:
+                return "视效";
+        }
     }
 
     private void AddVfxEventAtPlayhead()
@@ -417,6 +470,9 @@ public partial class ChartTimelineWindow
             beat = beat,
             kind = kind
         };
+        // 镜头旋转事件只旋转、不占用时间段，用单点显示，时长拍置 0。
+        if (kind == StageVfxEventKind.CameraRotate)
+            e.durationBeats = 0f;
         targetPlayer.VfxEventsEditable.Add(e);
         selectedVfxIndex = targetPlayer.VfxEventsEditable.Count - 1;
         CommitVfxEdit();

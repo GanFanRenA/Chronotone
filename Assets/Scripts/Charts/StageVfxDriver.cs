@@ -14,6 +14,9 @@ using UnityEngine;
 /// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow；进入/离开时间
 /// 控制相机平滑移动到/离开锁定位置的耗时（0 为瞬间到位）。
 ///
+/// 镜头旋转（CameraRotate）是独立事件，只旋转、不影响位置：相机从当前朝向平滑
+/// 旋转到绝对目标角度，耗时 rotationDuration（秒），方向由 counterClockwise 决定。
+///
 /// SongTime 回跳（死亡回溯）时，震动幅度会随 SongTime 自动收敛到当前正确状态。
 /// </summary>
 [DisallowMultipleComponent]
@@ -43,6 +46,8 @@ public sealed class StageVfxDriver : MonoBehaviour
     private StageVfxEvent cameraLockCurrent;
     private Vector3 cameraLockEnterStartPosition;
     private Camera cameraLockOutputCamera;
+    private bool cameraRotationRestAngleCaptured;
+    private float cameraRotationRestAngle;
 
     private void Awake()
     {
@@ -61,6 +66,7 @@ public sealed class StageVfxDriver : MonoBehaviour
             : 0d;
         ApplyShake(songTime);
         ApplyCameraLock(songTime);
+        ApplyCameraRotation(songTime);
     }
 
     private void ApplyShake(double songTime)
@@ -236,6 +242,87 @@ public sealed class StageVfxDriver : MonoBehaviour
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// 镜头旋转：独立事件（只旋转、不影响位置），相机仍跟随 Player。
+    /// 按触发时间顺序把每个旋转事件解释为「从当前朝向旋转到绝对目标角度」，
+    /// 耗时 rotationDuration（秒）；0 表示瞬间到位。SongTime 回跳时每帧重算，自动回到正确状态。
+    /// </summary>
+    private void ApplyCameraRotation(double songTime)
+    {
+        CinemachineCamera cam = ResolveActiveCamera();
+        if (cam == null)
+            return;
+
+        if (!cameraRotationRestAngleCaptured)
+        {
+            cameraRotationRestAngle = cam.transform.eulerAngles.z;
+            cameraRotationRestAngleCaptured = true;
+        }
+
+        float angle = ComputeCameraRotationAngle(songTime, cameraRotationRestAngle);
+        cam.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+    private float ComputeCameraRotationAngle(double songTime, float restAngle)
+    {
+        IReadOnlyList<StageVfxEvent> events =
+            chartPlayer != null ? chartPlayer.VfxEvents : null;
+        if (events == null || chartPlayer.BpmTimeline == null)
+            return restAngle;
+
+        // 收集旋转事件并按触发拍点排序（BPM 恒正，按 beat 排序等价于按时间排序）。
+        var rotates = new List<StageVfxEvent>();
+        foreach (StageVfxEvent e in events)
+        {
+            if (e != null && e.kind == StageVfxEventKind.CameraRotate)
+                rotates.Add(e);
+        }
+        rotates.Sort((a, b) => a.beat.CompareTo(b.beat));
+
+        float angle = restAngle;
+        foreach (StageVfxEvent e in rotates)
+        {
+            double start = chartPlayer.BpmTimeline.BeatToSeconds(e.beat);
+            if (songTime < start)
+                break;
+
+            float duration = Mathf.Max(0f, e.rotationDuration);
+            float target = ResolveRotationTarget(
+                angle, e.rotationAngle, e.counterClockwise);
+            double end = start + duration;
+
+            if (songTime <= end)
+            {
+                float t = duration <= 0f
+                    ? 1f
+                    : Mathf.SmoothStep(
+                        0f, 1f, Mathf.Clamp01((float)((songTime - start) / duration)));
+                return Mathf.Lerp(angle, target, t);
+            }
+
+            angle = target;
+        }
+
+        return angle;
+    }
+
+    /// <summary>
+    /// 计算从当前角度旋转到绝对目标角度的「连续终点角度」：
+    /// 结果与 target 相差 360 的整数倍，且旋转方向由 ccw 决定
+    /// （true=逆时针→角度增大；false=顺时针→角度减小）。
+    /// </summary>
+    private static float ResolveRotationTarget(
+        float current, float target, bool counterClockwise)
+    {
+        float shortest = Mathf.DeltaAngle(current, target); // [-180, 180)
+        float delta;
+        if (counterClockwise)
+            delta = shortest < 0f ? shortest + 360f : shortest;
+        else
+            delta = shortest > 0f ? shortest - 360f : shortest;
+        return current + delta;
     }
 
     private Camera ResolveOutputCamera()

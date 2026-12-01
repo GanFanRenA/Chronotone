@@ -64,6 +64,9 @@ public sealed class ChartVfxEvent
     public float positionY;
     public float enterSeconds;
     public float leaveSeconds;
+    public float rotationAngle;
+    public bool counterClockwise;
+    public float rotationDuration;
     public string segmentTemplateId;
     public string segmentInstanceId;
     public int segmentTemplateVfxIndex = -1;
@@ -106,6 +109,9 @@ public sealed class ChartSegmentVfx
     public float positionY;
     public float enterSeconds;
     public float leaveSeconds;
+    public float rotationAngle;
+    public bool counterClockwise;
+    public float rotationDuration;
 }
 
 public sealed class ChartRhythmSegmentInstance

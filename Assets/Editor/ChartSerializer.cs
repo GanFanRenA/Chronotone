@@ -181,6 +181,9 @@ public static class ChartSerializer
                     positionY = e.positionY,
                     enterSeconds = e.enterSeconds,
                     leaveSeconds = e.leaveSeconds,
+                    rotationAngle = e.rotationAngle,
+                    counterClockwise = e.counterClockwise,
+                    rotationDuration = e.rotationDuration,
                     segmentTemplateId = e.segmentTemplateId,
                     segmentInstanceId = e.segmentInstanceId,
                     segmentTemplateVfxIndex = e.segmentTemplateVfxIndex
@@ -231,7 +234,10 @@ public static class ChartSerializer
                             positionX = vfx.positionX,
                             positionY = vfx.positionY,
                             enterSeconds = vfx.enterSeconds,
-                            leaveSeconds = vfx.leaveSeconds
+                            leaveSeconds = vfx.leaveSeconds,
+                            rotationAngle = vfx.rotationAngle,
+                            counterClockwise = vfx.counterClockwise,
+                            rotationDuration = vfx.rotationDuration
                         });
                     }
                 }
@@ -401,6 +407,9 @@ public static class ChartSerializer
                 positionY = vfx.positionY,
                 enterSeconds = vfx.enterSeconds,
                 leaveSeconds = vfx.leaveSeconds,
+                rotationAngle = vfx.rotationAngle,
+                counterClockwise = vfx.counterClockwise,
+                rotationDuration = vfx.rotationDuration,
                 segmentTemplateId = vfx.segmentTemplateId,
                 segmentInstanceId = vfx.segmentInstanceId,
                 segmentTemplateVfxIndex = vfx.segmentTemplateVfxIndex
@@ -457,7 +466,10 @@ public static class ChartSerializer
                             positionX = vfx.positionX,
                             positionY = vfx.positionY,
                             enterSeconds = vfx.enterSeconds,
-                            leaveSeconds = vfx.leaveSeconds
+                            leaveSeconds = vfx.leaveSeconds,
+                            rotationAngle = vfx.rotationAngle,
+                            counterClockwise = vfx.counterClockwise,
+                            rotationDuration = vfx.rotationDuration
                         });
                     }
                 }

@@ -65,6 +65,9 @@ public sealed class SegmentTemplateVfx
     public float positionY;
     public float enterSeconds;
     public float leaveSeconds;
+    public float rotationAngle;
+    public bool counterClockwise;
+    public float rotationDuration;
 }
 
 /// <summary>

@@ -538,6 +538,9 @@ public partial class ChartTimelineWindow
             positionY = vfx.positionY,
             enterSeconds = vfx.enterSeconds,
             leaveSeconds = vfx.leaveSeconds,
+            rotationAngle = vfx.rotationAngle,
+            counterClockwise = vfx.counterClockwise,
+            rotationDuration = vfx.rotationDuration,
             segmentTemplateId = templateId,
             segmentInstanceId = instanceId,
             segmentTemplateVfxIndex = vfxIndex
@@ -613,7 +616,10 @@ public partial class ChartTimelineWindow
                     positionX = e.positionX,
                     positionY = e.positionY,
                     enterSeconds = e.enterSeconds,
-                    leaveSeconds = e.leaveSeconds
+                    leaveSeconds = e.leaveSeconds,
+                    rotationAngle = e.rotationAngle,
+                    counterClockwise = e.counterClockwise,
+                    rotationDuration = e.rotationDuration
                 });
                 capturedVfx.Add(e);
             }
@@ -986,6 +992,9 @@ public partial class ChartTimelineWindow
         def.positionY = vfx.positionY;
         def.enterSeconds = vfx.enterSeconds;
         def.leaveSeconds = vfx.leaveSeconds;
+        def.rotationAngle = vfx.rotationAngle;
+        def.counterClockwise = vfx.counterClockwise;
+        def.rotationDuration = vfx.rotationDuration;
 
         MirrorVfxToOtherInstances(template, instance, vfx.segmentTemplateVfxIndex, def);
 
@@ -1031,6 +1040,9 @@ public partial class ChartTimelineWindow
                 e.positionY = def.positionY;
                 e.enterSeconds = def.enterSeconds;
                 e.leaveSeconds = def.leaveSeconds;
+                e.rotationAngle = def.rotationAngle;
+                e.counterClockwise = def.counterClockwise;
+                e.rotationDuration = def.rotationDuration;
             }
         }
     }
