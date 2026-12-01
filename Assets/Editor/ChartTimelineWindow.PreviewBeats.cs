@@ -174,6 +174,22 @@ public partial class ChartTimelineWindow
     /// <summary>为即将到达的预览参考节拍预排判定音；使用与正式节点相同的铺面偏移（拍域对齐）。</summary>
     private void ExtendPreviewClickSchedule()
     {
+        if (!previewClickDiagnosticLogged)
+        {
+            previewClickDiagnosticLogged = true;
+            int beatCount = previewBeats != null ? previewBeats.Count : -1;
+            float firstBeat = beatCount > 0 ? previewBeats[0].beat : float.NaN;
+            Debug.Log(
+                $"[ChartTimeline] 预览判定音诊断：playing={playing}，" +
+                $"targetPlayer={(targetPlayer != null ? "有" : "无")}，" +
+                $"BpmTimeline={(targetPlayer != null && targetPlayer.BpmTimeline != null ? "有" : "无")}，" +
+                $"判定声开关={previewPlayJudgementSound}，" +
+                $"clickClip={(clickClip != null ? clickClip.name : "null")}，" +
+                $"previewBeats数量={beatCount}（首拍={firstBeat}），" +
+                $"延迟拍子={previewBeatOffset}，" +
+                $"循环={loopEnabled}（蓝线={loopEndBeat}），红轴={playStartBeat}");
+        }
+
         if (!playing) return;
         if (targetPlayer == null || targetPlayer.BpmTimeline == null) return;
         if (!previewPlayJudgementSound) return;
@@ -206,7 +222,16 @@ public partial class ChartTimelineWindow
                 break;
 
             if (dsp >= now - ClickPastGraceSeconds)
+            {
                 AcquireClickSource(dsp).PlayScheduled(dsp);
+                if (!previewClickScheduledLogged)
+                {
+                    previewClickScheduledLogged = true;
+                    Debug.Log(
+                        $"[ChartTimeline] 预览判定音：首次调度成功 beat={beat}，" +
+                        $"dsp={dsp:0.###}，now={now:0.###}，fromBeat={fromBeat:0.###}");
+                }
+            }
 
             if (beat > scheduledPreviewClickBeat)
                 scheduledPreviewClickBeat = beat;
