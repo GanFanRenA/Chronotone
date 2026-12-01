@@ -185,38 +185,56 @@ public partial class ChartTimelineWindow
 
         const float fieldWidth = 90f;
         const float gap = 8f;
-        float x = rect.x + 8f;
-        float y = rect.y + 6f;
+        const float left = 8f;
+        const float row1Y = 6f;
+        const float row2Y = row1Y + 18f + 4f;
+
+        bool cameraLock = e.kind == StageVfxEventKind.CameraLock;
 
         float previousLabelWidth = EditorGUIUtility.labelWidth;
         EditorGUIUtility.labelWidth = 42f;
 
         EditorGUI.BeginChangeCheck();
+
+        // 第一行：拍点、时长拍，以及随类型而变的两个字段。
+        float x = rect.x + left;
         float newBeat = EditorGUI.FloatField(
-            new Rect(x, y, fieldWidth, 18f), "拍点", e.beat);
+            new Rect(x, rect.y + row1Y, fieldWidth, 18f), "拍点", e.beat);
         x += fieldWidth + gap;
         float newDuration = EditorGUI.FloatField(
-            new Rect(x, y, fieldWidth, 18f), "时长拍", e.durationBeats);
+            new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
         x += fieldWidth + gap;
 
-        bool cameraLock = e.kind == StageVfxEventKind.CameraLock;
         float newValueA;
         float newValueB;
         if (cameraLock)
         {
             newValueA = EditorGUI.FloatField(
-                new Rect(x, y, fieldWidth, 18f), "X", e.positionX);
+                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "X", e.positionX);
             x += fieldWidth + gap;
             newValueB = EditorGUI.FloatField(
-                new Rect(x, y, fieldWidth, 18f), "Y", e.positionY);
+                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "Y", e.positionY);
         }
         else
         {
             newValueA = EditorGUI.FloatField(
-                new Rect(x, y, fieldWidth, 18f), "强度", e.strength);
+                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "强度", e.strength);
             x += fieldWidth + gap;
             newValueB = EditorGUI.FloatField(
-                new Rect(x, y, fieldWidth, 18f), "频率", e.frequency);
+                new Rect(x, rect.y + row1Y, fieldWidth, 18f), "频率", e.frequency);
+        }
+
+        // 第二行：镜头锁定的进入/离开时间（秒）。
+        float newEnter = e.enterSeconds;
+        float newLeave = e.leaveSeconds;
+        if (cameraLock)
+        {
+            x = rect.x + left;
+            newEnter = EditorGUI.FloatField(
+                new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入", e.enterSeconds);
+            x += fieldWidth + gap;
+            newLeave = EditorGUI.FloatField(
+                new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开", e.leaveSeconds);
         }
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
@@ -230,6 +248,8 @@ public partial class ChartTimelineWindow
             {
                 e.positionX = newValueA;
                 e.positionY = newValueB;
+                e.enterSeconds = Mathf.Max(0f, newEnter);
+                e.leaveSeconds = Mathf.Max(0f, newLeave);
             }
             else
             {
@@ -265,7 +285,8 @@ public partial class ChartTimelineWindow
         if (e.kind == StageVfxEventKind.CameraLock)
         {
             return $"镜头锁定 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
-                   $"X {e.positionX:0.##} · Y {e.positionY:0.##}";
+                   $"X {e.positionX:0.##} · Y {e.positionY:0.##} · " +
+                   $"进入 {e.enterSeconds:0.##}s · 离开 {e.leaveSeconds:0.##}s";
         }
 
         return $"视效 · beat {e.beat:0.###}";

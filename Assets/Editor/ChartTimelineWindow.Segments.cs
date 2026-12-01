@@ -536,6 +536,8 @@ public partial class ChartTimelineWindow
             frequency = vfx.frequency,
             positionX = vfx.positionX,
             positionY = vfx.positionY,
+            enterSeconds = vfx.enterSeconds,
+            leaveSeconds = vfx.leaveSeconds,
             segmentTemplateId = templateId,
             segmentInstanceId = instanceId,
             segmentTemplateVfxIndex = vfxIndex
@@ -609,7 +611,9 @@ public partial class ChartTimelineWindow
                     strength = e.strength,
                     frequency = e.frequency,
                     positionX = e.positionX,
-                    positionY = e.positionY
+                    positionY = e.positionY,
+                    enterSeconds = e.enterSeconds,
+                    leaveSeconds = e.leaveSeconds
                 });
                 capturedVfx.Add(e);
             }
@@ -980,6 +984,8 @@ public partial class ChartTimelineWindow
         def.frequency = vfx.frequency;
         def.positionX = vfx.positionX;
         def.positionY = vfx.positionY;
+        def.enterSeconds = vfx.enterSeconds;
+        def.leaveSeconds = vfx.leaveSeconds;
 
         MirrorVfxToOtherInstances(template, instance, vfx.segmentTemplateVfxIndex, def);
 
@@ -1023,6 +1029,8 @@ public partial class ChartTimelineWindow
                 e.frequency = def.frequency;
                 e.positionX = def.positionX;
                 e.positionY = def.positionY;
+                e.enterSeconds = def.enterSeconds;
+                e.leaveSeconds = def.leaveSeconds;
             }
         }
     }

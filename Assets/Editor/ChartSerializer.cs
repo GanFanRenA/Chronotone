@@ -179,6 +179,8 @@ public static class ChartSerializer
                     frequency = e.frequency,
                     positionX = e.positionX,
                     positionY = e.positionY,
+                    enterSeconds = e.enterSeconds,
+                    leaveSeconds = e.leaveSeconds,
                     segmentTemplateId = e.segmentTemplateId,
                     segmentInstanceId = e.segmentInstanceId,
                     segmentTemplateVfxIndex = e.segmentTemplateVfxIndex
@@ -227,7 +229,9 @@ public static class ChartSerializer
                             strength = vfx.strength,
                             frequency = vfx.frequency,
                             positionX = vfx.positionX,
-                            positionY = vfx.positionY
+                            positionY = vfx.positionY,
+                            enterSeconds = vfx.enterSeconds,
+                            leaveSeconds = vfx.leaveSeconds
                         });
                     }
                 }
@@ -395,6 +399,8 @@ public static class ChartSerializer
                 frequency = vfx.frequency,
                 positionX = vfx.positionX,
                 positionY = vfx.positionY,
+                enterSeconds = vfx.enterSeconds,
+                leaveSeconds = vfx.leaveSeconds,
                 segmentTemplateId = vfx.segmentTemplateId,
                 segmentInstanceId = vfx.segmentInstanceId,
                 segmentTemplateVfxIndex = vfx.segmentTemplateVfxIndex
@@ -449,7 +455,9 @@ public static class ChartSerializer
                             strength = vfx.strength,
                             frequency = vfx.frequency,
                             positionX = vfx.positionX,
-                            positionY = vfx.positionY
+                            positionY = vfx.positionY,
+                            enterSeconds = vfx.enterSeconds,
+                            leaveSeconds = vfx.leaveSeconds
                         });
                     }
                 }

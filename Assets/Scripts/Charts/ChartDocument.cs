@@ -62,6 +62,8 @@ public sealed class ChartVfxEvent
     public float frequency = 1f;
     public float positionX;
     public float positionY;
+    public float enterSeconds;
+    public float leaveSeconds;
     public string segmentTemplateId;
     public string segmentInstanceId;
     public int segmentTemplateVfxIndex = -1;
@@ -102,6 +104,8 @@ public sealed class ChartSegmentVfx
     public float frequency = 1f;
     public float positionX;
     public float positionY;
+    public float enterSeconds;
+    public float leaveSeconds;
 }
 
 public sealed class ChartRhythmSegmentInstance

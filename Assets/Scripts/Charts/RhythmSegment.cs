@@ -63,6 +63,8 @@ public sealed class SegmentTemplateVfx
     public float frequency = 1f;
     public float positionX;
     public float positionY;
+    public float enterSeconds;
+    public float leaveSeconds;
 }
 
 /// <summary>

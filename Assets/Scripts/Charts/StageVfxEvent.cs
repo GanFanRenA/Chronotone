@@ -42,6 +42,14 @@ public sealed class StageVfxEvent
     [Tooltip("镜头锁定 Y 坐标（世界坐标，仅 CameraLock 使用）。")]
     public float positionY;
 
+    [Tooltip("镜头锁定进入时间（秒，仅 CameraLock 使用）：相机平滑移动到锁定位置的耗时；0 表示瞬间到位。")]
+    [Min(0f)]
+    public float enterSeconds;
+
+    [Tooltip("镜头锁定离开时间（秒，仅 CameraLock 使用）：锁定结束后相机平滑回到跟随的耗时；0 表示瞬间回到跟随。")]
+    [Min(0f)]
+    public float leaveSeconds;
+
     // 由节奏段模板展开生成时打标，用于识别/同步/重生成。
     [HideInInspector] public string segmentTemplateId;
     [HideInInspector] public string segmentInstanceId;

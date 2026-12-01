@@ -11,7 +11,8 @@ using UnityEngine;
 /// 并为其 NoiseProfile 赋值一个 NoiseSettings（例如 6D Shake 预设）。
 ///
 /// 镜头锁定（CameraLock）通过暂时解除当前 CinemachineCamera 的 Follow 并把相机
-/// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow。
+/// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow；进入/离开时间
+/// 控制相机平滑移动到/离开锁定位置的耗时（0 为瞬间到位）。
 ///
 /// SongTime 回跳（死亡回溯）时，震动幅度会随 SongTime 自动收敛到当前正确状态。
 /// </summary>
@@ -39,6 +40,9 @@ public sealed class StageVfxDriver : MonoBehaviour
     private bool warnedMissingNoise;
     private bool cameraLocking;
     private Transform cameraLockOriginalFollow;
+    private StageVfxEvent cameraLockCurrent;
+    private Vector3 cameraLockEnterStartPosition;
+    private Camera cameraLockOutputCamera;
 
     private void Awake()
     {
@@ -109,13 +113,16 @@ public sealed class StageVfxDriver : MonoBehaviour
 
     /// <summary>
     /// 镜头锁定：事件窗口内把当前 CinemachineCamera 的 Follow 暂时置空，
-    /// 并把相机固定在事件的 (positionX, positionY)（保持原 Z）。窗口结束后恢复 Follow。
+    /// 并按进入/离开时间平滑过渡到/离开锁定位置（保持原 Z）。窗口结束后恢复 Follow。
+    /// 进入时间控制从当前相机位置平滑移动到 (positionX, positionY) 的耗时，
+    /// 离开时间控制锁定结束后平滑回到跟随目标的耗时；两者为 0 表示瞬间到位。
     /// SongTime 回跳时每帧按当前时间重新判定，自动回到正确状态。
     /// </summary>
     private void ApplyCameraLock(double songTime)
     {
         CinemachineCamera cam = ResolveActiveCamera();
-        if (cam == null)
+        Camera camera = ResolveOutputCamera();
+        if (cam == null || camera == null)
             return;
 
         StageVfxEvent active = FindActiveCameraLock(songTime);
@@ -125,22 +132,71 @@ public sealed class StageVfxDriver : MonoBehaviour
             {
                 cameraLocking = true;
                 cameraLockOriginalFollow = cam.Follow;
+                cameraLockEnterStartPosition = camera.transform.position;
+                cameraLockCurrent = active;
+            }
+            else if (active != cameraLockCurrent)
+            {
+                // 重叠事件接管：以当前相机位置作为新事件的进入起点。
+                cameraLockEnterStartPosition = camera.transform.position;
+                cameraLockCurrent = active;
             }
 
             if (cam.Follow != null)
                 cam.Follow = null;
 
-            Vector3 position = cam.transform.position;
-            position.x = active.positionX;
-            position.y = active.positionY;
-            cam.transform.position = position;
+            cam.transform.position = ComputeCameraLockPosition(
+                active, songTime, camera.transform.position);
         }
         else if (cameraLocking)
         {
             cam.Follow = cameraLockOriginalFollow;
             cameraLocking = false;
             cameraLockOriginalFollow = null;
+            cameraLockCurrent = null;
         }
+    }
+
+    private Vector3 ComputeCameraLockPosition(
+        StageVfxEvent e,
+        double songTime,
+        Vector3 currentCameraPosition)
+    {
+        double start = chartPlayer.BpmTimeline.BeatToSeconds(e.beat);
+        double end = chartPlayer.BpmTimeline.BeatToSeconds(e.beat + e.durationBeats);
+        float enter = Mathf.Max(0f, e.enterSeconds);
+        float leave = Mathf.Max(0f, e.leaveSeconds);
+
+        Vector3 lockPosition = new Vector3(
+            e.positionX, e.positionY, currentCameraPosition.z);
+
+        double enterEnd = start + enter;
+        double leaveEnd = end + leave;
+
+        if (enter > 0f && songTime < enterEnd)
+        {
+            float t = Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - start) / enter)));
+            return Vector3.Lerp(cameraLockEnterStartPosition, lockPosition, t);
+        }
+
+        if (songTime < end)
+            return lockPosition;
+
+        if (leave > 0f && songTime < leaveEnd)
+        {
+            float t = Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - end) / leave)));
+            Vector3 leaveTarget = cameraLockOriginalFollow != null
+                ? new Vector3(
+                    cameraLockOriginalFollow.position.x,
+                    cameraLockOriginalFollow.position.y,
+                    currentCameraPosition.z)
+                : lockPosition;
+            return Vector3.Lerp(lockPosition, leaveTarget, t);
+        }
+
+        return lockPosition;
     }
 
     private StageVfxEvent FindActiveCameraLock(double songTime)
@@ -168,7 +224,8 @@ public sealed class StageVfxDriver : MonoBehaviour
 
             double end = chartPlayer.BpmTimeline.BeatToSeconds(
                 e.beat + e.durationBeats);
-            if (songTime >= end)
+            double leave = Mathf.Max(0f, e.leaveSeconds);
+            if (songTime >= end + leave)
                 continue;
 
             if (start > bestStart)
@@ -179,6 +236,23 @@ public sealed class StageVfxDriver : MonoBehaviour
         }
 
         return best;
+    }
+
+    private Camera ResolveOutputCamera()
+    {
+        if (cameraLockOutputCamera != null)
+            return cameraLockOutputCamera;
+
+        if (brain == null)
+            brain = Object.FindFirstObjectByType<CinemachineBrain>();
+
+        if (brain != null)
+            cameraLockOutputCamera = brain.GetComponent<Camera>();
+
+        if (cameraLockOutputCamera == null)
+            cameraLockOutputCamera = Camera.main;
+
+        return cameraLockOutputCamera;
     }
 
     private CinemachineCamera ResolveActiveCamera()
