@@ -18,6 +18,9 @@ public class BasicJudgement : MonoBehaviour
     private bool blocked;
     private readonly Queue<double> pendingInputTimes =
         new Queue<double>();
+    private int consecutiveEmptyPresses;
+    private int consecutiveBads;
+    private const int ConsecutiveFailureLimit = 3;
     public float GreatWindowSeconds
     {
         get
@@ -226,12 +229,18 @@ public class BasicJudgement : MonoBehaviour
     {
         int noteIndex = nextPendingNodeIndex;
         if (noteIndex < 0)
+        {
+            RegisterEmptyPress();
             return;
+        }
 
         double timeDelta = songTime - noteTimes[noteIndex];
         if (timeDelta < -badWindowSeconds ||
             timeDelta > badWindowSeconds)
+        {
+            RegisterEmptyPress();
             return;
+        }
 
         ResolveNote(
             noteIndex,
@@ -272,6 +281,52 @@ public class BasicJudgement : MonoBehaviour
             timeDelta,
             songTime,
             true));
+
+        ApplyGradeToFailureCounters(grade);
+    }
+
+    private void RegisterEmptyPress()
+    {
+        // 空按不打断 Bad 连击，只累计空按次数。
+        consecutiveEmptyPresses++;
+        if (consecutiveEmptyPresses >= ConsecutiveFailureLimit)
+        {
+            ResetFailureCounters();
+            player.ReportJudgementDeath("连续空按三次");
+        }
+    }
+
+    private void ApplyGradeToFailureCounters(JudgementGrade grade)
+    {
+        switch (grade)
+        {
+            case JudgementGrade.Perfect:
+            case JudgementGrade.Great:
+                // 判定成功重置全部计数。
+                ResetFailureCounters();
+                break;
+
+            case JudgementGrade.Bad:
+                // Bad 有效果，会打断空按连击；同时累计 Bad 连击。
+                consecutiveEmptyPresses = 0;
+                consecutiveBads++;
+                if (consecutiveBads >= ConsecutiveFailureLimit)
+                {
+                    ResetFailureCounters();
+                    player.ReportJudgementDeath("连续 Bad 三次");
+                }
+                break;
+
+            case JudgementGrade.Miss:
+                // Miss 由 Player 走死亡流程，不计入连击计数。
+                break;
+        }
+    }
+
+    private void ResetFailureCounters()
+    {
+        consecutiveEmptyPresses = 0;
+        consecutiveBads = 0;
     }
 
     private void ExpireMissedNotes(double songTime)
@@ -309,6 +364,7 @@ public class BasicJudgement : MonoBehaviour
         AdvanceToNextPendingNode();
         blocked = false;
         pendingInputTimes.Clear();
+        ResetFailureCounters();
     }
 
     private bool IsValidPendingNode(int nodeIndex)

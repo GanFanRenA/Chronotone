@@ -411,6 +411,16 @@ public class Player : MonoBehaviour
         BeginDeathRewind();
     }
 
+    /// <summary>由判定系统触发的死亡（连续空按 / 连续 Bad）。</summary>
+    public void ReportJudgementDeath(string reason)
+    {
+        if (!playbackStarted || IsControlLocked || !songClock.AudioHasStarted)
+            return;
+
+        Debug.Log($"[死亡] {reason}");
+        BeginDeathRewind();
+    }
+
     private void HandleJudgement(JudgementResult result)
     {
         if (!playbackStarted ||
