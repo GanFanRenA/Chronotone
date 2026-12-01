@@ -79,18 +79,17 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 | `Assets/Scripts/Player/PlayerGroundTrail.cs` | 着地移动时溅出的方块拖尾（对象池复用子物体） |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 屏幕震动事件，运行时经 Cinemachine `CinemachineBasicMultiChannelPerlin` 线性衰减触发 |
 
-### 2.6 舞台动画（Tilemap 显隐 / 飞入飞出 / 淡入淡出）
+### 2.6 舞台动画（物体式：飞入飞出 / 淡入淡出）
+
+> 已统一为**物体式**：`StageSceneController`（图层式）已删除；`StageAnimationDriver` 负责
+> 统一调度，飞入飞出 / 淡入淡出组件散落在各自平台物体上。
 
 | 文件 | 内容 |
 | --- | --- |
-| `Assets/Scripts/Charts/StageAnimationEvent.cs` | 动画事件类型（显隐/淡入淡出/飞入飞出）+ `IStageAnimationEventSource` |
-| `Assets/Scripts/Charts/StageSceneController.cs` | **图层式**演出：`layers`（层描述）+ `visibilityEvents`（按拍点硬切换显隐）+ `bindings`（tilemap/renderer/collider 引用），并门控 Platform 碰撞 |
+| `Assets/Scripts/Charts/StageAnimationEvent.cs` | 动画事件类型（淡入淡出/飞入飞出）+ `IStageAnimationEventSource` |
 | `Assets/Scripts/Charts/StageAnimationDriver.cs` | 场景唯一动画调度器：离散事件 + 连续区间统一驱动，避免各组件每帧 `Update` 空转；死亡回溯自动 resync |
-| `Assets/Scripts/Charts/StageFlyAnimation.cs` | **物体式**飞入/飞出（改 `localPosition`），暴露碰撞/可见窗口 |
-| `Assets/Scripts/Charts/StageDisplayAnimation.cs` | **物体式**淡入/淡出（改 Tilemap/Sprite 的 `color.a`） |
-
-> 注意：以上存在**两套**舞台动画体系 ——「图层式」（StageSceneController）与「物体式」
-> （StageFlyAnimation/StageDisplayAnimation 散落在每个平台物体上）。见 §5 与 §6。
+| `Assets/Scripts/Charts/StageFlyAnimation.cs` | 物体式飞入/飞出（改 `localPosition`），并**自行门控碰撞体**（`collideDuringFly` 运行期生效），暴露 `CollisionEnterBeat`/`CollisionExitBeat` 供烘焙在场判断 |
+| `Assets/Scripts/Charts/StageDisplayAnimation.cs` | 物体式淡入/淡出（改 Tilemap/Sprite 的 `color.a`） |
 
 ---
 
@@ -105,7 +104,7 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 | `ChartTimelineWindow.Bpm.cs` | BPM lane（分段色带、编辑 bpm/speed） |
 | `ChartTimelineWindow.Waveform.cs` | 波形 lane（音频峰值包络，工具栏开关） |
 | `ChartTimelineWindow.Vfx.cs` | VFX lane（屏幕震动事件编辑） |
-| `ChartTimelineWindow.AnimationEvents.cs` | 动画 lane（显隐/淡入淡出/飞入飞出事件的收集、着色、拖动改拍、右键添加显隐） |
+| `ChartTimelineWindow.AnimationEvents.cs` | 动画 lane（淡入淡出/飞入飞出事件的收集、着色、拖动改拍、悬停高亮、区间带 tooltip） |
 | `ChartTimelineWindow.Segments.cs` | 节奏段模板 / 实例（可复用段落） |
 | `ChartTimelineWindow.Preview.cs` | **轨迹预览**：SceneView 里画选中节点的入/出路线（`BuildEditorPerfectRoute` 带缓存 + 碰撞在场），以及「把选中节点 Y 对齐到完美路径」 |
 | `ChartTimelineWindow.Playback.cs` | 时间轴试听：音频预览（`PlayScheduled`）、倍速、循环；判定音用独立 AudioSource 池 + `PlayScheduled` 采样级准时 |
@@ -120,6 +119,9 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 | `Assets/Editor/PlayerEditor.cs` | Player 自定义 Inspector |
 | `Assets/Editor/ChartUnpackMigration.cs` | 旧谱面迁移工具 |
 | `Assets/Editor/CinemachineSaveDuringPlayConfig.cs` | Cinemachine Play 期间保存配置 |
+| `Assets/Editor/StagePlatformFactory.cs` | Scene 视图 `Ctrl+Shift+P` 在鼠标处生成空 `Platform (N)` 小 Tilemap（自动选中 + 打开 Tile Palette） |
+| `Assets/Editor/StageAnimationSceneOverlay.cs` | Scene 视图可视化：选中平台的飞入/飞出轨迹线 + beat/事件标签 |
+| `Assets/Editor/StageFlyGizmo.cs` | Scene 视图 gizmo：直接拖偏移点改飞入/飞出距离与角度（含 Undo） |
 
 ---
 
@@ -149,15 +151,14 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 
 ### 5.2 关键发现
 
-1. **场景没有 `StageAnimationDriver`，也没有 `StageSceneController`**（全场景 grep 无匹配）。
-   因此所有 `StageFlyAnimation` / `StageDisplayAnimation` 组件都走了「找不到调度器 → 退回
-   每帧 `Update`」的降级路径：约 21 个飞入飞出 + 十几个淡入淡出组件各自每帧计算一次。
-2. **舞台动画走的是「物体式」**：21 个独立 Tilemap 平台，每个自带碰撞体；而不是
-   `StageSceneController` 的「图层式」（层描述 + 显隐事件 + 绑定）。
+1. **已补上 `StageAnimationDriver`**（挂在 Chart 物体上，chartPlayer/player 留空自动查找）；
+   `StageSceneController`（图层式）已删除。动画统一走物体式，由 driver 统一驱动。
+2. **舞台动画为「物体式」**：21 个独立 Tilemap 平台（Grid 子物体），每个自带碰撞体 +
+   `StageFlyAnimation`/`StageDisplayAnimation`。
 3. **节点为 218 个独立 GameObject**，每个至少 1 个 `SpriteRenderer`（本体 + 重力圆心），
    即 200+ 次独立渲染。
-4. **命名不统一**：静态地台是 `Platform_0`（下划线，Grid 子物体），动画平台是 `Platform (N)`
-   （括号，根级物体）。
+4. **命名不统一**：静态地台是 `Platform_0`（下划线），动画平台是 `Platform (N)`
+   （括号），但两者都是 Grid 子物体。
 5. **`GAME_DESIGN.md` §9 的三层分层（Background/Platform/Frontground）** 在该场景中
    未体现：没有 Background/Frontground Tilemap，所有碰撞体都集中在「Platform」上。
 6. **JSON 真源未覆盖**：`Assets/ChartJson` 只有 `HotAbnormal(Remix).json`，Glaxiation 尚无
@@ -166,6 +167,10 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 ---
 
 ## 6. 结合其它音游 / 横板游戏的优化建议
+
+> 更新（2026-12-01）：P0-1（补 `StageAnimationDriver`）与 P1-3（舞台动画体系统一）已完成——
+> `StageAnimationDriver` 已就位、`StageSceneController` 已删除、`StageFlyAnimation` 已自行门控碰撞体。
+> 其余建议（P0-2 遗留清理、P1-4 减少碰撞体、P2 渲染/索引/JSON）仍适用。
 
 对照对象：
 - **ADOFAI（A Dance of Fire and Ice）**：单路径 + 拍点按键，路径一次性烘焙/铺贴，无逐帧物理；
@@ -214,9 +219,8 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
      或降低高速度段的采样率（已具备 `TrySampleAt` 插值，改存储侧即可）。
 
 7. **线性扫描改索引**（可选）：
-   - `StageSceneController.ResolveVisible` 每层每帧线性扫全部显隐事件（O(层×事件)）；
-   - `StageVfxDriver.ApplyShake` 每帧线性扫全部视效事件。
-   - 事件多了以后可改为「排序 + 二分」或复用 `StageAnimationDriver` 的离散调度。
+   - `StageVfxDriver.ApplyShake` 每帧线性扫全部视效事件；事件多了以后可改为「排序 + 二分」
+     或复用 `StageAnimationDriver` 的离散调度。
 
 8. **JSON 真源全覆盖**：给 Glaxiation 也导出一份 `chart.json` 进版本库，落地
    `chart-authoring-design.md` 的「唯一可移植真源」目标。
@@ -230,13 +234,14 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 | `Chart.cs` / `Node.cs` | 旧的「单 Chart 组件」体系，当前 Glaxiation 用 `ChartPlayer` + `NodeMarker` | 确认无其它场景引用后退役 |
 | `CameraController.cs` | 简单跟随脚本；Glaxiation 用 Cinemachine | 确认无引用后退役 |
 | `ChartPlayer.bakedNodes`/`bakedTrackSamples`（内联旧字段） | 仅为迁移保留，新烘焙只写 `bakedData` | 全部场景迁移完成后可移除 |
-| 舞台动画两套体系并存 | `StageSceneController`（图层式，未在场景用）vs 散落的 `StageFlyAnimation`/`StageDisplayAnimation` | 按 §6-P1 统一 |
 | 节点命名 `Platform_0` vs `Platform (N)` | 命名不统一 | 统一约定后重命名（仅场景操作） |
 
 ---
 
 *本文档对应核心文件：`Assets/Scripts/Charts/ChartPlayer.cs`、`Assets/Scripts/Player/PerfectRoute.cs`、
 `Assets/Scripts/Player/Player.cs`、`Assets/Scripts/Player/PhysicsActionMode.cs`、
-`Assets/Scripts/Charts/StageSceneController.cs`、`Assets/Scripts/Charts/StageAnimationDriver.cs`、
-`Assets/Scripts/Charts/StageFlyAnimation.cs`、`Assets/Scripts/Charts/StageDisplayAnimation.cs`、
-`Assets/Editor/ChartTimelineWindow.cs`（及全部 partial）、`Assets/Editor/ChartSerializer.cs`。*
+`Assets/Scripts/Charts/StageAnimationDriver.cs`、`Assets/Scripts/Charts/StageFlyAnimation.cs`、
+`Assets/Scripts/Charts/StageDisplayAnimation.cs`、`Assets/Scripts/Charts/StageCollisionPresence.cs`、
+`Assets/Editor/ChartTimelineWindow.cs`（及全部 partial）、`Assets/Editor/ChartSerializer.cs`、
+`Assets/Editor/StagePlatformFactory.cs`、`Assets/Editor/StageAnimationSceneOverlay.cs`、
+`Assets/Editor/StageFlyGizmo.cs`。*
