@@ -1565,7 +1565,7 @@ GameObject:
   - component: {fileID: 48657481}
   - component: {fileID: 48657480}
   m_Layer: 0
-  m_Name: Node_98:101.88_0
+  m_Name: Node_98:101.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7542,7 +7542,7 @@ GameObject:
   - component: {fileID: 251313930}
   - component: {fileID: 251313929}
   m_Layer: 0
-  m_Name: Node_2:5.25_0
+  m_Name: Node_2:5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8382,7 +8382,7 @@ GameObject:
   - component: {fileID: 291882309}
   - component: {fileID: 291882308}
   m_Layer: 0
-  m_Name: Node_90:93.13_0
+  m_Name: Node_90:93.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17944,7 +17944,7 @@ GameObject:
   - component: {fileID: 354540404}
   - component: {fileID: 354540403}
   m_Layer: 0
-  m_Name: Node_11:15.13_0
+  m_Name: Node_11:15_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18120,7 +18120,7 @@ GameObject:
   - component: {fileID: 367806927}
   - component: {fileID: 367806926}
   m_Layer: 0
-  m_Name: Node_101:104.88_0
+  m_Name: Node_101:104.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19010,7 +19010,7 @@ GameObject:
   - component: {fileID: 408785445}
   - component: {fileID: 408785444}
   m_Layer: 0
-  m_Name: Node_99:102.88_0
+  m_Name: Node_99:102.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20745,7 +20745,7 @@ GameObject:
   - component: {fileID: 452954285}
   - component: {fileID: 452954284}
   m_Layer: 0
-  m_Name: Node_97:100.88_0
+  m_Name: Node_97:100.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32609,7 +32609,7 @@ GameObject:
   - component: {fileID: 597712287}
   - component: {fileID: 597712286}
   m_Layer: 0
-  m_Name: Node_85:88.13_0
+  m_Name: Node_85:88.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43105,7 +43105,7 @@ GameObject:
   - component: {fileID: 697105068}
   - component: {fileID: 697105067}
   m_Layer: 0
-  m_Name: Node_6:10.13_0
+  m_Name: Node_6:10_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43431,7 +43431,7 @@ GameObject:
   - component: {fileID: 712144381}
   - component: {fileID: 712144380}
   m_Layer: 0
-  m_Name: Node_84:87.13_0
+  m_Name: Node_84:87.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43947,7 +43947,7 @@ GameObject:
   - component: {fileID: 733316227}
   - component: {fileID: 733316226}
   m_Layer: 0
-  m_Name: Node_103:107.88_0
+  m_Name: Node_103:107.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47116,7 +47116,7 @@ GameObject:
   - component: {fileID: 831574490}
   - component: {fileID: 831574489}
   m_Layer: 0
-  m_Name: Node_1:4.25_0
+  m_Name: Node_1:4_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47794,7 +47794,7 @@ GameObject:
   - component: {fileID: 851717575}
   - component: {fileID: 851717574}
   m_Layer: 0
-  m_Name: Node_86:89.13_0
+  m_Name: Node_86:89.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47977,7 +47977,7 @@ GameObject:
   - component: {fileID: 855623607}
   - component: {fileID: 855623606}
   m_Layer: 0
-  m_Name: Node_107:112.88_0
+  m_Name: Node_107:112.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48792,7 +48792,7 @@ GameObject:
   - component: {fileID: 884954545}
   - component: {fileID: 884954544}
   m_Layer: 0
-  m_Name: Node_94:97.13_0
+  m_Name: Node_94:97.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53729,7 +53729,7 @@ GameObject:
   - component: {fileID: 1030179994}
   - component: {fileID: 1030179993}
   m_Layer: 0
-  m_Name: Node_112:119.75_0
+  m_Name: Node_112:119.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53789,7 +53789,7 @@ GameObject:
   - component: {fileID: 1031369450}
   - component: {fileID: 1031369449}
   m_Layer: 0
-  m_Name: Node_4:7.25_0
+  m_Name: Node_4:7_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57020,7 +57020,7 @@ GameObject:
   - component: {fileID: 1148786267}
   - component: {fileID: 1148786266}
   m_Layer: 0
-  m_Name: Node_3:6.25_0
+  m_Name: Node_3:6_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -58668,7 +58668,7 @@ GameObject:
   - component: {fileID: 1213991110}
   - component: {fileID: 1213991109}
   m_Layer: 0
-  m_Name: Node_114:121.13_0
+  m_Name: Node_114:121.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62863,7 +62863,7 @@ GameObject:
   - component: {fileID: 1309397491}
   - component: {fileID: 1309397490}
   m_Layer: 0
-  m_Name: Node_91:94.13_0
+  m_Name: Node_91:94.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66153,7 +66153,7 @@ GameObject:
   - component: {fileID: 1387609606}
   - component: {fileID: 1387609605}
   m_Layer: 0
-  m_Name: Node_83:86.13_0
+  m_Name: Node_83:86.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67237,7 +67237,7 @@ GameObject:
   - component: {fileID: 1437136823}
   - component: {fileID: 1437136822}
   m_Layer: 0
-  m_Name: Node_88:91.13_0
+  m_Name: Node_88:91.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73924,7 +73924,7 @@ GameObject:
   - component: {fileID: 1608337526}
   - component: {fileID: 1608337525}
   m_Layer: 0
-  m_Name: Node_7:11.13_0
+  m_Name: Node_7:11_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74001,7 +74001,7 @@ GameObject:
   - component: {fileID: 1609097236}
   - component: {fileID: 1609097235}
   m_Layer: 0
-  m_Name: Node_26:34.88_0
+  m_Name: Node_26:35_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74805,7 +74805,7 @@ GameObject:
   - component: {fileID: 1629065757}
   - component: {fileID: 1629065756}
   m_Layer: 0
-  m_Name: Node_111:118.75_0
+  m_Name: Node_111:118.56_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75046,7 +75046,7 @@ GameObject:
   - component: {fileID: 1639846413}
   - component: {fileID: 1639846412}
   m_Layer: 0
-  m_Name: Node_93:96.13_0
+  m_Name: Node_93:96.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78768,7 +78768,7 @@ GameObject:
   - component: {fileID: 1648851140}
   - component: {fileID: 1648851139}
   m_Layer: 0
-  m_Name: Node_102:105.88_0
+  m_Name: Node_102:105.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79225,7 +79225,7 @@ GameObject:
   - component: {fileID: 1658955886}
   - component: {fileID: 1658955885}
   m_Layer: 0
-  m_Name: Node_105:109.88_0
+  m_Name: Node_105:109.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81162,7 +81162,7 @@ GameObject:
   - component: {fileID: 1728876216}
   - component: {fileID: 1728876215}
   m_Layer: 0
-  m_Name: Node_87:90.13_0
+  m_Name: Node_87:90.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83504,7 +83504,7 @@ GameObject:
   - component: {fileID: 1830388871}
   - component: {fileID: 1830388870}
   m_Layer: 0
-  m_Name: Node_115:121.63_0
+  m_Name: Node_115:121.56_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83804,7 +83804,7 @@ GameObject:
   - component: {fileID: 1831588652}
   - component: {fileID: 1831588651}
   m_Layer: 0
-  m_Name: Node_100:103.88_0
+  m_Name: Node_100:103.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83863,7 +83863,7 @@ GameObject:
   - component: {fileID: 1833010435}
   - component: {fileID: 1833010434}
   m_Layer: 0
-  m_Name: Node_82:85.13_0
+  m_Name: Node_82:85.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85416,7 +85416,7 @@ GameObject:
   - component: {fileID: 1891778514}
   - component: {fileID: 1891778513}
   m_Layer: 0
-  m_Name: Node_0:2.25_0
+  m_Name: Node_0:2_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86757,7 +86757,7 @@ GameObject:
   - component: {fileID: 1937942407}
   - component: {fileID: 1937942406}
   m_Layer: 0
-  m_Name: Node_106:110.88_0
+  m_Name: Node_106:110.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89596,7 +89596,7 @@ GameObject:
   - component: {fileID: 1984600361}
   - component: {fileID: 1984600360}
   m_Layer: 0
-  m_Name: Node_109:116.88_0
+  m_Name: Node_109:116.69_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90901,7 +90901,7 @@ GameObject:
   - component: {fileID: 2020116007}
   - component: {fileID: 2020116006}
   m_Layer: 0
-  m_Name: Node_92:95.13_0
+  m_Name: Node_92:95.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91605,7 +91605,7 @@ GameObject:
   - component: {fileID: 2037611654}
   - component: {fileID: 2037611653}
   m_Layer: 0
-  m_Name: Node_89:92.13_0
+  m_Name: Node_89:92.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94886,7 +94886,7 @@ GameObject:
   - component: {fileID: 2132679194}
   - component: {fileID: 2132679193}
   m_Layer: 0
-  m_Name: Node_104:108.88_0
+  m_Name: Node_104:108.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103498,6 +103498,7 @@ GameObject:
   - component: {fileID: 6561112879785683822}
   - component: {fileID: 3011188107972847151}
   - component: {fileID: 3966886579063229550}
+  - component: {fileID: 6561112879785683824}
   m_Layer: 0
   m_Name: Chart
   m_TagString: Untagged
@@ -103527,7 +103528,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.3708153
+      value: 4.5036554
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103653,7 +103654,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.3708153
+      value: 4.5036554
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103724,6 +103725,7 @@ MonoBehaviour:
       speed: 8
   chartOffsetMilliseconds: 200
   bakedData: {fileID: 11400000, guid: 677885f45c7445b49b2c4adcd5573716, type: 2}
+  noBakePlaytest: 0
   bakedNodes: []
   bakedTrackSamples: []
   bakedTrackBlocked: 0
@@ -104074,6 +104076,20 @@ Transform:
   - {fileID: 373327523}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6561112879785683824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 635798762285510059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45fd5797540217246940b421a42a5d4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageAnimationDriver
+  chartPlayer: {fileID: 0}
+  player: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
