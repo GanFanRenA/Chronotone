@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -229,7 +230,7 @@ public sealed class PhysicsActionMode : PlayerActionMode
             if (wasTrackEnabled)
                 BeginFreeMotion();
 
-            TickFree(fixedDeltaTime);
+            TickFree(songTime, fixedDeltaTime);
         }
 
         wasTrackEnabled = Player.IsTrackEnabled;
@@ -356,7 +357,7 @@ public sealed class PhysicsActionMode : PlayerActionMode
         ResetBlockedState();
     }
 
-    private void TickFree(float fixedDeltaTime)
+    private void TickFree(double songTime, float fixedDeltaTime)
     {
         float deltaTime = Mathf.Max(0.0001f, fixedDeltaTime);
         float deltaX = horizontalSpeed * deltaTime;
@@ -403,7 +404,8 @@ public sealed class PhysicsActionMode : PlayerActionMode
 
         if (freeFallOriginValid &&
             (nextPosition.y - freeFallOriginY) * SupportNormalY <
-            -fallDeathDistance)
+            -fallDeathDistance &&
+            !IsWithinAnyNodeJudgementWindow(songTime))
         {
             Player.ReportBlockedDeath();
             return;
@@ -411,6 +413,38 @@ public sealed class PhysicsActionMode : PlayerActionMode
 
         body.MoveRotation(spinAngle);
         body.MovePosition(nextPosition);
+    }
+
+    /// <summary>
+    /// 当前歌曲时间是否仍落在任意「可判定节点」的判定区间内。
+    /// 用于在高速铺面下，若玩家仍在某个节点的判定窗口内，则不因坠落距离判定死亡，
+    /// 给判定一个机会，避免直接死亡。
+    /// </summary>
+    private bool IsWithinAnyNodeJudgementWindow(double songTime)
+    {
+        IReadOnlyList<NodeData> nodes = Player.Nodes;
+        BpmTimeline timeline = Player.chartPlayer != null
+            ? Player.chartPlayer.BpmTimeline
+            : null;
+        if (nodes == null || nodes.Count == 0 || timeline == null)
+            return false;
+
+        float window = Player.GameSettings.BadWindowSeconds;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData node = nodes[i];
+            if (node == null || !node.IsManuallyTriggered)
+                continue;
+
+            double noteTime = timeline.BeatToSeconds(node.beat);
+            if (songTime >= noteTime - window &&
+                songTime <= noteTime + window)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TryApplyTrackState(
