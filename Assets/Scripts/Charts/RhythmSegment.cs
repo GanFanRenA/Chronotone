@@ -52,14 +52,17 @@ public sealed class SegmentTemplateNode
     public float positionY;
 }
 
-/// <summary>模板里的一个屏幕震动（相对拍 + 震动属性）。</summary>
+/// <summary>模板里的一个视效事件（相对拍 + 属性），可以是屏幕震动或镜头锁定。</summary>
 [Serializable]
 public sealed class SegmentTemplateVfx
 {
     public float relativeBeat;
+    public StageVfxEventKind kind = StageVfxEventKind.ScreenShake;
     public float durationBeats = 1f;
     public float strength = 0.25f;
     public float frequency = 1f;
+    public float positionX;
+    public float positionY;
 }
 
 /// <summary>

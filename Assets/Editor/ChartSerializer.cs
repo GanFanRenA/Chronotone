@@ -177,6 +177,8 @@ public static class ChartSerializer
                     durationBeats = e.durationBeats,
                     strength = e.strength,
                     frequency = e.frequency,
+                    positionX = e.positionX,
+                    positionY = e.positionY,
                     segmentTemplateId = e.segmentTemplateId,
                     segmentInstanceId = e.segmentInstanceId,
                     segmentTemplateVfxIndex = e.segmentTemplateVfxIndex
@@ -220,9 +222,12 @@ public static class ChartSerializer
                         chartTemplate.vfx.Add(new ChartSegmentVfx
                         {
                             relativeBeat = vfx.relativeBeat,
+                            kind = vfx.kind,
                             durationBeats = vfx.durationBeats,
                             strength = vfx.strength,
-                            frequency = vfx.frequency
+                            frequency = vfx.frequency,
+                            positionX = vfx.positionX,
+                            positionY = vfx.positionY
                         });
                     }
                 }
@@ -388,6 +393,8 @@ public static class ChartSerializer
                 durationBeats = vfx.durationBeats,
                 strength = vfx.strength,
                 frequency = vfx.frequency,
+                positionX = vfx.positionX,
+                positionY = vfx.positionY,
                 segmentTemplateId = vfx.segmentTemplateId,
                 segmentInstanceId = vfx.segmentInstanceId,
                 segmentTemplateVfxIndex = vfx.segmentTemplateVfxIndex
@@ -437,9 +444,12 @@ public static class ChartSerializer
                         segmentTemplate.vfx.Add(new SegmentTemplateVfx
                         {
                             relativeBeat = vfx.relativeBeat,
+                            kind = vfx.kind,
                             durationBeats = vfx.durationBeats,
                             strength = vfx.strength,
-                            frequency = vfx.frequency
+                            frequency = vfx.frequency,
+                            positionX = vfx.positionX,
+                            positionY = vfx.positionY
                         });
                     }
                 }

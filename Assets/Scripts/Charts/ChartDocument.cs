@@ -60,6 +60,8 @@ public sealed class ChartVfxEvent
     public float durationBeats = 1f;
     public float strength = 0.25f;
     public float frequency = 1f;
+    public float positionX;
+    public float positionY;
     public string segmentTemplateId;
     public string segmentInstanceId;
     public int segmentTemplateVfxIndex = -1;
@@ -94,9 +96,12 @@ public sealed class ChartSegmentNode
 public sealed class ChartSegmentVfx
 {
     public float relativeBeat;
+    public StageVfxEventKind kind = StageVfxEventKind.ScreenShake;
     public float durationBeats = 1f;
     public float strength = 0.25f;
     public float frequency = 1f;
+    public float positionX;
+    public float positionY;
 }
 
 public sealed class ChartRhythmSegmentInstance

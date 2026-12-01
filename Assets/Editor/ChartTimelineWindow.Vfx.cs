@@ -13,6 +13,8 @@ public partial class ChartTimelineWindow
 
     private static readonly Color ScreenShakeColor =
         new Color(0.85f, 0.5f, 1f);
+    private static readonly Color CameraLockColor =
+        new Color(0.35f, 0.85f, 0.95f);
 
     private enum VfxHitPart
     {
@@ -152,9 +154,10 @@ public partial class ChartTimelineWindow
     private void DrawVfxLegend(Rect header)
     {
         DrawLegendItem(4f, header.y + 2f, ScreenShakeColor, "屏幕震动", 72f);
+        DrawLegendItem(80f, header.y + 2f, CameraLockColor, "镜头锁定", 72f);
         GUI.Label(
-            new Rect(84f, header.y + 2f, header.width - 88f, 14f),
-            "右键添加 · S 播放头添加 · 拖起点改拍点 · 拖末端改时长 · Delete 删除",
+            new Rect(156f, header.y + 2f, header.width - 160f, 14f),
+            "右键添加震动/镜头锁定 · S 播放头加震动 · 拖起点改拍点 · 拖末端改时长 · Delete 删除",
             EditorStyles.miniLabel);
     }
 
@@ -195,11 +198,26 @@ public partial class ChartTimelineWindow
         float newDuration = EditorGUI.FloatField(
             new Rect(x, y, fieldWidth, 18f), "时长拍", e.durationBeats);
         x += fieldWidth + gap;
-        float newStrength = EditorGUI.FloatField(
-            new Rect(x, y, fieldWidth, 18f), "强度", e.strength);
-        x += fieldWidth + gap;
-        float newFrequency = EditorGUI.FloatField(
-            new Rect(x, y, fieldWidth, 18f), "频率", e.frequency);
+
+        bool cameraLock = e.kind == StageVfxEventKind.CameraLock;
+        float newValueA;
+        float newValueB;
+        if (cameraLock)
+        {
+            newValueA = EditorGUI.FloatField(
+                new Rect(x, y, fieldWidth, 18f), "X", e.positionX);
+            x += fieldWidth + gap;
+            newValueB = EditorGUI.FloatField(
+                new Rect(x, y, fieldWidth, 18f), "Y", e.positionY);
+        }
+        else
+        {
+            newValueA = EditorGUI.FloatField(
+                new Rect(x, y, fieldWidth, 18f), "强度", e.strength);
+            x += fieldWidth + gap;
+            newValueB = EditorGUI.FloatField(
+                new Rect(x, y, fieldWidth, 18f), "频率", e.frequency);
+        }
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
 
@@ -208,8 +226,16 @@ public partial class ChartTimelineWindow
             RecordVfxUndo("Edit VFX Event");
             e.beat = Mathf.Max(0f, newBeat);
             e.durationBeats = Mathf.Max(0f, newDuration);
-            e.strength = Mathf.Max(0f, newStrength);
-            e.frequency = Mathf.Max(0f, newFrequency);
+            if (cameraLock)
+            {
+                e.positionX = newValueA;
+                e.positionY = newValueB;
+            }
+            else
+            {
+                e.strength = Mathf.Max(0f, newValueA);
+                e.frequency = Mathf.Max(0f, newValueB);
+            }
             CommitVfxEdit();
             SyncVfxToTemplate(e);
         }
@@ -221,6 +247,8 @@ public partial class ChartTimelineWindow
         {
             case StageVfxEventKind.ScreenShake:
                 return ScreenShakeColor;
+            case StageVfxEventKind.CameraLock:
+                return CameraLockColor;
             default:
                 return Color.white;
         }
@@ -232,6 +260,12 @@ public partial class ChartTimelineWindow
         {
             return $"屏幕震动 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
                    $"强度 {e.strength:0.##} · 频率 {e.frequency:0.##}";
+        }
+
+        if (e.kind == StageVfxEventKind.CameraLock)
+        {
+            return $"镜头锁定 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
+                   $"X {e.positionX:0.##} · Y {e.positionY:0.##}";
         }
 
         return $"视效 · beat {e.beat:0.###}";
@@ -316,8 +350,13 @@ public partial class ChartTimelineWindow
         var menu = new GenericMenu();
         if (hit >= 0)
         {
+            StageVfxEvent hitEvent = events[hit];
+            string kindName = hitEvent != null &&
+                hitEvent.kind == StageVfxEventKind.CameraLock
+                ? "镜头锁定"
+                : "屏幕震动";
             menu.AddItem(
-                new GUIContent($"删除屏幕震动事件 (beat {events[hit].beat:0.###})"),
+                new GUIContent($"删除{kindName}事件 (beat {events[hit].beat:0.###})"),
                 false,
                 () => DeleteVfxEventAt(hit));
             menu.AddSeparator(string.Empty);
@@ -326,7 +365,11 @@ public partial class ChartTimelineWindow
         menu.AddItem(
             new GUIContent($"添加屏幕震动事件 (beat {beat:0.###})"),
             false,
-            () => AddVfxEventAt(beat));
+            () => AddVfxEventAt(beat, StageVfxEventKind.ScreenShake));
+        menu.AddItem(
+            new GUIContent($"添加镜头锁定事件 (beat {beat:0.###})"),
+            false,
+            () => AddVfxEventAt(beat, StageVfxEventKind.CameraLock));
         menu.ShowAsContext();
     }
 
@@ -339,10 +382,10 @@ public partial class ChartTimelineWindow
         if (snap > 0f)
             beat = Mathf.Round(beat / snap) * snap;
 
-        AddVfxEventAt(beat);
+        AddVfxEventAt(beat, StageVfxEventKind.ScreenShake);
     }
 
-    private void AddVfxEventAt(float beat)
+    private void AddVfxEventAt(float beat, StageVfxEventKind kind)
     {
         if (targetPlayer == null)
             return;
@@ -351,7 +394,7 @@ public partial class ChartTimelineWindow
         var e = new StageVfxEvent
         {
             beat = beat,
-            kind = StageVfxEventKind.ScreenShake
+            kind = kind
         };
         targetPlayer.VfxEventsEditable.Add(e);
         selectedVfxIndex = targetPlayer.VfxEventsEditable.Count - 1;

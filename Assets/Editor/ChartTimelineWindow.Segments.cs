@@ -530,10 +530,12 @@ public partial class ChartTimelineWindow
         var e = new StageVfxEvent
         {
             beat = beat,
-            kind = StageVfxEventKind.ScreenShake,
+            kind = vfx.kind,
             durationBeats = vfx.durationBeats,
             strength = vfx.strength,
             frequency = vfx.frequency,
+            positionX = vfx.positionX,
+            positionY = vfx.positionY,
             segmentTemplateId = templateId,
             segmentInstanceId = instanceId,
             segmentTemplateVfxIndex = vfxIndex
@@ -602,9 +604,12 @@ public partial class ChartTimelineWindow
                 vfx.Add(new SegmentTemplateVfx
                 {
                     relativeBeat = e.beat - start,
+                    kind = e.kind,
                     durationBeats = e.durationBeats,
                     strength = e.strength,
-                    frequency = e.frequency
+                    frequency = e.frequency,
+                    positionX = e.positionX,
+                    positionY = e.positionY
                 });
                 capturedVfx.Add(e);
             }
@@ -969,9 +974,12 @@ public partial class ChartTimelineWindow
 
         SegmentTemplateVfx def = template.vfx[vfx.segmentTemplateVfxIndex];
         def.relativeBeat = Mathf.Max(0f, vfx.beat - instance.startBeat);
+        def.kind = vfx.kind;
         def.durationBeats = vfx.durationBeats;
         def.strength = vfx.strength;
         def.frequency = vfx.frequency;
+        def.positionX = vfx.positionX;
+        def.positionY = vfx.positionY;
 
         MirrorVfxToOtherInstances(template, instance, vfx.segmentTemplateVfxIndex, def);
 
@@ -1009,9 +1017,12 @@ public partial class ChartTimelineWindow
                 }
 
                 e.beat = other.startBeat + def.relativeBeat;
+                e.kind = def.kind;
                 e.durationBeats = def.durationBeats;
                 e.strength = def.strength;
                 e.frequency = def.frequency;
+                e.positionX = def.positionX;
+                e.positionY = def.positionY;
             }
         }
     }
