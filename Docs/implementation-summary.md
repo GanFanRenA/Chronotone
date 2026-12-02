@@ -76,7 +76,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | 文件 | 内容 |
 | --- | --- |
 | `Assets/Scripts/Judgement/BasicJudgementFeedback.cs` | 判定弹字（Perfect/Great/Miss 菱形、碎片、叉号） |
-| `Assets/Scripts/Player/PlayerVisualFeedback.cs` | 角色表现层：输入脉冲、Perfect 锁定、早/晚反应（位移/倾斜/挤压）、迟到追回 |
+| `Assets/Scripts/Player/PlayerVisualFeedback.cs` | 角色表现层：输入脉冲、Perfect 锁定、早/晚反应（位移/倾斜/挤压）、判定回轨滑动（纯表现，0.12s 从落点滑回轨道，水平立即对齐，不改判定/死亡） |
 | `Assets/Scripts/Player/PlayerGroundTrail.cs` | 着地移动时溅出的方块拖尾（对象池复用子物体） |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 屏幕震动事件，运行时经 Cinemachine `CinemachineBasicMultiChannelPerlin` 线性衰减触发 |
 

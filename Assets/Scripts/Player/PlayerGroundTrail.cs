@@ -42,6 +42,7 @@ public sealed class PlayerGroundTrail : MonoBehaviour
         new Color(1f, 1f, 1f, 0.62f);
 
     private TrailSegment[] segments;
+    private PlayerVisualFeedback visualFeedback;
     private Vector3 lastSamplePosition;
     private float lastPlayerX;
     private float lastGroundNormalY;
@@ -56,6 +57,8 @@ public sealed class PlayerGroundTrail : MonoBehaviour
 
         if (physicsMode == null && player != null)
             physicsMode = player.GetComponent<PhysicsActionMode>();
+        if (visualFeedback == null && player != null)
+            visualFeedback = player.GetComponentInChildren<PlayerVisualFeedback>(true);
         if (bodyCollider == null && player != null)
             bodyCollider = player.GetComponent<BoxCollider2D>();
         if (sourceRenderer == null && player != null)
@@ -97,6 +100,7 @@ public sealed class PlayerGroundTrail : MonoBehaviour
             player.IsRunning &&
             player.AudioHasStarted &&
             !player.IsControlLocked &&
+            (visualFeedback == null || !visualFeedback.IsReattaching) &&
             physicsMode.IsGrounded;
 
         if (!canEmit)

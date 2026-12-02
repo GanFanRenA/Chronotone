@@ -84,6 +84,12 @@ public class Player : MonoBehaviour
     public bool IsTrackEnabled => trackEnabled;
     public int TrackReleaseNodeIndex => trackReleaseNodeIndex;
     public double TrackReleaseSongTime => trackReleaseSongTime;
+
+    /// <summary>表现层角色当前可见的世界位置（含回轨滑动偏移），供反馈特效做锚点。</summary>
+    public Vector3 VisualPosition =>
+        playerRenderer != null
+            ? playerRenderer.transform.position
+            : transform.position;
     public bool AutoModeEnabled
     {
         get => GameSettings.AutoModeEnabled;

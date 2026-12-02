@@ -439,7 +439,7 @@ public class BasicJudgement : MonoBehaviour
     private Vector3 GetFeedbackWorldPosition(int noteIndex)
     {
         Vector3 playerPosition = player != null
-            ? player.transform.position
+            ? player.VisualPosition
             : transform.position;
         if (nodes == null || noteIndex < 0 ||
             noteIndex >= nodes.Count || nodes[noteIndex] == null)
