@@ -11,6 +11,7 @@ using UnityEngine.Tilemaps;
 /// 作为场景 Grid 的子物体 "Platform (N)"，带 Tilemap + TilemapRenderer + TilemapCollider2D，
 /// 并把物体放到 Blocking 层（Layer 6，与 GameSettings.blockingLayers = 1&lt;&lt;6 对应）。
 /// 生成位置会吸附到鼠标处最近的格点（整数格坐标），保证之后画笔填的 Tile 正好落在整格上。
+/// 平台中心（物体坐标）在 Scene 视图里用编辑器专用的十字标出（见 StagePlatformCenterGizmo，仅编辑器显示）。
 /// 生成后自动选中、打开 Tile Palette 并切换到画笔（Paint）工具，随后直接用刷子画平台的形状。
 /// </summary>
 [InitializeOnLoad]
