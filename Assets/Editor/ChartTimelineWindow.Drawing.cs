@@ -267,6 +267,22 @@ public partial class ChartTimelineWindow
             SceneView.RepaintAll();
         }
 
+        bool newShowCameraFraming = GUILayout.Toggle(
+            showCameraFraming,
+            new GUIContent(
+                "镜头取景",
+                "在 Scene 视图显示当前黄轴（播放头）时刻的镜头取景框；" +
+                "镜头锁定按锁定位置显示，镜头旋转按累计角度显示。" +
+                "跟随位置按玩家完美轨道 + Cinemachine 构图偏移推算（不含阻尼）。" +
+                "仅在编辑模式显示。"),
+            EditorStyles.toolbarButton,
+            GUILayout.Width(64));
+        if (newShowCameraFraming != showCameraFraming)
+        {
+            showCameraFraming = newShowCameraFraming;
+            SceneView.RepaintAll();
+        }
+
         bool newWaveformEnabled = GUILayout.Toggle(
             waveformEnabled,
             "波形",

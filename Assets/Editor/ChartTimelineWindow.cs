@@ -29,6 +29,7 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private float playbackSpeed = 1f;
     [SerializeField] private NodeMarker nodePrefab;
     [SerializeField] private bool previewEnabled;
+    [SerializeField] private bool showCameraFraming;
     [SerializeField] private bool singleNoteMode;
     [SerializeField] private bool nodePlayJudgementSound = true;
 
@@ -136,6 +137,8 @@ public partial class ChartTimelineWindow : EditorWindow
         EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
         SceneView.duringSceneGui += DrawTrajectoryPreview;
+        SceneView.duringSceneGui -= DrawCameraFraming;
+        SceneView.duringSceneGui += DrawCameraFraming;
         windowVisible = true;
         InvalidateMarkerCache();
         EnsurePreviewSource();
@@ -154,6 +157,7 @@ public partial class ChartTimelineWindow : EditorWindow
         Undo.postprocessModifications -= OnPostprocessModifications;
         EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
+        SceneView.duringSceneGui -= DrawCameraFraming;
         StopPlayback();
         DisposeAnimationMoveTargets();
         CancelSegmentRename();

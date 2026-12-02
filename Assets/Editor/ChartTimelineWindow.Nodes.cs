@@ -13,6 +13,8 @@ public partial class ChartTimelineWindow
     {
         if (windowVisible)
             Repaint();
+        if (showCameraFraming)
+            SceneView.RepaintAll();
     }
 
     /// <summary>仅失效节点缓存与完美路线预览缓存（不重扫舞台动画事件）。</summary>
