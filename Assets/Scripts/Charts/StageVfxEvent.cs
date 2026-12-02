@@ -6,12 +6,14 @@ public enum StageVfxEventKind
 {
     ScreenShake = 0,
     CameraLock = 1,
-    CameraRotate = 2
+    CameraRotate = 2,
+    CameraZoom = 3
 }
 
 /// <summary>
 /// 视效事件：直接写在 ChartPlayer 上、在 Chart Timeline 里编辑的演出事件。
-/// 目前有屏幕震动（ScreenShake）、镜头锁定（CameraLock）与镜头旋转（CameraRotate）三种，共用同一视效栏。
+/// 目前有屏幕震动（ScreenShake）、镜头锁定（CameraLock）、镜头旋转（CameraRotate）
+/// 与镜头缩放（CameraZoom）四种，共用同一视效栏。
 /// beat 是触发拍点，运行时用 ChartPlayer.BpmTimeline 转成秒。
 /// </summary>
 [System.Serializable]
@@ -23,7 +25,7 @@ public sealed class StageVfxEvent
     [Tooltip("视效类型。")]
     public StageVfxEventKind kind = StageVfxEventKind.ScreenShake;
 
-    [Tooltip("屏幕震动持续时间（拍）。")]
+    [Tooltip("事件持续时长（拍）：屏幕震动 / 镜头锁定的持续时长，镜头缩放的过渡时长。")]
     [FormerlySerializedAs("duration")]
     [Min(0f)]
     public float durationBeats = 1f;
@@ -60,4 +62,9 @@ public sealed class StageVfxEvent
     [Tooltip("镜头旋转时长（秒，仅 CameraRotate 使用）：旋转到目标角度的耗时；0 表示瞬间到位。")]
     [Min(0f)]
     public float rotationDuration;
+
+    [Tooltip("镜头缩放目标尺寸（正交相机 orthographicSize，仅 CameraZoom 使用）：" +
+             "在 durationBeats 拍的过渡后停在目标尺寸；数值越大视野越大。")]
+    [Min(0.01f)]
+    public float orthographicSize = 5f;
 }

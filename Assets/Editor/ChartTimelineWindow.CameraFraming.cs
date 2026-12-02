@@ -53,7 +53,13 @@ public partial class ChartTimelineWindow
         Player player = targetPlayer.ResolvePlayer();
         CinemachineCamera virtualCamera = ResolveCameraFramingVirtualCamera(player);
 
-        float orthoSize = ResolveCameraFramingOrthoSize(outputCamera, virtualCamera);
+        double songTime = targetPlayer.BpmTimeline.BeatToSeconds(
+            Mathf.Max(0f, playheadBeat));
+
+        float restOrthoSize =
+            ResolveCameraFramingOrthoSize(outputCamera, virtualCamera);
+        float orthoSize = ComputeCameraZoomSizeAt(songTime, restOrthoSize);
+        bool zoomed = Mathf.Abs(orthoSize - restOrthoSize) > 0.01f;
         float aspect = ResolveCameraFramingAspect(outputCamera);
         float height = orthoSize * 2f;
         float width = height * aspect;
@@ -61,8 +67,6 @@ public partial class ChartTimelineWindow
             ? outputCamera.transform.position.z
             : -10f;
 
-        double songTime = targetPlayer.BpmTimeline.BeatToSeconds(
-            Mathf.Max(0f, playheadBeat));
         PerfectRoute route = BuildCameraFramingRoute(player);
         Vector2 playerPosition = ResolvePlayerPositionAt(route, songTime, player);
 
@@ -101,6 +105,8 @@ public partial class ChartTimelineWindow
             angle,
             locked,
             rotated,
+            zoomed,
+            orthoSize,
             activeLock);
     }
 
@@ -333,6 +339,57 @@ public partial class ChartTimelineWindow
         return lockCenter;
     }
 
+    /// <summary>
+    /// 播放头时刻的镜头缩放尺寸，与 StageVfxDriver 的算法一致：
+    /// 每个缩放事件在 durationBeats 拍内从上一尺寸过渡到目标 orthographicSize，结束后保持。
+    /// </summary>
+    private float ComputeCameraZoomSizeAt(double songTime, float restSize)
+    {
+        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
+            return restSize;
+
+        IReadOnlyList<StageVfxEvent> events = targetPlayer.VfxEvents;
+        if (events == null)
+            return restSize;
+
+        var zooms = new List<StageVfxEvent>();
+        foreach (StageVfxEvent e in events)
+        {
+            if (e != null && e.kind == StageVfxEventKind.CameraZoom)
+                zooms.Add(e);
+        }
+        zooms.Sort((a, b) => a.beat.CompareTo(b.beat));
+
+        BpmTimeline timeline = targetPlayer.BpmTimeline;
+        float size = restSize;
+        foreach (StageVfxEvent e in zooms)
+        {
+            double start = timeline.BeatToSeconds(e.beat);
+            if (songTime < start)
+                break;
+
+            float target = Mathf.Max(0.01f, e.orthographicSize);
+            double end = timeline.BeatToSeconds(
+                e.beat + Mathf.Max(0f, e.durationBeats));
+
+            if (songTime <= end)
+            {
+                double span = end - start;
+                float t = span <= 0d
+                    ? 1f
+                    : Mathf.SmoothStep(
+                        0f,
+                        1f,
+                        Mathf.Clamp01((float)((songTime - start) / span)));
+                return Mathf.Lerp(size, target, t);
+            }
+
+            size = target;
+        }
+
+        return size;
+    }
+
     private float ComputeCameraAngleAt(double songTime, float restAngle)
     {
         if (targetPlayer == null || targetPlayer.BpmTimeline == null)
@@ -406,11 +463,15 @@ public partial class ChartTimelineWindow
         float angle,
         bool locked,
         bool rotated,
+        bool zoomed,
+        float orthoSize,
         StageVfxEvent activeLock)
     {
         Color color = locked
             ? CameraLockColor
-            : (rotated ? CameraRotateColor : CameraFollowColor);
+            : (rotated
+                ? CameraRotateColor
+                : (zoomed ? CameraZoomColor : CameraFollowColor));
 
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
         Vector3 center3 = new Vector3(center.x, center.y, cameraZ);
@@ -481,7 +542,7 @@ public partial class ChartTimelineWindow
 
         string state = locked
             ? "锁定"
-            : (rotated ? "旋转" : "跟随");
+            : (rotated ? "旋转" : (zoomed ? "缩放" : "跟随"));
         string label =
             $"镜头取景 · beat {playheadBeat:0.##} · {state}";
         if (locked && activeLock != null)
@@ -492,6 +553,8 @@ public partial class ChartTimelineWindow
         }
         if (rotated)
             label += $" · {Mathf.DeltaAngle(0f, angle):0.#}°";
+        if (zoomed)
+            label += $" · 尺寸 {orthoSize:0.##}";
 
         Vector3 labelPosition = center3 +
             rotation * Vector3.up *

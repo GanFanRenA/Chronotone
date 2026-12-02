@@ -17,6 +17,10 @@ using UnityEngine;
 /// 镜头旋转（CameraRotate）是独立事件，只旋转、不影响位置：相机从当前朝向平滑
 /// 旋转到绝对目标角度，耗时 rotationDuration（秒），方向由 counterClockwise 决定。
 ///
+/// 镜头缩放（CameraZoom）同样是独立事件：在 durationBeats 拍内把当前 CinemachineCamera
+/// 的正交尺寸（Lens.OrthographicSize）从当前值平滑过渡到目标 orthographicSize，
+/// 过渡结束后保持目标尺寸；多个事件按拍序串联，SongTime 回跳时自动回到正确尺寸。
+///
 /// SongTime 回跳（死亡回溯）时，震动幅度会随 SongTime 自动收敛到当前正确状态。
 /// </summary>
 [DisallowMultipleComponent]
@@ -48,6 +52,8 @@ public sealed class StageVfxDriver : MonoBehaviour
     private Camera cameraLockOutputCamera;
     private bool cameraRotationRestAngleCaptured;
     private float cameraRotationRestAngle;
+    private bool cameraZoomRestSizeCaptured;
+    private float cameraZoomRestSize;
 
     private void Awake()
     {
@@ -67,6 +73,7 @@ public sealed class StageVfxDriver : MonoBehaviour
         ApplyShake(songTime);
         ApplyCameraLock(songTime);
         ApplyCameraRotation(songTime);
+        ApplyCameraZoom(songTime);
     }
 
     private void ApplyShake(double songTime)
@@ -323,6 +330,76 @@ public sealed class StageVfxDriver : MonoBehaviour
         else
             delta = shortest > 0f ? shortest - 360f : shortest;
         return current + delta;
+    }
+
+    /// <summary>
+    /// 镜头缩放：在 durationBeats 拍内把当前 CinemachineCamera 的正交尺寸从当前值
+    /// 平滑过渡到事件目标 orthographicSize，过渡结束后保持目标尺寸。
+    /// 多个事件按拍序串联（后一个以上一个的结果为起点）；SongTime 回跳时每帧重算，
+    /// 自动回到当前时间点应有的尺寸。
+    /// </summary>
+    private void ApplyCameraZoom(double songTime)
+    {
+        CinemachineCamera cam = ResolveActiveCamera();
+        if (cam == null)
+            return;
+
+        if (!cameraZoomRestSizeCaptured)
+        {
+            cameraZoomRestSize = cam.Lens.OrthographicSize;
+            cameraZoomRestSizeCaptured = true;
+        }
+
+        float size = ComputeCameraZoomSize(songTime, cameraZoomRestSize);
+
+        LensSettings lens = cam.Lens;
+        if (Mathf.Approximately(lens.OrthographicSize, size))
+            return;
+
+        lens.OrthographicSize = size;
+        cam.Lens = lens;
+    }
+
+    private float ComputeCameraZoomSize(double songTime, float restSize)
+    {
+        IReadOnlyList<StageVfxEvent> events =
+            chartPlayer != null ? chartPlayer.VfxEvents : null;
+        if (events == null || chartPlayer.BpmTimeline == null)
+            return restSize;
+
+        var zooms = new List<StageVfxEvent>();
+        foreach (StageVfxEvent e in events)
+        {
+            if (e != null && e.kind == StageVfxEventKind.CameraZoom)
+                zooms.Add(e);
+        }
+        zooms.Sort((a, b) => a.beat.CompareTo(b.beat));
+
+        BpmTimeline timeline = chartPlayer.BpmTimeline;
+        float size = restSize;
+        foreach (StageVfxEvent e in zooms)
+        {
+            double start = timeline.BeatToSeconds(e.beat);
+            if (songTime < start)
+                break;
+
+            float target = Mathf.Max(0.01f, e.orthographicSize);
+            double end = timeline.BeatToSeconds(e.beat + Mathf.Max(0f, e.durationBeats));
+
+            if (songTime <= end)
+            {
+                double span = end - start;
+                float t = span <= 0d
+                    ? 1f
+                    : Mathf.SmoothStep(
+                        0f, 1f, Mathf.Clamp01((float)((songTime - start) / span)));
+                return Mathf.Lerp(size, target, t);
+            }
+
+            size = target;
+        }
+
+        return size;
     }
 
     private Camera ResolveOutputCamera()

@@ -21,6 +21,8 @@ public partial class ChartTimelineWindow
         new Color(0.35f, 0.85f, 0.95f);
     private static readonly Color CameraRotateColor =
         new Color(0.55f, 0.9f, 0.45f);
+    private static readonly Color CameraZoomColor =
+        new Color(1f, 0.75f, 0.3f);
 
     private sealed class PositionedVfxEvent
     {
@@ -450,9 +452,10 @@ public partial class ChartTimelineWindow
         DrawLegendItem(4f, header.y + 2f, ScreenShakeColor, "屏幕震动", 72f);
         DrawLegendItem(80f, header.y + 2f, CameraLockColor, "镜头锁定", 72f);
         DrawLegendItem(156f, header.y + 2f, CameraRotateColor, "镜头旋转", 72f);
+        DrawLegendItem(232f, header.y + 2f, CameraZoomColor, "镜头缩放", 72f);
         GUI.Label(
-            new Rect(232f, header.y + 2f, header.width - 236f, 14f),
-            "右键添加震动/锁定/旋转 · S 播放头加震动 · 拖起点改拍点 / 拖末端改时长 · 空白处拖拽框选(可多选) · Ctrl+C/V 复制粘贴 · Del 删除",
+            new Rect(308f, header.y + 2f, header.width - 312f, 14f),
+            "右键添加事件 · S 播放头加震动 · 拖起点改拍点 / 拖末端改时长 · 空白处拖拽框选(可多选) · Ctrl+C/V 复制粘贴 · Del 删除",
             EditorStyles.miniLabel);
     }
 
@@ -553,6 +556,18 @@ public partial class ChartTimelineWindow
                 newValueB = EditorGUI.FloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长秒", e.rotationDuration);
                 break;
+
+            case StageVfxEventKind.CameraZoom:
+                newValueA = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f),
+                    new GUIContent("尺寸", "正交相机尺寸 orthographicSize，数值越大视野越大"),
+                    e.orthographicSize);
+                x += fieldWidth + gap;
+                newDuration = EditorGUI.FloatField(
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f),
+                    new GUIContent("时长拍", "从当前尺寸过渡到目标尺寸所用的拍数"),
+                    e.durationBeats);
+                break;
         }
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
@@ -583,6 +598,11 @@ public partial class ChartTimelineWindow
                     e.counterClockwise = newCounterClockwise;
                     e.rotationDuration = Mathf.Max(0f, newValueB);
                     break;
+
+                case StageVfxEventKind.CameraZoom:
+                    e.orthographicSize = Mathf.Max(0.01f, newValueA);
+                    e.durationBeats = Mathf.Max(0f, newDuration);
+                    break;
             }
             CommitVfxEdit();
         }
@@ -598,6 +618,8 @@ public partial class ChartTimelineWindow
                 return CameraLockColor;
             case StageVfxEventKind.CameraRotate:
                 return CameraRotateColor;
+            case StageVfxEventKind.CameraZoom:
+                return CameraZoomColor;
             default:
                 return Color.white;
         }
@@ -622,6 +644,12 @@ public partial class ChartTimelineWindow
         {
             return $"镜头旋转 · beat {e.beat:0.###} · 旋转到 {e.rotationAngle:0.##}° · " +
                    $"{(e.counterClockwise ? "逆时针" : "顺时针")} · 时长 {e.rotationDuration:0.##}s";
+        }
+
+        if (e.kind == StageVfxEventKind.CameraZoom)
+        {
+            return $"镜头缩放 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
+                   $"orthographicSize {e.orthographicSize:0.##} · 时长 {e.durationBeats:0.##} 拍";
         }
 
         return $"视效 · beat {e.beat:0.###}";
@@ -902,6 +930,10 @@ public partial class ChartTimelineWindow
             new GUIContent($"添加镜头旋转事件 (beat {beat:0.###})"),
             false,
             () => AddVfxEventAt(beat, StageVfxEventKind.CameraRotate));
+        menu.AddItem(
+            new GUIContent($"添加镜头缩放事件 (beat {beat:0.###})"),
+            false,
+            () => AddVfxEventAt(beat, StageVfxEventKind.CameraZoom));
         menu.ShowAsContext();
     }
 
@@ -915,6 +947,8 @@ public partial class ChartTimelineWindow
                 return "镜头锁定";
             case StageVfxEventKind.CameraRotate:
                 return "镜头旋转";
+            case StageVfxEventKind.CameraZoom:
+                return "镜头缩放";
             default:
                 return "视效";
         }
@@ -946,11 +980,24 @@ public partial class ChartTimelineWindow
         // 镜头旋转事件不使用 durationBeats（其时间轴显示长度由 rotationDuration 决定），置 0。
         if (kind == StageVfxEventKind.CameraRotate)
             e.durationBeats = 0f;
+        // 缩放事件默认取当前相机尺寸，避免刚添加就改变画面。
+        if (kind == StageVfxEventKind.CameraZoom)
+            e.orthographicSize = ResolveDefaultZoomSize();
         targetPlayer.VfxEventsEditable.Add(e);
         ClearNodeSelectionForVfx();
         ReplaceVfxSelection(new[] { e });
         selectedBpmSegmentIndex = -1;
         CommitVfxEdit();
+    }
+
+    private static float ResolveDefaultZoomSize()
+    {
+        Unity.Cinemachine.CinemachineCamera camera =
+            Object.FindFirstObjectByType<Unity.Cinemachine.CinemachineCamera>();
+        if (camera != null && camera.Lens.OrthographicSize > 0.01f)
+            return camera.Lens.OrthographicSize;
+
+        return 5f;
     }
 
     private void DeleteVfxEventAt(int index)
@@ -1012,7 +1059,8 @@ public partial class ChartTimelineWindow
                 leaveSeconds = e.leaveSeconds,
                 rotationAngle = e.rotationAngle,
                 counterClockwise = e.counterClockwise,
-                rotationDuration = e.rotationDuration
+                rotationDuration = e.rotationDuration,
+                orthographicSize = e.orthographicSize
             });
         }
 
@@ -1057,7 +1105,8 @@ public partial class ChartTimelineWindow
                 leaveSeconds = entry.leaveSeconds,
                 rotationAngle = entry.rotationAngle,
                 counterClockwise = entry.counterClockwise,
-                rotationDuration = entry.rotationDuration
+                rotationDuration = entry.rotationDuration,
+                orthographicSize = entry.orthographicSize
             };
             events.Add(e);
             created.Add(e);

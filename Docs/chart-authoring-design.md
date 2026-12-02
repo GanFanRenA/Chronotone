@@ -123,7 +123,9 @@
 { "beat": 4, "kind": "ScreenShake", "durationBeats": 1, "strength": 0.25, "frequency": 1 }
 ```
 
-（`kind` 现阶段只有 `ScreenShake`，未来扩展时新增枚举字符串即可。）
+（`kind` 现有 `ScreenShake` / `CameraLock` / `CameraRotate` / `CameraZoom`；按类型只读对应字段：
+锁定用 `positionX`、`positionY`、`enterSeconds`、`leaveSeconds`，旋转用 `rotationAngle`、`counterClockwise`、`rotationDuration`，
+缩放用 `orthographicSize` 与 `durationBeats`（过渡拍数，结束后保持目标尺寸）。）
 
 ### 4.5 节奏段 `rhythmSegments`（已废弃，2026-12-02 删除）
 

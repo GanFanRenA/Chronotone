@@ -30,6 +30,7 @@ public struct VfxClipboardEntry
     public float rotationAngle;
     public bool counterClockwise;
     public float rotationDuration;
+    public float orthographicSize;
 }
 
 public partial class ChartTimelineWindow : EditorWindow

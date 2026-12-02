@@ -180,7 +180,8 @@ public static class ChartSerializer
                     leaveSeconds = e.leaveSeconds,
                     rotationAngle = e.rotationAngle,
                     counterClockwise = e.counterClockwise,
-                    rotationDuration = e.rotationDuration
+                    rotationDuration = e.rotationDuration,
+                    orthographicSize = e.orthographicSize
                 });
             }
         }
@@ -330,7 +331,8 @@ public static class ChartSerializer
                 leaveSeconds = vfx.leaveSeconds,
                 rotationAngle = vfx.rotationAngle,
                 counterClockwise = vfx.counterClockwise,
-                rotationDuration = vfx.rotationDuration
+                rotationDuration = vfx.rotationDuration,
+                orthographicSize = vfx.orthographicSize
             });
         }
     }

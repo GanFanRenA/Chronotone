@@ -78,7 +78,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Judgement/BasicJudgementFeedback.cs` | 判定弹字（Perfect/Great/Miss 菱形、碎片、叉号） |
 | `Assets/Scripts/Player/PlayerVisualFeedback.cs` | 角色表现层：输入脉冲、Perfect 锁定、早/晚反应（位移/倾斜/挤压）、判定回轨滑动（纯表现，0.12s 从落点滑回轨道，水平立即对齐，不改判定/死亡） |
 | `Assets/Scripts/Player/PlayerGroundTrail.cs` | 着地移动时溅出的方块拖尾（对象池复用子物体） |
-| `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 屏幕震动事件，运行时经 Cinemachine `CinemachineBasicMultiChannelPerlin` 线性衰减触发 |
+| `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 视效事件（屏幕震动 / 镜头锁定 / 镜头旋转 / 镜头缩放）；运行时按 `Player.SongTime` 驱动：震动经 Cinemachine `CinemachineBasicMultiChannelPerlin` 线性衰减，锁定 / 旋转 / 缩放直接驱动当前 `CinemachineCamera` 的位置、朝向与 `Lens.OrthographicSize` |
 
 ### 2.6 舞台动画（物体式：飞入飞出 / 淡入淡出）
 
@@ -104,7 +104,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `ChartTimelineWindow.Nodes.cs` | 节点选择/框选/范围选择、创建/删除/复制/粘贴、`order` 调整、与 Unity 选中双向同步 |
 | `ChartTimelineWindow.Bpm.cs` | BPM lane（分段色带、编辑 bpm/speed） |
 | `ChartTimelineWindow.Waveform.cs` | 波形 lane（音频峰值包络，工具栏开关） |
-| `ChartTimelineWindow.Vfx.cs` | 视效/镜头 lane（屏幕震动、镜头锁定、镜头旋转；多选、矩形框选、Ctrl+C/V 复制粘贴、批量拖动与删除） |
+| `ChartTimelineWindow.Vfx.cs` | 视效/镜头 lane（屏幕震动、镜头锁定、镜头旋转、镜头缩放；多选、矩形框选、Ctrl+C/V 复制粘贴、批量拖动与删除） |
 | `ChartTimelineWindow.AnimationEvents.cs` | 动画 lane（淡入淡出/飞入飞出事件的收集、着色、拖动改拍、悬停高亮、区间带 tooltip） |
 | `ChartTimelineWindow.Preview.cs` | **轨迹预览**：SceneView 里画选中节点的入/出路线（`BuildEditorPerfectRoute` 带缓存 + 碰撞在场），以及「把选中节点 Y 对齐到完美路径」 |
 | `ChartTimelineWindow.Playback.cs` | 时间轴试听：音频预览（`PlayScheduled`）、倍速、循环；判定音用独立 AudioSource 池 + `PlayScheduled` 采样级准时 |

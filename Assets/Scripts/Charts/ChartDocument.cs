@@ -63,6 +63,7 @@ public sealed class ChartVfxEvent
     public float rotationAngle;
     public bool counterClockwise;
     public float rotationDuration;
+    public float orthographicSize = 5f;
 }
 
 /// <summary>ChartDocument 与 JSON 字符串的互转（camelCase + 字符串枚举）。</summary>
