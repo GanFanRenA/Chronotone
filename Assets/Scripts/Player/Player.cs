@@ -446,8 +446,7 @@ public class Player : MonoBehaviour
         {
             basicJudgementFeedback?.ShowTimingSuccess(result);
             PlayJudgementSuccessSound();
-            trackEnabled = true;
-            trackReleaseNodeIndex = -1;
+            AttachTrack();
             if (nodes[result.NoteIndex].action == NodeAction.Respawn)
                 latestRespawnNodeIndex = result.NoteIndex;
             return;
@@ -460,10 +459,15 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (!trackEnabled)
-            return;
+        // Bad：回到轨道继续跟轨，但不算判定成功
+        //（不播成功音效、不刷新重生点），连续 Bad 的死亡仍由 BasicJudgement 计数。
+        AttachTrack();
+    }
 
-        ReleaseTrack(result.NoteIndex, result.SongTime);
+    private void AttachTrack()
+    {
+        trackEnabled = true;
+        trackReleaseNodeIndex = -1;
     }
 
     private void PlayJudgementSuccessSound()
