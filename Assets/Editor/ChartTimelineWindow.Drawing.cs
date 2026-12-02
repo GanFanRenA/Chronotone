@@ -76,7 +76,9 @@ public partial class ChartTimelineWindow
 
     private bool DoEdgeScroll(Rect trackRect)
     {
-        if (!draggingNodes && !boxSelecting) return false;
+        bool nodeActive = draggingNodes || boxSelecting;
+        bool vfxActive = vfxDragging || vfxBoxSelecting;
+        if (!nodeActive && !vfxActive) return false;
 
         Vector2 mouse = Event.current.mousePosition;
         if (mouse.x < 0 || mouse.x > position.width) return false;
@@ -102,6 +104,11 @@ public partial class ChartTimelineWindow
         scrollBeat = newScroll;
         if (boxSelecting)
             boxCurrentBeat = ScreenXToBeat(mouse.x, trackRect);
+        if (vfxBoxSelecting)
+        {
+            vfxBoxCurrent = mouse;
+            ApplyVfxBoxSelection();
+        }
         return true;
     }
 
@@ -118,7 +125,7 @@ public partial class ChartTimelineWindow
             StopPlayback();
             ClearSelection();
             ClearAnimationSelection();
-            selectedVfxIndex = -1;
+            ClearVfxSelection();
             SyncSelectionToUnity();
             InvalidateMarkerCache();
             SceneView.RepaintAll();
@@ -490,11 +497,15 @@ public partial class ChartTimelineWindow
     private void DrawBoxSelection()
     {
         if (!boxSelecting) return;
-        float x1 = Mathf.Min(pendingStart.x, boxCurrent.x);
-        float y1 = Mathf.Min(pendingStart.y, boxCurrent.y);
-        float x2 = Mathf.Max(pendingStart.x, boxCurrent.x);
-        float y2 = Mathf.Max(pendingStart.y, boxCurrent.y);
-        Rect r = new Rect(x1, y1, x2 - x1, y2 - y1);
+        DrawSelectionBox(new Rect(
+            Mathf.Min(pendingStart.x, boxCurrent.x),
+            Mathf.Min(pendingStart.y, boxCurrent.y),
+            Mathf.Abs(boxCurrent.x - pendingStart.x),
+            Mathf.Abs(boxCurrent.y - pendingStart.y)));
+    }
+
+    private static void DrawSelectionBox(Rect r)
+    {
         EditorGUI.DrawRect(r, new Color(0.3f, 0.6f, 1f, 0.2f));
         Color border = new Color(0.3f, 0.6f, 1f, 0.7f);
         EditorGUI.DrawRect(new Rect(r.x, r.y, r.width, 1), border);

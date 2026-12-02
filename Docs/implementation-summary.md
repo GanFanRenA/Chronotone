@@ -63,7 +63,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 
 | 文件 | 内容 |
 | --- | --- |
-| `Assets/Scripts/Charts/ChartPlayer.cs` | 关卡元数据（clip/bpmTimeline/chartOffset/vfxEvents/rhythmSegments/segmentTemplates）、`bakedData` 引用、`Bake()` 烘焙、`UpdatePos`/`XAtBeat`、节点迁移、免烘焙试玩 `noBakePlaytest`、旧内联数据迁移 |
+| `Assets/Scripts/Charts/ChartPlayer.cs` | 关卡元数据（clip/bpmTimeline/chartOffset/vfxEvents）、`bakedData` 引用、`Bake()` 烘焙、`UpdatePos`/`XAtBeat`、节点迁移、免烘焙试玩 `noBakePlaytest`、旧内联数据迁移 |
 | `Assets/Scripts/Charts/BakedStageData.cs` | `ScriptableObject`，存烘焙节点 + 轨道采样（避免上万条采样写进场景/预制体） |
 | `Assets/Scripts/Player/Player.cs` | 播放生命周期、`SongClock` 调度、节点队列、判定分发、死亡回溯（运动历史采样 + 检查点回退 + 音频 `Seek`）、行动模式切换 |
 | `Assets/Scripts/Player/PlayerActionMode.cs` | 行动模式基类（Enter/Exit/FixedTick/RespawnTo/SetRewindPose…） |
@@ -104,9 +104,8 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `ChartTimelineWindow.Nodes.cs` | 节点选择/框选/范围选择、创建/删除/复制/粘贴、`order` 调整、与 Unity 选中双向同步 |
 | `ChartTimelineWindow.Bpm.cs` | BPM lane（分段色带、编辑 bpm/speed） |
 | `ChartTimelineWindow.Waveform.cs` | 波形 lane（音频峰值包络，工具栏开关） |
-| `ChartTimelineWindow.Vfx.cs` | VFX lane（屏幕震动事件编辑） |
+| `ChartTimelineWindow.Vfx.cs` | 视效/镜头 lane（屏幕震动、镜头锁定、镜头旋转；多选、矩形框选、Ctrl+C/V 复制粘贴、批量拖动与删除） |
 | `ChartTimelineWindow.AnimationEvents.cs` | 动画 lane（淡入淡出/飞入飞出事件的收集、着色、拖动改拍、悬停高亮、区间带 tooltip） |
-| `ChartTimelineWindow.Segments.cs` | 节奏段模板 / 实例（可复用段落） |
 | `ChartTimelineWindow.Preview.cs` | **轨迹预览**：SceneView 里画选中节点的入/出路线（`BuildEditorPerfectRoute` 带缓存 + 碰撞在场），以及「把选中节点 Y 对齐到完美路径」 |
 | `ChartTimelineWindow.Playback.cs` | 时间轴试听：音频预览（`PlayScheduled`）、倍速、循环；判定音用独立 AudioSource 池 + `PlayScheduled` 采样级准时 |
 | `ChartTimelineWindow.PreviewBeats.cs` / `Input.cs` / `Resize.cs` / `Import.cs` / `Drawing.cs` | 预览节拍（CSV 导入参考拍）、键盘快捷键、lane 高度拖拽、CSV/JSON 导入入口、通用绘制 |
@@ -131,7 +130,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 - **三层存档**：`ChartDocument`（JSON 真源，`Assets/Scripts/Charts/ChartDocument.cs` + `ChartJson`，camelCase + 字符串枚举）→ 场景（`ChartPlayer` + `NodeMarker` + Tilemap）→ `BakedStageData`（`<场景名> Baked.asset`，可再生）。
 - **烘焙一次、运行只读**：`ChartPlayer.Bake()` 扫描 NodeMarker → 生成 `NodeData[]` → `PerfectRouteBuilder.Build()` 模拟 → 写 `BakedStageData`；运行阶段只反序列化，未烘焙则报错，绝不自动重烘焙。
 - **免烘焙试玩**：`noBakePlaytest` 进入 Play 时内存重建轨道，便于边改边测。
-- **JSON 范围**：节点 + BPM + 视效 + 节奏段 + 铺面偏移；舞台动画事件与 Tilemap 几何留在场景。
+- **JSON 范围**：节点 + BPM + 视效 + 铺面偏移；舞台动画事件与 Tilemap 几何留在场景。
 
 ---
 
@@ -142,7 +141,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 ### 5.1 对象/组件清单（已确认）
 
 - **Chart** 物体（`scanRoot`）下 218 个 `NodeMarker`（`Node_0` ~ `Node_217`），每个带 `Sprite`/`Apperance` 子物体，部分带 `GravityNode` 重力圆心。
-- **ChartPlayer**（挂在 Chart 上）：`clip`、`bpmTimeline`（1 段：bpm 70 / speed 8）、`chartOffsetMilliseconds=200`、`bakedData = Glaxiation Baked.asset`（约 1.6 MB）、`vfxEvents`（3 条 ScreenShake）、`rhythmSegments`/`segmentTemplates` 为空。
+- **ChartPlayer**（挂在 Chart 上）：`clip`、`bpmTimeline`（1 段：bpm 70 / speed 8）、`chartOffsetMilliseconds=200`、`bakedData = Glaxiation Baked.asset`（约 1.6 MB）、`vfxEvents`（3 条 ScreenShake）。
 - **StageVfxDriver**（挂在 Chart 上，绑 player/brain/perlin）。
 - **Player** 预制体实例（含 `PhysicsActionMode`、`BasicJudgement` 等）。
 - **PlayerTrail** 预制体实例。

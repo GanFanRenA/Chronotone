@@ -44,8 +44,9 @@ public partial class ChartTimelineWindow
     {
         if (selectedBpmSegmentIndex >= 0)
             return BpmDetailPanelHeight;
-        if (selectedVfxIndex >= 0)
+        if (HasSelectedVfx)
             return VfxDetailPanelHeight;
+
         return 0f;
     }
 
@@ -237,7 +238,7 @@ public partial class ChartTimelineWindow
                 return false;
 
             selectedBpmSegmentIndex = index;
-            selectedVfxIndex = -1;
+            ClearVfxSelection();
             BeginBpmDrag(e, rulerRect, index);
             e.Use();
             RequestRepaint();

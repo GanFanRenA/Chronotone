@@ -206,7 +206,7 @@ public partial class ChartTimelineWindow
         {
             case KeyCode.Delete:
                 if (selectedBpmSegmentIndex >= 0) DeleteBpmSegment(selectedBpmSegmentIndex);
-                else if (selectedVfxIndex >= 0) DeleteSelectedVfxEvent();
+                else if (HasSelectedVfx) DeleteSelectedVfxEvents();
                 else DeleteSelection();
                 break;
             case KeyCode.Backspace:
@@ -225,14 +225,16 @@ public partial class ChartTimelineWindow
             case KeyCode.C:
                 if (e.control || e.command)
                 {
-                    CopySelection();
+                    if (HasSelectedVfx) CopyVfxSelection();
+                    else CopySelection();
                     break;
                 }
                 return false;
             case KeyCode.V:
                 if (e.control || e.command)
                 {
-                    PasteSelection();
+                    if (clipboardHoldsVfx) PasteVfxSelection();
+                    else PasteSelection();
                     break;
                 }
                 return false;
@@ -267,7 +269,7 @@ public partial class ChartTimelineWindow
             case KeyCode.Escape:
                 ClearSelection();
                 ClearAnimationSelection();
-                selectedVfxIndex = -1;
+                ClearVfxSelection();
                 selectedBpmSegmentIndex = -1;
                 SyncSelectionToUnity();
                 RequestRepaint();

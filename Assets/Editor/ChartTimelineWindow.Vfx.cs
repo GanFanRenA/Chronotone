@@ -44,23 +44,47 @@ public partial class ChartTimelineWindow
         End = 2      // 末端圆点：改时长
     }
 
-    private int selectedVfxIndex = -1;
+    private readonly List<StageVfxEvent> vfxSelection =
+        new List<StageVfxEvent>();
+    private readonly HashSet<StageVfxEvent> vfxSelectionLookup =
+        new HashSet<StageVfxEvent>();
+    private readonly List<StageVfxEvent> vfxBoxBase =
+        new List<StageVfxEvent>();
+
+    private bool vfxBoxPending;
+    private bool vfxBoxSelecting;
+    private Vector2 vfxBoxStart;
+    private Vector2 vfxBoxCurrent;
+
     private bool vfxDragging;
-    private int vfxDragIndex = -1;
+    private StageVfxEvent vfxDragEvent;
     private float vfxDragStartBeat;
     private float vfxDragStartDurationBeats;
     private float vfxDragStartEndBeat;
     private bool vfxDragResizeIsRotate;
     private float vfxDragMouseStartBeat;
+    private float vfxDragMinBeat;
     private bool vfxDragResize;
     private bool vfxDragChanged;
     private bool vfxDragRecorded;
+    private readonly List<VfxDragTarget> vfxDragTargets =
+        new List<VfxDragTarget>();
 
+    private sealed class VfxDragTarget
+    {
+        public StageVfxEvent Event;
+        public float StartBeat;
+    }
+
+    private Rect vfxLaneRect;
     private readonly List<PositionedVfxEvent> positionedVfxEvents =
         new List<PositionedVfxEvent>();
     private float vfxContentHeight;
     private float vfxMaxScrollY;
     [SerializeField] private float vfxScrollY;
+    [SerializeField] private List<VfxClipboardEntry> clipboardVfx =
+        new List<VfxClipboardEntry>();
+    [SerializeField] private bool clipboardHoldsVfx;
 
     // ---- 数据 ----
 
@@ -72,11 +96,81 @@ public partial class ChartTimelineWindow
     private void ValidateVfxSelection()
     {
         List<StageVfxEvent> events = GetVfxEvents();
-        if (selectedVfxIndex < 0)
+        int removed = 0;
+        for (int i = vfxSelection.Count - 1; i >= 0; i--)
+        {
+            StageVfxEvent selected = vfxSelection[i];
+            if (selected == null || events == null || !events.Contains(selected))
+            {
+                vfxSelection.RemoveAt(i);
+                removed++;
+            }
+        }
+
+        if (removed > 0)
+            RebuildVfxSelectionLookup();
+    }
+
+    private bool HasSelectedVfx => vfxSelection.Count > 0;
+
+    private bool IsVfxSelected(StageVfxEvent e) =>
+        e != null && vfxSelectionLookup.Contains(e);
+
+    private void AddVfxSelection(StageVfxEvent e)
+    {
+        if (e == null || !vfxSelectionLookup.Add(e))
             return;
 
-        if (events == null || selectedVfxIndex >= events.Count)
-            selectedVfxIndex = -1;
+        vfxSelection.Add(e);
+    }
+
+    private void RemoveVfxSelection(StageVfxEvent e)
+    {
+        if (e == null || !vfxSelectionLookup.Remove(e))
+            return;
+
+        vfxSelection.Remove(e);
+    }
+
+    private void ToggleVfxSelection(StageVfxEvent e)
+    {
+        if (IsVfxSelected(e))
+            RemoveVfxSelection(e);
+        else
+            AddVfxSelection(e);
+    }
+
+    private void ClearVfxSelection()
+    {
+        vfxSelection.Clear();
+        vfxSelectionLookup.Clear();
+    }
+
+    private void ReplaceVfxSelection(IEnumerable<StageVfxEvent> events)
+    {
+        ClearVfxSelection();
+        if (events == null)
+            return;
+
+        foreach (StageVfxEvent e in events)
+            AddVfxSelection(e);
+    }
+
+    private void RebuildVfxSelectionLookup()
+    {
+        vfxSelectionLookup.Clear();
+        foreach (StageVfxEvent e in vfxSelection)
+            if (e != null) vfxSelectionLookup.Add(e);
+    }
+
+    /// <summary>选中视效事件后清空节点选中，避免 Delete / Ctrl+C 优先级误判。</summary>
+    private void ClearNodeSelectionForVfx()
+    {
+        if (selection.Count == 0)
+            return;
+
+        ClearSelection();
+        SyncSelectionToUnity();
     }
 
     private void RecordVfxUndo(string name)
@@ -122,6 +216,7 @@ public partial class ChartTimelineWindow
 
     private void DrawVfxLane(Rect rect, List<StageVfxEvent> events)
     {
+        vfxLaneRect = rect;
         EditorGUI.DrawRect(rect, new Color(0.13f, 0.12f, 0.16f));
         DrawVfxLegend(new Rect(rect.x, rect.y, rect.width, VfxLaneHeaderHeight));
         EditorGUI.DrawRect(
@@ -172,7 +267,7 @@ public partial class ChartTimelineWindow
         // 选中高亮。
         foreach (PositionedVfxEvent p in positionedVfxEvents)
         {
-            if (p.Index != selectedVfxIndex || !IsVfxEventVisible(p, content))
+            if (!IsVfxSelected(p.Event) || !IsVfxEventVisible(p, content))
                 continue;
 
             if (p.IsSpan)
@@ -192,6 +287,7 @@ public partial class ChartTimelineWindow
         }
 
         DrawVfxScrollbar(rect);
+        DrawVfxBoxSelection();
     }
 
     private Rect VfxContentRect(Rect laneRect)
@@ -356,7 +452,7 @@ public partial class ChartTimelineWindow
         DrawLegendItem(156f, header.y + 2f, CameraRotateColor, "镜头旋转", 72f);
         GUI.Label(
             new Rect(232f, header.y + 2f, header.width - 236f, 14f),
-            "右键添加震动/锁定/旋转 · S 播放头加震动 · 拖起点改拍点 · 拖末端改时长 · Delete 删除",
+            "右键添加震动/锁定/旋转 · S 播放头加震动 · 拖起点改拍点 / 拖末端改时长 · 空白处拖拽框选(可多选) · Ctrl+C/V 复制粘贴 · Del 删除",
             EditorStyles.miniLabel);
     }
 
@@ -370,17 +466,22 @@ public partial class ChartTimelineWindow
             new Rect(rect.x, rect.y, rect.width, 1),
             new Color(0.35f, 0.35f, 0.35f));
 
-        List<StageVfxEvent> events = GetVfxEvents();
-        if (events == null ||
-            selectedVfxIndex < 0 ||
-            selectedVfxIndex >= events.Count)
-        {
+        ValidateVfxSelection();
+        if (!HasSelectedVfx)
             return;
-        }
 
-        StageVfxEvent e = events[selectedVfxIndex];
+        StageVfxEvent e = vfxSelection[0];
         if (e == null)
             return;
+
+        bool multiple = vfxSelection.Count > 1;
+        if (multiple)
+        {
+            GUI.Label(
+                new Rect(rect.xMax - 244f, rect.y + 6f, 236f, 18f),
+                $"已选 {vfxSelection.Count} 个事件（字段不可编辑）",
+                EditorStyles.boldLabel);
+        }
 
         const float fieldWidth = 90f;
         const float gap = 8f;
@@ -392,6 +493,7 @@ public partial class ChartTimelineWindow
         EditorGUIUtility.labelWidth = 42f;
 
         EditorGUI.BeginChangeCheck();
+        EditorGUI.BeginDisabledGroup(multiple);
 
         float newBeat = e.beat;
         float newDuration = e.durationBeats;
@@ -454,6 +556,7 @@ public partial class ChartTimelineWindow
         }
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
+        EditorGUI.EndDisabledGroup();
 
         if (EditorGUI.EndChangeCheck())
         {
@@ -564,43 +667,191 @@ public partial class ChartTimelineWindow
             e.button == 0 &&
             scrollArea.Contains(e.mousePosition))
         {
+            bool ctrl = e.control || e.command;
             TryHitVfxEvent(
                 events,
                 e.mousePosition,
                 rect,
                 out int hit,
                 out VfxHitPart part);
-            if (hit >= 0)
+            StageVfxEvent hitEvent =
+                events != null && hit >= 0 && hit < events.Count
+                    ? events[hit]
+                    : null;
+
+            // Ctrl+左键：切换时间轴多选。
+            if (ctrl)
             {
-                selectedVfxIndex = hit;
-                selectedBpmSegmentIndex = -1;
-                BeginVfxDrag(e, rect, events, part);
+                if (hitEvent != null)
+                    ToggleVfxSelection(hitEvent);
+                e.Use();
+                RequestRepaint();
+                return;
+            }
+
+            ClearNodeSelectionForVfx();
+            selectedBpmSegmentIndex = -1;
+
+            if (hitEvent != null)
+            {
+                // 抓末端圆点 = 改时长，只对单个事件生效；
+                // 抓条身 / 起点 = 改拍点，已选中则整组一起移动，否则改选该事件。
+                if (part == VfxHitPart.End)
+                {
+                    ReplaceVfxSelection(new[] { hitEvent });
+                }
+                else if (e.shift)
+                {
+                    AddVfxSelection(hitEvent);
+                }
+                else if (!IsVfxSelected(hitEvent))
+                {
+                    ReplaceVfxSelection(new[] { hitEvent });
+                }
+
+                BeginVfxDrag(e, rect, hitEvent, part);
+                e.Use();
+                RequestRepaint();
+                return;
+            }
+
+            // 空白处：准备框选（Shift 保留原选中并追加）。
+            vfxBoxPending = true;
+            vfxBoxSelecting = false;
+            vfxBoxStart = e.mousePosition;
+            vfxBoxCurrent = e.mousePosition;
+            vfxBoxBase.Clear();
+            if (e.shift)
+            {
+                vfxBoxBase.AddRange(vfxSelection);
             }
             else
             {
-                selectedVfxIndex = -1;
+                ClearVfxSelection();
+            }
+            lastEdgeScrollTime = EditorApplication.timeSinceStartup;
+            e.Use();
+            RequestRepaint();
+            return;
+        }
+
+        if (e.type == EventType.MouseDrag && e.button == 0)
+        {
+            if (vfxDragging)
+            {
+                UpdateVfxDrag(e, rect);
+                e.Use();
+                RequestRepaint();
+                return;
             }
 
-            e.Use();
-            RequestRepaint();
-            return;
+            if (vfxBoxPending)
+            {
+                if ((e.mousePosition - vfxBoxStart).sqrMagnitude > 16f)
+                {
+                    if (!vfxBoxSelecting)
+                        lastEdgeScrollTime = EditorApplication.timeSinceStartup;
+                    vfxBoxSelecting = true;
+                }
+
+                if (vfxBoxSelecting)
+                {
+                    vfxBoxCurrent = e.mousePosition;
+                    ApplyVfxBoxSelection();
+                    e.Use();
+                    RequestRepaint();
+                    return;
+                }
+            }
         }
 
-        if (e.type == EventType.MouseDrag && e.button == 0 && vfxDragging)
+        if (e.type == EventType.MouseUp && e.button == 0)
         {
-            UpdateVfxDrag(e, rect, events);
-            e.Use();
-            RequestRepaint();
-            return;
-        }
+            if (vfxDragging)
+            {
+                EndVfxDrag();
+                e.Use();
+                RequestRepaint();
+                return;
+            }
 
-        if (e.type == EventType.MouseUp && e.button == 0 && vfxDragging)
-        {
-            EndVfxDrag();
-            e.Use();
-            RequestRepaint();
-            return;
+            if (vfxBoxPending)
+            {
+                if ((e.mousePosition - vfxBoxStart).sqrMagnitude > 16f)
+                {
+                    vfxBoxSelecting = true;
+                    vfxBoxCurrent = e.mousePosition;
+                }
+
+                if (vfxBoxSelecting)
+                    ApplyVfxBoxSelection();
+
+                vfxBoxPending = false;
+                vfxBoxSelecting = false;
+                vfxBoxBase.Clear();
+                e.Use();
+                RequestRepaint();
+                return;
+            }
         }
+    }
+
+    private void ApplyVfxBoxSelection()
+    {
+        ReplaceVfxSelection(vfxBoxBase);
+
+        Rect box = RectFromCorners(vfxBoxStart, vfxBoxCurrent);
+        foreach (PositionedVfxEvent p in positionedVfxEvents)
+        {
+            if (p.Event == null || !VfxEventIntersectsBox(p, box))
+                continue;
+
+            AddVfxSelection(p.Event);
+        }
+    }
+
+    /// <summary>框选判定：起点圆点 / 末端圆点 / 时长条身 与选框相交即算命中。</summary>
+    private static bool VfxEventIntersectsBox(PositionedVfxEvent p, Rect box)
+    {
+        if (InflateRect(p.DotRect, 2f).Overlaps(box))
+            return true;
+
+        if (!p.IsSpan)
+            return false;
+
+        if (InflateRect(p.EndDotRect, 2f).Overlaps(box))
+            return true;
+
+        float left = Mathf.Min(p.X, p.EndX);
+        float right = Mathf.Max(p.X, p.EndX);
+        Rect bar = new Rect(
+            left,
+            p.CenterY - VfxBarThickness * 0.5f - 2f,
+            right - left,
+            VfxBarThickness + 4f);
+        return bar.Overlaps(box);
+    }
+
+    private static Rect RectFromCorners(Vector2 a, Vector2 b) =>
+        new Rect(
+            Mathf.Min(a.x, b.x),
+            Mathf.Min(a.y, b.y),
+            Mathf.Abs(a.x - b.x),
+            Mathf.Abs(a.y - b.y));
+
+    private static Rect InflateRect(Rect rect, float amount) =>
+        new Rect(
+            rect.x - amount,
+            rect.y - amount,
+            rect.width + amount * 2f,
+            rect.height + amount * 2f);
+
+    private void DrawVfxBoxSelection()
+    {
+        if (!vfxBoxSelecting)
+            return;
+
+        DrawSelectionBox(RectFromCorners(vfxBoxStart, vfxBoxCurrent));
     }
 
     private void ScrollVfxVertically(float delta)
@@ -625,6 +876,13 @@ public partial class ChartTimelineWindow
         {
             StageVfxEvent hitEvent = events[hit];
             string kindName = hitEvent != null ? VfxKindName(hitEvent.kind) : "视效";
+            if (IsVfxSelected(hitEvent) && vfxSelection.Count > 1)
+            {
+                menu.AddItem(
+                    new GUIContent($"删除选中的 {vfxSelection.Count} 个事件"),
+                    false,
+                    DeleteSelectedVfxEvents);
+            }
             menu.AddItem(
                 new GUIContent($"删除{kindName}事件 (beat {events[hit].beat:0.###})"),
                 false,
@@ -689,7 +947,9 @@ public partial class ChartTimelineWindow
         if (kind == StageVfxEventKind.CameraRotate)
             e.durationBeats = 0f;
         targetPlayer.VfxEventsEditable.Add(e);
-        selectedVfxIndex = targetPlayer.VfxEventsEditable.Count - 1;
+        ClearNodeSelectionForVfx();
+        ReplaceVfxSelection(new[] { e });
+        selectedBpmSegmentIndex = -1;
         CommitVfxEdit();
     }
 
@@ -699,20 +959,116 @@ public partial class ChartTimelineWindow
         if (events == null || index < 0 || index >= events.Count)
             return;
 
+        StageVfxEvent deleted = events[index];
         RecordVfxUndo("Delete VFX Event");
         events.RemoveAt(index);
-        if (selectedVfxIndex == index)
-            selectedVfxIndex = -1;
-        else if (selectedVfxIndex > index)
-            selectedVfxIndex--;
-
+        RemoveVfxSelection(deleted);
         CommitVfxEdit();
     }
 
-    private void DeleteSelectedVfxEvent()
+    /// <summary>删除全部选中的视效事件（Delete 键 / 右键菜单）。</summary>
+    private void DeleteSelectedVfxEvents()
     {
-        if (selectedVfxIndex >= 0)
-            DeleteVfxEventAt(selectedVfxIndex);
+        List<StageVfxEvent> events = GetVfxEvents();
+        if (events == null || vfxSelection.Count == 0)
+            return;
+
+        int count = vfxSelection.Count;
+        RecordVfxUndo($"Delete {count} VFX Events");
+        foreach (StageVfxEvent selected in vfxSelection)
+            events.Remove(selected);
+
+        ClearVfxSelection();
+        CommitVfxEdit();
+        ShowNotification(new GUIContent($"已删除 {count} 个视效事件"));
+    }
+
+    // ---- 复制 / 粘贴 ----
+
+    private void CopyVfxSelection()
+    {
+        if (vfxSelection.Count == 0)
+            return;
+
+        if (clipboardVfx == null)
+            clipboardVfx = new List<VfxClipboardEntry>();
+        clipboardVfx.Clear();
+
+        foreach (StageVfxEvent e in vfxSelection)
+        {
+            if (e == null)
+                continue;
+
+            clipboardVfx.Add(new VfxClipboardEntry
+            {
+                beat = e.beat,
+                kind = e.kind,
+                durationBeats = e.durationBeats,
+                strength = e.strength,
+                frequency = e.frequency,
+                positionX = e.positionX,
+                positionY = e.positionY,
+                enterSeconds = e.enterSeconds,
+                leaveSeconds = e.leaveSeconds,
+                rotationAngle = e.rotationAngle,
+                counterClockwise = e.counterClockwise,
+                rotationDuration = e.rotationDuration
+            });
+        }
+
+        if (clipboardVfx.Count == 0)
+            return;
+
+        clipboardVfx.Sort((a, b) => a.beat.CompareTo(b.beat));
+        clipboardHoldsVfx = true;
+        ShowNotification(new GUIContent($"已复制 {clipboardVfx.Count} 个视效事件"));
+    }
+
+    private void PasteVfxSelection()
+    {
+        if (targetPlayer == null ||
+            clipboardVfx == null ||
+            clipboardVfx.Count == 0)
+        {
+            return;
+        }
+
+        List<StageVfxEvent> events = GetVfxEvents();
+        if (events == null)
+            return;
+
+        float anchorBeat = Mathf.Max(0f, playheadBeat);
+        float offset = anchorBeat - clipboardVfx[0].beat;
+
+        RecordVfxUndo($"Paste {clipboardVfx.Count} VFX Events");
+        var created = new List<StageVfxEvent>(clipboardVfx.Count);
+        foreach (VfxClipboardEntry entry in clipboardVfx)
+        {
+            var e = new StageVfxEvent
+            {
+                beat = Mathf.Max(0f, entry.beat + offset),
+                kind = entry.kind,
+                durationBeats = entry.durationBeats,
+                strength = entry.strength,
+                frequency = entry.frequency,
+                positionX = entry.positionX,
+                positionY = entry.positionY,
+                enterSeconds = entry.enterSeconds,
+                leaveSeconds = entry.leaveSeconds,
+                rotationAngle = entry.rotationAngle,
+                counterClockwise = entry.counterClockwise,
+                rotationDuration = entry.rotationDuration
+            };
+            events.Add(e);
+            created.Add(e);
+        }
+
+        ClearNodeSelectionForVfx();
+        ReplaceVfxSelection(created);
+        selectedBpmSegmentIndex = -1;
+        CommitVfxEdit();
+        ShowNotification(new GUIContent($"已粘贴 {created.Count} 个视效事件"));
+        SceneView.RepaintAll();
     }
 
     private void TryHitVfxEvent(
@@ -790,97 +1146,151 @@ public partial class ChartTimelineWindow
     private void BeginVfxDrag(
         Event e,
         Rect rect,
-        List<StageVfxEvent> events,
+        StageVfxEvent evt,
         VfxHitPart part)
     {
-        if (selectedVfxIndex < 0 ||
-            events == null ||
-            selectedVfxIndex >= events.Count)
-        {
+        if (evt == null)
             return;
-        }
 
-        StageVfxEvent evt = events[selectedVfxIndex];
         vfxDragging = true;
         vfxDragChanged = false;
         vfxDragRecorded = false;
-        vfxDragIndex = selectedVfxIndex;
+        vfxDragEvent = evt;
         vfxDragResize = part == VfxHitPart.End;
         vfxDragResizeIsRotate = evt.kind == StageVfxEventKind.CameraRotate;
         vfxDragStartBeat = evt.beat;
         vfxDragStartDurationBeats = evt.durationBeats;
         vfxDragStartEndBeat = VfxEndBeat(evt);
         vfxDragMouseStartBeat = ScreenXToBeatVfx(e.mousePosition.x, rect);
-    }
 
-    private void UpdateVfxDrag(Event e, Rect rect, List<StageVfxEvent> events)
-    {
-        if (!vfxDragging ||
-            events == null ||
-            vfxDragIndex < 0 ||
-            vfxDragIndex >= events.Count)
+        vfxDragTargets.Clear();
+        vfxDragMinBeat = evt.beat;
+
+        // 改时长只对单个事件生效；改拍点则整组选中一起移动。
+        if (vfxDragResize)
         {
+            vfxDragTargets.Add(new VfxDragTarget
+            {
+                Event = evt,
+                StartBeat = evt.beat
+            });
             return;
         }
 
-        StageVfxEvent evt = events[vfxDragIndex];
+        foreach (StageVfxEvent selected in vfxSelection)
+        {
+            if (selected == null)
+                continue;
+
+            vfxDragTargets.Add(new VfxDragTarget
+            {
+                Event = selected,
+                StartBeat = selected.beat
+            });
+            vfxDragMinBeat = Mathf.Min(vfxDragMinBeat, selected.beat);
+        }
+    }
+
+    private void UpdateVfxDrag(Event e, Rect rect)
+    {
+        if (!vfxDragging || vfxDragEvent == null)
+            return;
+
         float mouseBeat = ScreenXToBeatVfx(e.mousePosition.x, rect);
         float delta = mouseBeat - vfxDragMouseStartBeat;
-
-        float newBeat = evt.beat;
-        float newDurationBeats = evt.durationBeats;
-        float newRotationDuration = evt.rotationDuration;
+        bool snapEnabled = !(e.control || e.command) && snap > 0f;
 
         if (vfxDragResize)
         {
-            if (!(e.control || e.command) && snap > 0f)
+            if (snapEnabled)
                 delta = Mathf.Round(delta / snap) * snap;
+
+            float newDurationBeats = vfxDragStartDurationBeats;
+            float newRotationDuration = vfxDragEvent.rotationDuration;
 
             if (vfxDragResizeIsRotate)
             {
                 // 旋转事件按「结束拍」反推 rotationDuration（秒）。
-                float newEndBeat = Mathf.Max(vfxDragStartBeat, vfxDragStartEndBeat + delta);
-                float startSeconds = targetPlayer.BpmTimeline.BeatToSeconds(vfxDragStartBeat);
-                newRotationDuration = Mathf.Max(
-                    0f,
-                    targetPlayer.BpmTimeline.BeatToSeconds(newEndBeat) - startSeconds);
+                if (targetPlayer != null && targetPlayer.BpmTimeline != null)
+                {
+                    float newEndBeat = Mathf.Max(
+                        vfxDragStartBeat, vfxDragStartEndBeat + delta);
+                    float startSeconds =
+                        targetPlayer.BpmTimeline.BeatToSeconds(vfxDragStartBeat);
+                    newRotationDuration = Mathf.Max(
+                        0f,
+                        targetPlayer.BpmTimeline.BeatToSeconds(newEndBeat) - startSeconds);
+                }
             }
             else
             {
                 newDurationBeats = Mathf.Max(0f, vfxDragStartDurationBeats + delta);
             }
-        }
-        else
-        {
-            newBeat = vfxDragStartBeat + delta;
-            if (!(e.control || e.command) && snap > 0f)
-                newBeat = Mathf.Round(newBeat / snap) * snap;
-            newBeat = Mathf.Max(0f, newBeat);
+
+            if (Mathf.Approximately(vfxDragEvent.durationBeats, newDurationBeats) &&
+                Mathf.Approximately(vfxDragEvent.rotationDuration, newRotationDuration))
+            {
+                return;
+            }
+
+            if (!vfxDragRecorded)
+            {
+                RecordVfxUndo("Resize VFX Event");
+                vfxDragRecorded = true;
+            }
+
+            vfxDragEvent.durationBeats = newDurationBeats;
+            vfxDragEvent.rotationDuration = newRotationDuration;
+            vfxDragChanged = true;
+            return;
         }
 
-        bool changed =
-            !Mathf.Approximately(evt.beat, newBeat) ||
-            !Mathf.Approximately(evt.durationBeats, newDurationBeats) ||
-            !Mathf.Approximately(evt.rotationDuration, newRotationDuration);
+        delta = Mathf.Max(delta, -vfxDragMinBeat);
+
+        // 吸附作用在「被抓住的事件」上，整组共用同一 delta，保持相对拍距。
+        if (snapEnabled)
+        {
+            delta = Mathf.Round((vfxDragStartBeat + delta) / snap) * snap -
+                    vfxDragStartBeat;
+            delta = Mathf.Max(delta, -vfxDragMinBeat);
+        }
+
+        bool changed = false;
+        foreach (VfxDragTarget target in vfxDragTargets)
+        {
+            if (target.Event == null)
+                continue;
+
+            float newBeat = Mathf.Max(0f, target.StartBeat + delta);
+            if (!Mathf.Approximately(target.Event.beat, newBeat))
+                changed = true;
+        }
+
         if (!changed)
             return;
 
         if (!vfxDragRecorded)
         {
-            RecordVfxUndo(vfxDragResize ? "Resize VFX Event" : "Move VFX Event");
+            RecordVfxUndo("Move VFX Events");
             vfxDragRecorded = true;
         }
 
-        evt.beat = newBeat;
-        evt.durationBeats = newDurationBeats;
-        evt.rotationDuration = newRotationDuration;
+        foreach (VfxDragTarget target in vfxDragTargets)
+        {
+            if (target.Event == null)
+                continue;
+
+            target.Event.beat = Mathf.Max(0f, target.StartBeat + delta);
+        }
+
         vfxDragChanged = true;
     }
 
     private void EndVfxDrag()
     {
         vfxDragging = false;
-        vfxDragIndex = -1;
+        vfxDragEvent = null;
+        vfxDragTargets.Clear();
 
         if (vfxDragChanged)
         {

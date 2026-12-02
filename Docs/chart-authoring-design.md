@@ -62,8 +62,8 @@
   },
   "bpm": [ /* BpmSegment[]，见 4.2 */ ],
   "nodes": [ /* 扁平化节点列表，见 4.3 */ ],
-  "vfx": [ /* StageVfxEvent[]，见 4.4 */ ],
-  "rhythmSegments": { /* 见 4.5 */ }
+  "vfx": [ /* StageVfxEvent[]，见 4.4 */ ]
+  // rhythmSegments 已于 2026-12-02 随节奏段功能一起删除（见 4.5）
 }
 ```
 
@@ -93,8 +93,7 @@
   "beat": 4, "order": 0,
   "action": "Jump", "gravity": "None",
   "auto": false, "visible": true, "strength": 0,   // strength=0 → 用 GameSettings 默认
-  "positionY": 0.8,
-  "segmentTemplateId": null, "segmentInstanceId": null, "segmentTemplateNodeIndex": -1
+  "positionY": 0.8
 }
 ```
 
@@ -108,7 +107,8 @@
 | `visible` | bool | 是 | `NodeData.visible` |
 | `strength` | number | 是 | `NodeData.strength`（0=默认力度） |
 | `positionY` | number | 是 | `transform.position.y` |
-| `segmentTemplateId` / `segmentInstanceId` / `segmentTemplateNodeIndex` | string/int | 否 | 节奏段标记，自由节点为空/ -1 |
+
+> 原 `segmentTemplateId` / `segmentInstanceId` / `segmentTemplateNodeIndex`（节奏段标记）已随节奏段功能于 2026-12-02 删除。
 
 **关键决策**：
 - **不存 X**：X = `XAtBeat(beat)`，存了会与 BpmTimeline 漂移，是双源。
@@ -125,7 +125,10 @@
 
 （`kind` 现阶段只有 `ScreenShake`，未来扩展时新增枚举字符串即可。）
 
-### 4.5 节奏段 `rhythmSegments`
+### 4.5 节奏段 `rhythmSegments`（已废弃，2026-12-02 删除）
+
+> 该功能已从代码中移除：`RhythmSegment` / `SegmentTemplate` 数据模型、Chart Timeline 的节奏段轨道、`G` 键、`ChartPlayer` 上的 `rhythmSegments` / `segmentTemplates` 字段，以及 JSON 导入导出里的 `rhythmSegments` 段都已删除。
+> 下面保留原设计说明，仅作历史参考。
 
 与 `RhythmSegment` / `SegmentTemplate` 一致，节点/视效在 `nodes[]`/`vfx[]` 里**已展开**，此处只存「模板定义 + 实例放置」作为可复用元数据：
 
@@ -184,7 +187,7 @@
 - **tap-to-place（实时打拍落节点）**：播放中每按一次键就在当前播放头落一颗节点（复用 `CreateNodeAtBeat`），去抖 + 判重。
 - **波形对齐**：波形 lane 让节点直接对齐瞬态，减少盲听。
 - **JSON 导入导出**：支持批量/AI/外部工具生成后再导入重建。
-- **节奏段模板库**：在现有 Rhythm Segment 上加预设 pattern 面板（拖拽常见跳跃/重力套路）。
+- ~~**节奏段模板库**：在现有 Rhythm Segment 上加预设 pattern 面板（拖拽常见跳跃/重力套路）。~~（节奏段功能已于 2026-12-02 删除）
 
 ### 6.3 听卡点
 
@@ -204,7 +207,7 @@
 | 波形 lane | 新增 `ChartTimelineWindow.Waveform.cs` |
 | tap-to-place | 新增 `ChartTimelineWindow.TapRecord.cs`（复用 `Playback.cs` 播放状态 + `Nodes.cs` 的 `CreateNodeAtBeat`） |
 | Tilemap 登记工具 | 新增 `Assets/Editor/StageSceneControllerEditor.cs` 或自定义 Inspector/菜单 |
-| 预设 pattern 面板 | 扩展现有 `ChartTimelineWindow.Segments.cs` |
+| ~~预设 pattern 面板~~ | ~~扩展现有 `ChartTimelineWindow.Segments.cs`~~（节奏段功能已删除，本项作废） |
 
 > 所有 lane 都遵循现有模式：在 `OnGUI` 里算 rect → `DrawXxxLane` → `HandleXxxInput` → `HandleTimelineWheel` 复用；新增 lane 不破坏既有代码。
 
@@ -217,7 +220,7 @@
 | **M1** | tap-to-place（实时落节点） | ★ | 立刻改善「听卡点→落节点」 |
 | **M2** | BPM lane + tap-tempo + 播放头插 BPM | ★★★ | 解决变速关卡的可视编辑 |
 | **M3** | 波形 lane（先只做峰值包络，不做检测） | ★★★ | 改善对拍精确度 |
-| **M4** | `ChartSerializer`（JSON 覆盖式导入导出，范围=节点+BPM+视效+节奏段） | ★★★★ | 落地「可拓展存档」这个核心目标 |
+| **M4** | `ChartSerializer`（JSON 覆盖式导入导出，范围=节点+BPM+视效） | ★★★★ | 落地「可拓展存档」这个核心目标 |
 | **M5** | Tilemap 登记工具 + 舞台动画快捷入口 | ★★ | 改善 Tilemap 创作 |
 | **M6（可选）** | onset/BPM 检测、offset 校准、预设 pattern 面板 | ★★★★ | 打磨 |
 
@@ -242,4 +245,4 @@
 
 ---
 
-*本文档对应的现有核心文件：`Assets/Scripts/Charts/ChartPlayer.cs`、`Assets/Scripts/Charts/NodeData.cs`、`Assets/Scripts/Timing/BpmTimeline.cs`、`Assets/Scripts/Charts/RhythmSegment.cs`、`Assets/Scripts/Charts/StageVfxEvent.cs`、`Assets/Editor/ChartTimelineWindow.cs`（及全部 partial）。*
+*本文档对应的现有核心文件：`Assets/Scripts/Charts/ChartPlayer.cs`、`Assets/Scripts/Charts/NodeData.cs`、`Assets/Scripts/Timing/BpmTimeline.cs`、`Assets/Scripts/Charts/StageVfxEvent.cs`、`Assets/Editor/ChartTimelineWindow.cs`（及全部 partial）。*

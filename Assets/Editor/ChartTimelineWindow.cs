@@ -15,6 +15,23 @@ public struct NodeClipboardEntry
     public float positionY;
 }
 
+[System.Serializable]
+public struct VfxClipboardEntry
+{
+    public float beat;
+    public StageVfxEventKind kind;
+    public float durationBeats;
+    public float strength;
+    public float frequency;
+    public float positionX;
+    public float positionY;
+    public float enterSeconds;
+    public float leaveSeconds;
+    public float rotationAngle;
+    public bool counterClockwise;
+    public float rotationDuration;
+}
+
 public partial class ChartTimelineWindow : EditorWindow
 {
     [SerializeField] private ChartPlayer targetPlayer;
@@ -202,6 +219,9 @@ public partial class ChartTimelineWindow : EditorWindow
         boxSelecting = false;
         boxSelectionBase.Clear();
         CancelAnimationDrag();
+        vfxBoxPending = false;
+        vfxBoxSelecting = false;
+        vfxBoxBase.Clear();
     }
 
     private void OnGUI()
@@ -278,6 +298,7 @@ public partial class ChartTimelineWindow : EditorWindow
         if (DoEdgeScroll(trackRect))
         {
             if (draggingNodes) UpdateDrag(Event.current, trackRect);
+            if (vfxDragging) UpdateVfxDrag(Event.current, vfxLaneRect);
             RequestRepaint();
         }
     }

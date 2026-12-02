@@ -107,7 +107,7 @@ public partial class ChartTimelineWindow
     private void ClearNonNodeSelections()
     {
         selectedBpmSegmentIndex = -1;
-        selectedVfxIndex = -1;
+        ClearVfxSelection();
     }
 
     private void ReplaceSelection(IEnumerable<NodeMarker> markers)
@@ -409,6 +409,7 @@ public partial class ChartTimelineWindow
             return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
         });
 
+        clipboardHoldsVfx = false;
         ShowNotification(new GUIContent($"已复制 {clipboardNodes.Count} 个节点"));
     }
 
