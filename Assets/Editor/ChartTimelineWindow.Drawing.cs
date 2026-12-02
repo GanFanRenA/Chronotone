@@ -451,7 +451,7 @@ public partial class ChartTimelineWindow
                 if (e == null)
                     continue;
 
-                float endBeat = e.beat + e.durationBeats;
+                float endBeat = VfxEndBeat(e);
                 if (endBeat > maxBeat)
                     maxBeat = endBeat;
             }
