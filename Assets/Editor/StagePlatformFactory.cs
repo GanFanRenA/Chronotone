@@ -10,6 +10,7 @@ using UnityEngine.Tilemaps;
 /// 在 Scene 视图按 <b>Ctrl+Shift+E</b>（左手单手即可按下），会在鼠标悬停处生成一个空的「小 Tilemap 平台」：
 /// 作为场景 Grid 的子物体 "Platform (N)"，带 Tilemap + TilemapRenderer + TilemapCollider2D，
 /// 并把物体放到 Blocking 层（Layer 6，与 GameSettings.blockingLayers = 1&lt;&lt;6 对应）。
+/// 生成位置会吸附到鼠标处最近的格点（整数格坐标），保证之后画笔填的 Tile 正好落在整格上。
 /// 生成后自动选中、打开 Tile Palette 并切换到画笔（Paint）工具，随后直接用刷子画平台的形状。
 /// </summary>
 [InitializeOnLoad]
@@ -49,7 +50,7 @@ public static class StagePlatformFactory
 
     private static void SpawnPlatformAtMouse(SceneView sceneView, Vector2 guiPosition)
     {
-        Transform grid = ResolveGrid();
+        Grid grid = ResolveGrid();
         if (grid == null)
         {
             Debug.LogWarning(
@@ -58,18 +59,19 @@ public static class StagePlatformFactory
             return;
         }
 
+        Transform gridTransform = grid.transform;
         Vector3 world = GuiToWorldZ0(guiPosition);
-        Vector3 local = grid.InverseTransformPoint(world);
+        Vector3 local = SnapToCellGrid(grid, gridTransform.InverseTransformPoint(world));
 
         var go = new GameObject(
-            NextPlatformName(grid),
+            NextPlatformName(gridTransform),
             typeof(Tilemap),
             typeof(TilemapRenderer),
             typeof(TilemapCollider2D));
         go.layer = BlockingLayer;
 
         Transform t = go.transform;
-        t.SetParent(grid, false);
+        t.SetParent(gridTransform, false);
         t.localPosition = local;
 
         // 平台渲染带与现有场景一致（节点 Sprite 在 10/11，平台在 0）。
@@ -126,12 +128,34 @@ public static class StagePlatformFactory
             TilemapEditorTool.SetActiveEditorTool(typeof(PaintTool));
     }
 
-    private static Transform ResolveGrid()
+    private static Grid ResolveGrid()
     {
         Grid[] grids = Object.FindObjectsByType<Grid>(FindObjectsSortMode.None);
         return grids != null && grids.Length > 0
-            ? grids[0].transform
+            ? grids[0]
             : null;
+    }
+
+    /// <summary>
+    /// 把 Grid 本地坐标吸附到最近的格点（整数格坐标），保证平台的格子与 Grid 的格子对齐，
+    /// 之后用画笔填的 Tile 就正好落在整格上。z 保持鼠标所在平面不变。
+    /// </summary>
+    private static Vector3 SnapToCellGrid(Grid grid, Vector3 local)
+    {
+        Vector3 cellSize = grid.cellSize;
+        return new Vector3(
+            SnapAxis(local.x, cellSize.x),
+            SnapAxis(local.y, cellSize.y),
+            local.z);
+    }
+
+    private static float SnapAxis(float value, float cellSize)
+    {
+        // cellSize 为 0（例如二维 Grid 的 z）时无法按格换算，退回按 1 单位吸附。
+        if (Mathf.Approximately(cellSize, 0f))
+            return Mathf.Round(value);
+
+        return Mathf.Round(value / cellSize) * cellSize;
     }
 
     private static string NextPlatformName(Transform grid)
