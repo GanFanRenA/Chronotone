@@ -52,7 +52,7 @@ public sealed class StageVfxDriver : MonoBehaviour
     private void Awake()
     {
         if (chartPlayer == null)
-            chartPlayer = Object.FindFirstObjectByType<ChartPlayer>();
+            chartPlayer = ChartPlayer.FindScenePlayer();
 
         resolvedPlayer = player != null
             ? player

@@ -193,11 +193,7 @@ public sealed class StageDisplayAnimation :
     private void ResolveTimeSource()
     {
         if (chartPlayer == null)
-        {
-            ChartPlayer[] candidates =
-                Object.FindObjectsByType<ChartPlayer>(FindObjectsSortMode.None);
-            chartPlayer = candidates.Length > 0 ? candidates[0] : null;
-        }
+            chartPlayer = ChartPlayer.FindScenePlayer();
 
         resolvedPlayer = chartPlayer != null
             ? chartPlayer.ResolvePlayer()

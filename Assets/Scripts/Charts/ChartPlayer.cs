@@ -146,17 +146,53 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         }
     }
 
+    // 场景查询缓存：上百上千个舞台动画组件在 Awake 里各查一次 ChartPlayer / Player，
+    // 每次都是一遍全场景扫描，进入 Play 会慢好几秒。这里按 Play 会话只查一次。
+    private static ChartPlayer cachedScenePlayer;
+    [System.NonSerialized] private Player cachedPlayer;
+
+    /// <summary>
+    /// 场景内首个 ChartPlayer，按 Play 会话缓存。
+    /// 适合 Awake / OnEnable 这类会被大量组件同时调用的场合，避免重复全场景扫描。
+    /// </summary>
+    public static ChartPlayer FindScenePlayer()
+    {
+        if (cachedScenePlayer != null)
+            return cachedScenePlayer;
+
+        cachedScenePlayer = Object.FindFirstObjectByType<ChartPlayer>();
+        return cachedScenePlayer;
+    }
+
+    /// <summary>
+    /// 关闭 Domain Reload 时静态字段会跨 Play 会话残留，
+    /// 在每次进入 Play（场景加载前）主动清空，避免拿到上一次会话的已销毁引用。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetScenePlayerCache()
+    {
+        cachedScenePlayer = null;
+    }
+
     public Player ResolvePlayer()
     {
+        if (cachedPlayer != null && cachedPlayer.chartPlayer == this)
+            return cachedPlayer;
+
+        cachedPlayer = null;
         Player[] players = Object.FindObjectsByType<Player>(
             FindObjectsSortMode.None);
         foreach (Player player in players)
         {
             if (player != null && player.chartPlayer == this)
+            {
+                cachedPlayer = player;
                 return player;
+            }
         }
 
-        return players.Length == 1 ? players[0] : null;
+        cachedPlayer = players.Length == 1 ? players[0] : null;
+        return cachedPlayer;
     }
 
     /// <summary>节奏段移动时，把屏幕震动事件作为「主拍点」暴露给编辑器统一平移。</summary>

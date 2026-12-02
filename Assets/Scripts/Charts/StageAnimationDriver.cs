@@ -90,8 +90,32 @@ public sealed class StageAnimationDriver : MonoBehaviour
         ? resolvedPlayer.SongTime
         : 0d;
 
-    public static StageAnimationDriver FindDriver() =>
-        Object.FindFirstObjectByType<StageAnimationDriver>();
+    // 场景内唯一的调度器，按 Play 会话缓存。上千个舞台动画组件在 OnEnable 里
+    // 各调一次 FindFirstObjectByType，就是上千遍全场景扫描，进入 Play 会卡好几秒。
+    private static StageAnimationDriver cachedDriver;
+    private static bool driverLookupDone;
+
+    public static StageAnimationDriver FindDriver()
+    {
+        if (cachedDriver != null)
+            return cachedDriver;
+
+        // 本次会话已经确认场景里没有调度器，后续调用直接返回，不再重复扫描。
+        if (driverLookupDone)
+            return null;
+
+        cachedDriver = Object.FindFirstObjectByType<StageAnimationDriver>();
+        driverLookupDone = true;
+        return cachedDriver;
+    }
+
+    /// <summary>关闭 Domain Reload 时静态字段会跨 Play 会话残留，进入 Play 前清空。</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDriverCache()
+    {
+        cachedDriver = null;
+        driverLookupDone = false;
+    }
 
     /// <summary>缺少调度器时由动画组件调用一次，提示补齐场景配置。</summary>
     public static void WarnMissingDriver(Object context)
@@ -160,14 +184,26 @@ public sealed class StageAnimationDriver : MonoBehaviour
 
     private void Awake()
     {
+        cachedDriver = this;
+        driverLookupDone = true;
+
         hasWarnedMissingDriver = false;
 
         if (chartPlayer == null)
-            chartPlayer = Object.FindFirstObjectByType<ChartPlayer>();
+            chartPlayer = ChartPlayer.FindScenePlayer();
 
         resolvedPlayer = player != null
             ? player
             : (chartPlayer != null ? chartPlayer.ResolvePlayer() : null);
+    }
+
+    private void OnDestroy()
+    {
+        if (cachedDriver != this)
+            return;
+
+        cachedDriver = null;
+        driverLookupDone = false;
     }
 
     private void Update()
