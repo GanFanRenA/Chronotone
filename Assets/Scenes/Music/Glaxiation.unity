@@ -103528,7 +103528,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.5036554
+      value: 21.78133
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103654,7 +103654,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.5036554
+      value: 21.78133
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103739,6 +103739,13 @@ MonoBehaviour:
     durationBeats: 0.5
     strength: 10
     frequency: 2
+    positionX: 0
+    positionY: 0
+    enterSeconds: 0
+    leaveSeconds: 0
+    rotationAngle: 0
+    counterClockwise: 0
+    rotationDuration: 0
     segmentTemplateId: 
     segmentInstanceId: 
     segmentTemplateVfxIndex: -1
@@ -103747,6 +103754,13 @@ MonoBehaviour:
     durationBeats: 0.5
     strength: 20
     frequency: 1
+    positionX: 0
+    positionY: 0
+    enterSeconds: 0
+    leaveSeconds: 0
+    rotationAngle: 0
+    counterClockwise: 0
+    rotationDuration: 0
     segmentTemplateId: 
     segmentInstanceId: 
     segmentTemplateVfxIndex: -1
@@ -103755,6 +103769,43 @@ MonoBehaviour:
     durationBeats: 2
     strength: 0.7
     frequency: 1
+    positionX: 0
+    positionY: 0
+    enterSeconds: 0
+    leaveSeconds: 0
+    rotationAngle: 0
+    counterClockwise: 0
+    rotationDuration: 0
+    segmentTemplateId: 
+    segmentInstanceId: 
+    segmentTemplateVfxIndex: -1
+  - beat: 1
+    kind: 1
+    durationBeats: 1
+    strength: 0.25
+    frequency: 1
+    positionX: 0.37
+    positionY: 0
+    enterSeconds: 1
+    leaveSeconds: 0
+    rotationAngle: 0
+    counterClockwise: 0
+    rotationDuration: 0
+    segmentTemplateId: 
+    segmentInstanceId: 
+    segmentTemplateVfxIndex: -1
+  - beat: 1
+    kind: 2
+    durationBeats: 0
+    strength: 0.25
+    frequency: 1
+    positionX: 0
+    positionY: 0
+    enterSeconds: 0
+    leaveSeconds: 0
+    rotationAngle: 180
+    counterClockwise: 0
+    rotationDuration: 3
     segmentTemplateId: 
     segmentInstanceId: 
     segmentTemplateVfxIndex: -1
@@ -103777,6 +103828,7 @@ MonoBehaviour:
   player: {fileID: 1471041938}
   brain: {fileID: 519420034}
   perlin: {fileID: 1616485066}
+  cameraLockCamera: {fileID: 0}
 --- !u!1001 &4300098268631248491
 PrefabInstance:
   m_ObjectHideFlags: 0
