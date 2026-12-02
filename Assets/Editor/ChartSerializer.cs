@@ -8,8 +8,8 @@ using UnityEngine;
 
 /// <summary>
 /// 谱面 JSON 存档的导入导出：ChartDocument(JSON) ↔ 场景 NodeMarker + ChartPlayer 数据。
-/// 采用「覆盖式」：导入会清空现有节点 / 视效 / 节奏段并重建；烘焙产物会被清空，需重新 Bake Stage。
-/// 范围 = 节点 + BPM + 视效 + 节奏段 + 铺面偏移；舞台动画事件与 Tilemap 几何留在场景，不纳入 JSON。
+/// 采用「覆盖式」：导入会清空现有节点 / 视效并重建；烘焙产物会被清空，需重新 Bake Stage。
+/// 范围 = 节点 + BPM + 视效 + 铺面偏移；舞台动画事件与 Tilemap 几何留在场景，不纳入 JSON。
 /// </summary>
 public static class ChartSerializer
 {
@@ -158,10 +158,7 @@ public static class ChartSerializer
                 auto = marker.auto,
                 visible = marker.visible,
                 strength = marker.strength,
-                positionY = marker.transform.position.y,
-                segmentTemplateId = marker.segmentTemplateId,
-                segmentInstanceId = marker.segmentInstanceId,
-                segmentTemplateNodeIndex = marker.segmentTemplateNodeIndex
+                positionY = marker.transform.position.y
             });
         }
 
@@ -183,78 +180,7 @@ public static class ChartSerializer
                     leaveSeconds = e.leaveSeconds,
                     rotationAngle = e.rotationAngle,
                     counterClockwise = e.counterClockwise,
-                    rotationDuration = e.rotationDuration,
-                    segmentTemplateId = e.segmentTemplateId,
-                    segmentInstanceId = e.segmentInstanceId,
-                    segmentTemplateVfxIndex = e.segmentTemplateVfxIndex
-                });
-            }
-        }
-
-        if (player.SegmentTemplates != null)
-        {
-            foreach (SegmentTemplate template in player.SegmentTemplates)
-            {
-                if (template == null) continue;
-                var chartTemplate = new ChartSegmentTemplate
-                {
-                    id = template.id,
-                    name = template.name,
-                    durationBeats = template.durationBeats
-                };
-                if (template.nodes != null)
-                {
-                    foreach (SegmentTemplateNode node in template.nodes)
-                    {
-                        if (node == null) continue;
-                        chartTemplate.nodes.Add(new ChartSegmentNode
-                        {
-                            relativeBeat = node.relativeBeat,
-                            action = node.action,
-                            gravity = node.gravity,
-                            auto = node.auto,
-                            visible = node.visible,
-                            strength = node.strength,
-                            positionY = node.positionY
-                        });
-                    }
-                }
-                if (template.vfx != null)
-                {
-                    foreach (SegmentTemplateVfx vfx in template.vfx)
-                    {
-                        if (vfx == null) continue;
-                        chartTemplate.vfx.Add(new ChartSegmentVfx
-                        {
-                            relativeBeat = vfx.relativeBeat,
-                            kind = vfx.kind,
-                            durationBeats = vfx.durationBeats,
-                            strength = vfx.strength,
-                            frequency = vfx.frequency,
-                            positionX = vfx.positionX,
-                            positionY = vfx.positionY,
-                            enterSeconds = vfx.enterSeconds,
-                            leaveSeconds = vfx.leaveSeconds,
-                            rotationAngle = vfx.rotationAngle,
-                            counterClockwise = vfx.counterClockwise,
-                            rotationDuration = vfx.rotationDuration
-                        });
-                    }
-                }
-                doc.rhythmSegments.templates.Add(chartTemplate);
-            }
-        }
-
-        if (player.RhythmSegments != null)
-        {
-            foreach (RhythmSegment segment in player.RhythmSegments)
-            {
-                if (segment == null) continue;
-                doc.rhythmSegments.instances.Add(new ChartRhythmSegmentInstance
-                {
-                    templateId = segment.templateId,
-                    instanceId = segment.instanceId,
-                    startBeat = segment.startBeat
+                    rotationDuration = e.rotationDuration
                 });
             }
         }
@@ -276,7 +202,6 @@ public static class ChartSerializer
         ApplyBpm(player, doc);
         ReplaceNodes(player, doc);
         ApplyVfx(player, doc);
-        ApplyRhythmSegments(player, doc);
         ApplyOffset(player, doc);
         player.ClearBakedData();
         player.UpdatePos(0f);
@@ -290,8 +215,7 @@ public static class ChartSerializer
         Debug.Log(
             $"[Chart] 已导入 {player.name}：" +
             $"{doc.nodes?.Count ?? 0} 节点 / {doc.bpm?.Count ?? 0} BPM 段 / " +
-            $"{doc.vfx?.Count ?? 0} 视效 / " +
-            $"{doc.rhythmSegments?.instances?.Count ?? 0} 节奏段实例。");
+            $"{doc.vfx?.Count ?? 0} 视效。");
     }
 
     private static void ApplyBpm(ChartPlayer player, ChartDocument doc)
@@ -370,9 +294,6 @@ public static class ChartSerializer
             marker.auto = node.auto;
             marker.visible = node.visible;
             marker.strength = node.strength;
-            marker.segmentTemplateId = node.segmentTemplateId;
-            marker.segmentInstanceId = node.segmentInstanceId;
-            marker.segmentTemplateNodeIndex = node.segmentTemplateNodeIndex;
 
             Vector3 position = root.position;
             position.y = node.positionY;
@@ -409,86 +330,8 @@ public static class ChartSerializer
                 leaveSeconds = vfx.leaveSeconds,
                 rotationAngle = vfx.rotationAngle,
                 counterClockwise = vfx.counterClockwise,
-                rotationDuration = vfx.rotationDuration,
-                segmentTemplateId = vfx.segmentTemplateId,
-                segmentInstanceId = vfx.segmentInstanceId,
-                segmentTemplateVfxIndex = vfx.segmentTemplateVfxIndex
+                rotationDuration = vfx.rotationDuration
             });
-        }
-    }
-
-    private static void ApplyRhythmSegments(ChartPlayer player, ChartDocument doc)
-    {
-        player.SegmentTemplatesEditable.Clear();
-        player.RhythmSegmentsEditable.Clear();
-        if (doc.rhythmSegments == null) return;
-
-        if (doc.rhythmSegments.templates != null)
-        {
-            foreach (ChartSegmentTemplate template in doc.rhythmSegments.templates)
-            {
-                if (template == null) continue;
-                var segmentTemplate = new SegmentTemplate
-                {
-                    id = template.id,
-                    name = template.name,
-                    durationBeats = template.durationBeats
-                };
-                if (template.nodes != null)
-                {
-                    foreach (ChartSegmentNode node in template.nodes)
-                    {
-                        if (node == null) continue;
-                        segmentTemplate.nodes.Add(new SegmentTemplateNode
-                        {
-                            relativeBeat = node.relativeBeat,
-                            action = node.action,
-                            gravity = node.gravity,
-                            auto = node.auto,
-                            visible = node.visible,
-                            strength = node.strength,
-                            positionY = node.positionY
-                        });
-                    }
-                }
-                if (template.vfx != null)
-                {
-                    foreach (ChartSegmentVfx vfx in template.vfx)
-                    {
-                        if (vfx == null) continue;
-                        segmentTemplate.vfx.Add(new SegmentTemplateVfx
-                        {
-                            relativeBeat = vfx.relativeBeat,
-                            kind = vfx.kind,
-                            durationBeats = vfx.durationBeats,
-                            strength = vfx.strength,
-                            frequency = vfx.frequency,
-                            positionX = vfx.positionX,
-                            positionY = vfx.positionY,
-                            enterSeconds = vfx.enterSeconds,
-                            leaveSeconds = vfx.leaveSeconds,
-                            rotationAngle = vfx.rotationAngle,
-                            counterClockwise = vfx.counterClockwise,
-                            rotationDuration = vfx.rotationDuration
-                        });
-                    }
-                }
-                player.SegmentTemplatesEditable.Add(segmentTemplate);
-            }
-        }
-
-        if (doc.rhythmSegments.instances != null)
-        {
-            foreach (ChartRhythmSegmentInstance instance in doc.rhythmSegments.instances)
-            {
-                if (instance == null) continue;
-                player.RhythmSegmentsEditable.Add(new RhythmSegment
-                {
-                    templateId = instance.templateId,
-                    instanceId = instance.instanceId,
-                    startBeat = instance.startBeat
-                });
-            }
         }
     }
 

@@ -12,7 +12,6 @@ public partial class ChartTimelineWindow
     private void DrawPlayhead(
         Rect rulerRect,
         Rect waveformRect,
-        Rect segmentRect,
         Rect previewRect,
         Rect trackRect,
         Rect vfxRect,
@@ -21,7 +20,6 @@ public partial class ChartTimelineWindow
         DrawPlayheadLine(
             rulerRect,
             waveformRect,
-            segmentRect,
             previewRect,
             trackRect,
             vfxRect,
@@ -34,7 +32,6 @@ public partial class ChartTimelineWindow
             DrawPlayheadLine(
                 rulerRect,
                 waveformRect,
-                segmentRect,
                 previewRect,
                 trackRect,
                 vfxRect,
@@ -47,7 +44,6 @@ public partial class ChartTimelineWindow
         DrawPlayheadLine(
             rulerRect,
             waveformRect,
-            segmentRect,
             previewRect,
             trackRect,
             vfxRect,
@@ -59,7 +55,6 @@ public partial class ChartTimelineWindow
     private void DrawPlayheadLine(
         Rect rulerRect,
         Rect waveformRect,
-        Rect segmentRect,
         Rect previewRect,
         Rect trackRect,
         Rect vfxRect,
@@ -72,7 +67,6 @@ public partial class ChartTimelineWindow
 
         EditorGUI.DrawRect(new Rect(x - 1, rulerRect.y, 2, rulerRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, waveformRect.y, 2, waveformRect.height), color);
-        EditorGUI.DrawRect(new Rect(x - 1, segmentRect.y, 2, segmentRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, previewRect.y, 2, previewRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, trackRect.y, 2, trackRect.height), color);
         EditorGUI.DrawRect(new Rect(x - 1, vfxRect.y, 2, vfxRect.height), color);
@@ -125,8 +119,6 @@ public partial class ChartTimelineWindow
             ClearSelection();
             ClearAnimationSelection();
             selectedVfxIndex = -1;
-            selectedSegmentIndex = -1;
-            CancelSegmentRename();
             SyncSelectionToUnity();
             InvalidateMarkerCache();
             SceneView.RepaintAll();

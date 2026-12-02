@@ -160,8 +160,6 @@ public partial class ChartTimelineWindow : EditorWindow
         SceneView.duringSceneGui -= DrawCameraFraming;
         StopPlayback();
         DisposeAnimationMoveTargets();
-        CancelSegmentRename();
-        segmentDragging = false;
         if (previewSource != null && previewSource.gameObject != null)
             DestroyImmediate(previewSource.gameObject);
         previewSource = null;
@@ -184,7 +182,6 @@ public partial class ChartTimelineWindow : EditorWindow
         if (marker == null)
             return;
 
-        SyncNodeToTemplate(marker);
         InvalidateMarkers();
     }
 
@@ -205,8 +202,6 @@ public partial class ChartTimelineWindow : EditorWindow
         boxSelecting = false;
         boxSelectionBase.Clear();
         CancelAnimationDrag();
-        CancelSegmentRename();
-        segmentDragging = false;
     }
 
     private void OnGUI()
@@ -231,7 +226,6 @@ public partial class ChartTimelineWindow : EditorWindow
 
         float detailHeight = GetDetailPanelHeight();
         ResolveLaneHeights(detailHeight, out float waveformHeight, out float nodeHeight, out float vfxHeight, out float animationHeight);
-        ValidateSegmentSelection();
 
         float contentTop = ToolbarHeight + RulerHeight;
 
@@ -239,9 +233,6 @@ public partial class ChartTimelineWindow : EditorWindow
 
         Rect waveformRect = new Rect(0, contentTop, position.width, waveformHeight);
         contentTop += waveformHeight;
-
-        Rect segmentRect = new Rect(0, contentTop, position.width, SegmentLaneHeight);
-        contentTop += SegmentLaneHeight;
 
         Rect previewRect = new Rect(0, contentTop, position.width, PreviewLaneVisibleHeight);
         contentTop += previewRect.height;
@@ -262,20 +253,18 @@ public partial class ChartTimelineWindow : EditorWindow
 
         DrawRuler(rulerRect);
         DrawWaveformLane(waveformRect);
-        DrawSegmentLane(segmentRect);
         DrawPreviewLane(previewRect);
         DrawTrack(trackRect, markers);
         DrawVfxLane(vfxRect, vfxEvents);
         DrawAnimationLane(animationRect, animationEvents);
         DrawLaneDividers(waveformRect, trackRect, vfxRect);
-        DrawPlayhead(rulerRect, waveformRect, segmentRect, previewRect, trackRect, vfxRect, animationRect);
+        DrawPlayhead(rulerRect, waveformRect, previewRect, trackRect, vfxRect, animationRect);
         DrawScrollbar(scrollRect, markers, animationEvents, vfxEvents);
         DrawBoxSelection();
 
         if (!HandleLaneDividerInput(waveformRect, trackRect, vfxRect, detailHeight))
         {
             HandleWaveformInput(waveformRect);
-            HandleSegmentInput(segmentRect);
             HandlePreviewLaneInput(previewRect);
             HandleInput(rulerRect, trackRect, scrollRect, markers);
             HandleVfxInput(vfxRect);

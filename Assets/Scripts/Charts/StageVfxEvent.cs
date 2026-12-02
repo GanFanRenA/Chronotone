@@ -60,9 +60,4 @@ public sealed class StageVfxEvent
     [Tooltip("镜头旋转时长（秒，仅 CameraRotate 使用）：旋转到目标角度的耗时；0 表示瞬间到位。")]
     [Min(0f)]
     public float rotationDuration;
-
-    // 由节奏段模板展开生成时打标，用于识别/同步/重生成。
-    [HideInInspector] public string segmentTemplateId;
-    [HideInInspector] public string segmentInstanceId;
-    [HideInInspector] public int segmentTemplateVfxIndex = -1;
 }

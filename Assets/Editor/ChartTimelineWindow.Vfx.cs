@@ -482,7 +482,6 @@ public partial class ChartTimelineWindow
                     break;
             }
             CommitVfxEdit();
-            SyncVfxToTemplate(e);
         }
     }
 
@@ -700,8 +699,6 @@ public partial class ChartTimelineWindow
         if (events == null || index < 0 || index >= events.Count)
             return;
 
-        StageVfxEvent deleted = events[index];
-
         RecordVfxUndo("Delete VFX Event");
         events.RemoveAt(index);
         if (selectedVfxIndex == index)
@@ -710,9 +707,6 @@ public partial class ChartTimelineWindow
             selectedVfxIndex--;
 
         CommitVfxEdit();
-
-        if (deleted != null && !string.IsNullOrEmpty(deleted.segmentTemplateId))
-            HandleDeletedSegmentVfx(deleted);
     }
 
     private void DeleteSelectedVfxEvent()
@@ -886,22 +880,11 @@ public partial class ChartTimelineWindow
     private void EndVfxDrag()
     {
         vfxDragging = false;
-
-        StageVfxEvent edited = null;
-        if (vfxDragChanged && vfxDragIndex >= 0)
-        {
-            List<StageVfxEvent> events = GetVfxEvents();
-            if (events != null && vfxDragIndex < events.Count)
-                edited = events[vfxDragIndex];
-        }
-
         vfxDragIndex = -1;
 
         if (vfxDragChanged)
         {
             CommitVfxEdit();
-            if (edited != null)
-                SyncVfxToTemplate(edited);
         }
         else
         {

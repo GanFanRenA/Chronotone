@@ -45,16 +45,6 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     [SerializeField] private List<StageVfxEvent> vfxEvents =
         new List<StageVfxEvent>();
 
-    [Header("Rhythm Segments")]
-    [Tooltip("节奏段实例：模板在某起始拍处的放置。")]
-    [SerializeField] private List<RhythmSegment> rhythmSegments =
-        new List<RhythmSegment>();
-
-    [Header("Rhythm Segment Templates")]
-    [Tooltip("节奏段模板：可复用的段落内容（相对拍）。")]
-    [SerializeField] private List<SegmentTemplate> segmentTemplates =
-        new List<SegmentTemplate>();
-
     [System.NonSerialized] private bool updatingPositions;
     [System.NonSerialized] private GameSettingsSO gameSettings;
     [System.NonSerialized] private NodeData[] runtimePreviewNodes;
@@ -93,14 +83,6 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     public IReadOnlyList<StageVfxEvent> VfxEvents => vfxEvents;
 #if UNITY_EDITOR
     public List<StageVfxEvent> VfxEventsEditable => vfxEvents;
-#endif
-    public IReadOnlyList<RhythmSegment> RhythmSegments => rhythmSegments;
-#if UNITY_EDITOR
-    public List<RhythmSegment> RhythmSegmentsEditable => rhythmSegments;
-#endif
-    public IReadOnlyList<SegmentTemplate> SegmentTemplates => segmentTemplates;
-#if UNITY_EDITOR
-    public List<SegmentTemplate> SegmentTemplatesEditable => segmentTemplates;
 #endif
     public bool HasStageData => clip != null && bpmTimeline != null;
     public bool HasBakedTrack =>
@@ -195,7 +177,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         return cachedPlayer;
     }
 
-    /// <summary>节奏段移动时，把屏幕震动事件作为「主拍点」暴露给编辑器统一平移。</summary>
+    /// <summary>把屏幕震动事件作为「主拍点」暴露给编辑器统一平移。</summary>
     public void CollectBeatAnchors(List<BeatAnchor> anchors)
     {
         if (anchors == null || vfxEvents == null)

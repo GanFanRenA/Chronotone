@@ -20,7 +20,7 @@ public partial class ChartTimelineWindow
         None = 0,
         NodeToVfx = 1,
         VfxToAnimation = 2,
-        WaveformToSegment = 3
+        WaveformToPreview = 3
     }
 
     private LaneDivider resizingDivider;
@@ -39,7 +39,7 @@ public partial class ChartTimelineWindow
         out float animationHeight)
     {
         float fixedHeight =
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight +
+            ToolbarHeight + RulerHeight + ScrollbarHeight + detailHeight +
             PreviewLaneVisibleHeight;
         float available = position.height - fixedHeight;
         float minAnimation = detailHeight > 0f ? 0f : MinAnimationLaneHeight;
@@ -84,15 +84,15 @@ public partial class ChartTimelineWindow
 
     private void DrawLaneDividers(Rect waveformRect, Rect trackRect, Rect vfxRect)
     {
-        Rect waveformSegment = DividerRect(waveformRect.yMax);
+        Rect waveformPreview = DividerRect(waveformRect.yMax);
         Rect nodeVfx = DividerRect(trackRect.yMax);
         Rect vfxAnim = DividerRect(vfxRect.yMax);
 
         if (waveformRect.height > 0f)
         {
             EditorGUI.DrawRect(
-                new Rect(waveformSegment.x, waveformSegment.center.y - 0.5f, waveformSegment.width, 1f),
-                resizingDivider == LaneDivider.WaveformToSegment
+                new Rect(waveformPreview.x, waveformPreview.center.y - 0.5f, waveformPreview.width, 1f),
+                resizingDivider == LaneDivider.WaveformToPreview
                     ? DividerActiveColor
                     : DividerColor);
         }
@@ -109,7 +109,7 @@ public partial class ChartTimelineWindow
                 : DividerColor);
 
         if (waveformRect.height > 0f)
-            EditorGUIUtility.AddCursorRect(waveformSegment, MouseCursor.ResizeVertical);
+            EditorGUIUtility.AddCursorRect(waveformPreview, MouseCursor.ResizeVertical);
         EditorGUIUtility.AddCursorRect(nodeVfx, MouseCursor.ResizeVertical);
         EditorGUIUtility.AddCursorRect(vfxAnim, MouseCursor.ResizeVertical);
     }
@@ -121,15 +121,15 @@ public partial class ChartTimelineWindow
         float detailHeight)
     {
         Event e = Event.current;
-        Rect waveformSegment = DividerRect(waveformRect.yMax);
+        Rect waveformPreview = DividerRect(waveformRect.yMax);
         Rect nodeVfx = DividerRect(trackRect.yMax);
         Rect vfxAnim = DividerRect(vfxRect.yMax);
 
         if (e.type == EventType.MouseDown && e.button == 0)
         {
-            if (waveformRect.height > 0f && waveformSegment.Contains(e.mousePosition))
+            if (waveformRect.height > 0f && waveformPreview.Contains(e.mousePosition))
             {
-                BeginLaneResize(LaneDivider.WaveformToSegment, e.mousePosition.y);
+                BeginLaneResize(LaneDivider.WaveformToPreview, e.mousePosition.y);
                 e.Use();
                 RequestRepaint();
                 return true;
@@ -195,7 +195,7 @@ public partial class ChartTimelineWindow
     {
         float delta = mouseY - resizeStartMouseY;
         float fixedHeight =
-            ToolbarHeight + RulerHeight + SegmentLaneHeight + ScrollbarHeight + detailHeight +
+            ToolbarHeight + RulerHeight + ScrollbarHeight + detailHeight +
             PreviewLaneVisibleHeight;
         float totalAvailable = position.height - fixedHeight;
         float minAnimation = detailHeight > 0f ? 0f : MinAnimationLaneHeight;
@@ -229,7 +229,7 @@ public partial class ChartTimelineWindow
                 break;
             }
 
-            case LaneDivider.WaveformToSegment:
+            case LaneDivider.WaveformToPreview:
             {
                 // 只改波形高度，Stage 动画栏作为弹性栏自动吸收差额。
                 float maxWaveform = Mathf.Max(

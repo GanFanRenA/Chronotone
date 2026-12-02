@@ -101,12 +101,11 @@ public partial class ChartTimelineWindow
     }
 
     /// <summary>
-    /// 节点成为当前选中后调用，清空节奏段 / BPM / 屏幕震动等其他轨道的选中态，
+    /// 节点成为当前选中后调用，清空 BPM / 视效等其他轨道的选中态，
     /// 避免按下 Delete 时优先级误判（例如删不掉节点、反而删掉其他轨道）。
     /// </summary>
     private void ClearNonNodeSelections()
     {
-        selectedSegmentIndex = -1;
         selectedBpmSegmentIndex = -1;
         selectedVfxIndex = -1;
     }
@@ -359,20 +358,6 @@ public partial class ChartTimelineWindow
         NodeMarker[] selectedNodes = selection.Where(m => m != null).ToArray();
         if (selectedNodes.Length == 0) return;
 
-        // 在销毁前收集被删除的「生成节点」信息，用于同步模板。
-        var deletions = new List<SegmentNodeDeletion>();
-        foreach (NodeMarker marker in selectedNodes)
-        {
-            if (marker != null &&
-                !string.IsNullOrEmpty(marker.segmentTemplateId) &&
-                marker.segmentTemplateNodeIndex >= 0)
-            {
-                deletions.Add(new SegmentNodeDeletion(
-                    marker.segmentTemplateId,
-                    marker.segmentTemplateNodeIndex));
-            }
-        }
-
         ClearSelection();
         SyncSelectionToUnity();
 
@@ -382,9 +367,6 @@ public partial class ChartTimelineWindow
         foreach (NodeMarker marker in selectedNodes)
             Undo.DestroyObjectImmediate(marker.gameObject);
         Undo.CollapseUndoOperations(undoGroup);
-
-        if (deletions.Count > 0)
-            HandleDeletedSegmentNodes(deletions);
 
         targetPlayer.MarkDirty();
         InvalidateMarkers();

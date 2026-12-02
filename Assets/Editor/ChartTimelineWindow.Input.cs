@@ -205,8 +205,7 @@ public partial class ChartTimelineWindow
         switch (e.keyCode)
         {
             case KeyCode.Delete:
-                if (selectedSegmentIndex >= 0) DeleteSelectedSegment();
-                else if (selectedBpmSegmentIndex >= 0) DeleteBpmSegment(selectedBpmSegmentIndex);
+                if (selectedBpmSegmentIndex >= 0) DeleteBpmSegment(selectedBpmSegmentIndex);
                 else if (selectedVfxIndex >= 0) DeleteSelectedVfxEvent();
                 else DeleteSelection();
                 break;
@@ -270,8 +269,6 @@ public partial class ChartTimelineWindow
                 ClearAnimationSelection();
                 selectedVfxIndex = -1;
                 selectedBpmSegmentIndex = -1;
-                selectedSegmentIndex = -1;
-                CancelSegmentRename();
                 SyncSelectionToUnity();
                 RequestRepaint();
                 break;
@@ -284,11 +281,6 @@ public partial class ChartTimelineWindow
             case KeyCode.S:
                 if (e.control || e.command || e.alt) return false;
                 AddVfxEventAtPlayhead();
-                RequestRepaint();
-                break;
-            case KeyCode.G:
-                if (e.control || e.command || e.alt) return false;
-                CreateSegmentFromLoop();
                 RequestRepaint();
                 break;
             default:
@@ -437,7 +429,6 @@ public partial class ChartTimelineWindow
         dragStartBeats = null;
         targetPlayer.EndPositionUpdateBatch(fromBeat);
         InvalidateMarkers();
-        SyncDraggedSegmentNodes();
     }
 
     private float GetEarliestSelectedBeat()

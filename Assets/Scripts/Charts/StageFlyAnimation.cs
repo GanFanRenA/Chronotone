@@ -221,7 +221,7 @@ public sealed class StageFlyAnimation :
                 flyOutStartBeat, StageAnimationEventKind.Fly, "飞出", gameObject));
     }
 
-    /// <summary>节奏段移动时把飞入/飞出拍点作为「主拍点」暴露给编辑器统一平移。</summary>
+    /// <summary>把飞入/飞出拍点作为「主拍点」暴露给编辑器统一平移。</summary>
     public void CollectBeatAnchors(List<BeatAnchor> anchors)
     {
         if (anchors == null)
