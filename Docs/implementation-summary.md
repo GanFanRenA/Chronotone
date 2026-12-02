@@ -90,7 +90,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Charts/StageAnimationEvent.cs` | 动画事件类型（淡入淡出/飞入飞出）+ `IStageAnimationEventSource` |
 | `Assets/Scripts/Charts/StageAnimationDriver.cs` | 场景唯一动画调度器：离散事件 + 连续区间统一驱动，避免各组件每帧 `Update` 空转；死亡回溯自动 resync |
 | `Assets/Scripts/Charts/StageFlyAnimation.cs` | 物体式飞入/飞出（改 `localPosition`），并**自行门控碰撞体**（`collideDuringFly` 运行期生效），暴露 `CollisionEnterBeat`/`CollisionExitBeat` 供烘焙在场判断 |
-| `Assets/Scripts/Charts/StageDisplayAnimation.cs` | 物体式淡入/淡出（改 Tilemap/Sprite 的 `color.a`） |
+| `Assets/Scripts/Charts/StageDisplayAnimation.cs` | 物体式淡入/淡出（改 Tilemap / SpriteRenderer / TextMeshPro 文本的 `color.a`） |
 
 ---
 

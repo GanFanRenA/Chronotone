@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 #if UNITY_EDITOR
@@ -8,11 +9,11 @@ using UnityEditor.SceneManagement;
 
 /// <summary>
 /// 场景「显示」动画组件（动画组件系列之一）。
-/// 按 beat 定时对目标做淡入 / 淡出，只改透明度（Tilemap.color / SpriteRenderer.color），
+/// 按 beat 定时对目标做淡入 / 淡出，只改透明度（Tilemap.color / SpriteRenderer.color / TMP_Text.color），
 /// 从头到尾不改变碰撞体；Platform 的碰撞开关由 StageFlyAnimation 自行门控。
 ///
 /// 目标与时间源全部自动获取，不在 Inspector 暴露：
-/// - 目标：优先本物体、其次子物体上的 Tilemap / SpriteRenderer。
+/// - 目标：优先本物体、其次子物体上的 Tilemap / SpriteRenderer / TextMeshPro 文本。
 /// - ChartPlayer：场景内首个 ChartPlayer；Player：由其 ResolvePlayer() 解析。
 /// 时间用 Player.SongTime 驱动，因此死亡回溯会随 SongTime 自动回退到对应透明度。
 ///
@@ -32,7 +33,8 @@ public sealed class StageDisplayAnimation :
     {
         None = 0,
         Tilemap = 1,
-        SpriteRenderer = 2
+        SpriteRenderer = 2,
+        TextMeshPro = 3
     }
 
     [Header("Fade In（淡入）")]
@@ -58,6 +60,7 @@ public sealed class StageDisplayAnimation :
     private TargetKind targetKind;
     private Tilemap tilemap;
     private SpriteRenderer spriteRenderer;
+    private TMP_Text tmpText;
     private SpriteRenderer gravityRenderer;
     private Color baseColor = Color.white;
     private Color gravityBaseColor = Color.white;
@@ -120,7 +123,7 @@ public sealed class StageDisplayAnimation :
         {
             Debug.LogWarning(
                 "StageDisplayAnimation 未找到可淡入淡出的目标" +
-                "（Tilemap 或 SpriteRenderer）。",
+                "（Tilemap / SpriteRenderer / TextMeshPro 文本）。",
                 this);
         }
 
@@ -220,6 +223,13 @@ public sealed class StageDisplayAnimation :
             return;
         }
 
+        if (TryGetComponent(out TMP_Text ownText))
+        {
+            tmpText = ownText;
+            targetKind = TargetKind.TextMeshPro;
+            return;
+        }
+
         Tilemap childTilemap = GetComponentInChildren<Tilemap>(true);
         if (childTilemap != null)
         {
@@ -228,31 +238,46 @@ public sealed class StageDisplayAnimation :
             return;
         }
 
-        SpriteRenderer[] childSprites = GetComponentsInChildren<SpriteRenderer>(true);
+        // 子 SpriteRenderer：先记重力圆心，再优先取名为 Apperance 的本体。
+        SpriteRenderer appearanceSprite = null;
         SpriteRenderer fallbackSprite = null;
-        foreach (SpriteRenderer childSprite in childSprites)
+        foreach (SpriteRenderer childSprite in
+                 GetComponentsInChildren<SpriteRenderer>(true))
         {
-            if (childSprite != null && IsGravityIndicator(childSprite.transform))
-            {
-                gravityRenderer = childSprite;
-                break;
-            }
-        }
-
-        foreach (SpriteRenderer childSprite in childSprites)
-        {
-            if (childSprite == null || IsGravityIndicator(childSprite.transform))
+            if (childSprite == null)
                 continue;
+
+            if (IsGravityIndicator(childSprite.transform))
+            {
+                if (gravityRenderer == null)
+                    gravityRenderer = childSprite;
+                continue;
+            }
 
             if (childSprite.gameObject.name == "Apperance")
             {
-                spriteRenderer = childSprite;
-                targetKind = TargetKind.SpriteRenderer;
-                return;
+                appearanceSprite = childSprite;
+                break;
             }
 
             if (fallbackSprite == null)
                 fallbackSprite = childSprite;
+        }
+
+        if (appearanceSprite != null)
+        {
+            spriteRenderer = appearanceSprite;
+            targetKind = TargetKind.SpriteRenderer;
+            return;
+        }
+
+        // 子文本：优先 Apperance，其次第一个（世界空间或 UI 的 TMP 都支持）。
+        TMP_Text childText = FindChildText();
+        if (childText != null)
+        {
+            tmpText = childText;
+            targetKind = TargetKind.TextMeshPro;
+            return;
         }
 
         if (fallbackSprite != null)
@@ -260,6 +285,24 @@ public sealed class StageDisplayAnimation :
             spriteRenderer = fallbackSprite;
             targetKind = TargetKind.SpriteRenderer;
         }
+    }
+
+    private TMP_Text FindChildText()
+    {
+        TMP_Text fallback = null;
+        foreach (TMP_Text candidate in GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (candidate == null)
+                continue;
+
+            if (candidate.gameObject.name == "Apperance")
+                return candidate;
+
+            if (fallback == null)
+                fallback = candidate;
+        }
+
+        return fallback;
     }
 
     private static bool IsGravityIndicator(Transform candidate)
@@ -281,6 +324,8 @@ public sealed class StageDisplayAnimation :
                 return tilemap != null ? tilemap.color : Color.white;
             case TargetKind.SpriteRenderer:
                 return spriteRenderer != null ? spriteRenderer.color : Color.white;
+            case TargetKind.TextMeshPro:
+                return tmpText != null ? tmpText.color : Color.white;
             default:
                 return Color.white;
         }
@@ -301,6 +346,13 @@ public sealed class StageDisplayAnimation :
             case TargetKind.SpriteRenderer:
                 if (spriteRenderer != null && spriteRenderer.color != color)
                     spriteRenderer.color = color;
+                break;
+
+            case TargetKind.TextMeshPro:
+                // TMP 的 color 会乘到字形顶点上，alpha 随之淡入淡出；
+                // 若开了 Vertex Gradient，字形颜色以渐变为准，这里仍能承担整体淡出。
+                if (tmpText != null && tmpText.color != color)
+                    tmpText.color = color;
                 break;
         }
 
