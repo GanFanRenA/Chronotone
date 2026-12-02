@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
 
 /// <summary>
 /// 场景「飞入 / 飞出」动画组件（物体式舞台动画）。
@@ -326,6 +330,25 @@ public sealed class StageFlyAnimation :
 #if UNITY_EDITOR
     /// <summary>编辑器里飞入飞出参数变化后触发，让 Chart Timeline 立即失效预览并重绘。</summary>
     public static event System.Action EditorChanged;
+
+    /// <summary>
+    /// 右键菜单：把「飞入结束拍 / 飞出开始拍」对齐到自身 X 坐标反查出的拍点，
+    /// 与刚添加该组件时 Reset 的行为一致（自身是节点则用节点 beat）。
+    /// </summary>
+    [ContextMenu("按自身 X 坐标对齐拍点(Auto Adjust Beats)")]
+    private void AutoAdjustBeatsToOwnX()
+    {
+        float beat = ChartPlayer.ResolveDefaultBeat(gameObject);
+
+        Undo.RecordObject(this, "Auto Adjust Animation Beats");
+        flyInEndBeat = beat;
+        flyOutStartBeat = beat;
+        EditorUtility.SetDirty(this);
+        if (gameObject.scene.IsValid())
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+
+        EditorChanged?.Invoke();
+    }
 
     private void OnValidate() => EditorChanged?.Invoke();
 

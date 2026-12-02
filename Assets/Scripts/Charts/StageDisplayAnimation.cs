@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
 
 /// <summary>
 /// 场景「显示」动画组件（动画组件系列之一）。
@@ -362,6 +366,25 @@ public sealed class StageDisplayAnimation :
 #if UNITY_EDITOR
     /// <summary>编辑器里淡入淡出参数变化后触发，让 Chart Timeline 立即失效预览并重绘。</summary>
     public static event System.Action EditorChanged;
+
+    /// <summary>
+    /// 右键菜单：把「淡入结束拍 / 淡出开始拍」对齐到自身 X 坐标反查出的拍点，
+    /// 与刚添加该组件时 Reset 的行为一致（自身是节点则用节点 beat）。
+    /// </summary>
+    [ContextMenu("按自身 X 坐标对齐拍点(Auto Adjust Beats)")]
+    private void AutoAdjustBeatsToOwnX()
+    {
+        float beat = ChartPlayer.ResolveDefaultBeat(gameObject);
+
+        Undo.RecordObject(this, "Auto Adjust Animation Beats");
+        fadeInEndBeat = beat;
+        fadeOutStartBeat = beat;
+        EditorUtility.SetDirty(this);
+        if (gameObject.scene.IsValid())
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+
+        EditorChanged?.Invoke();
+    }
 
     private void OnValidate() => EditorChanged?.Invoke();
 
