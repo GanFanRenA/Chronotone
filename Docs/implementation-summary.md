@@ -119,7 +119,7 @@ Chronotone 是一款 2D 横版节奏跳跃游戏：玩家沿一条「完美轨�
 | `Assets/Editor/PlayerEditor.cs` | Player 自定义 Inspector |
 | `Assets/Editor/ChartUnpackMigration.cs` | 旧谱面迁移工具 |
 | `Assets/Editor/CinemachineSaveDuringPlayConfig.cs` | Cinemachine Play 期间保存配置 |
-| `Assets/Editor/StagePlatformFactory.cs` | Scene 视图 `Ctrl+Shift+P` 在鼠标处生成空 `Platform (N)` 小 Tilemap（自动选中 + 打开 Tile Palette） |
+| `Assets/Editor/StagePlatformFactory.cs` | Scene 视图 `Ctrl+Shift+E`（左手单手）在鼠标处生成空 `Platform (N)` 小 Tilemap（自动选中 + 打开 Tile Palette + 自动切到画笔工具并设为绘制目标） |
 | `Assets/Editor/StageAnimationSceneOverlay.cs` | Scene 视图可视化：选中平台的飞入/飞出轨迹线 + beat/事件标签 |
 | `Assets/Editor/StageFlyGizmo.cs` | Scene 视图 gizmo：直接拖偏移点改飞入/飞出距离与角度（含 Undo） |
 
