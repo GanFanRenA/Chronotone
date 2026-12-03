@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 游玩时的 HUD 指示器（“Console”）：把判定结果与死亡原因作为滚动日志流显示在 Canvas 上。
 /// 新条目从最底部出现，旧条目上移，超过最大条数或超时后淡出消失。
-/// 挂载到 Canvas 的 ConsolePanel 上即可：会自动隐藏旧的 Message 模拟行，并生成单行文本条目。
+/// 挂载到 Canvas 的 ConsolePanel 上即可，运行时会自动生成单行文本条目。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GameplayConsole : MonoBehaviour
@@ -88,12 +88,52 @@ public sealed class GameplayConsole : MonoBehaviour
         }
 
         HideLegacyMockup();
+        WarmUpTmp();
+        PrewarmPool();
         Subscribe();
     }
 
     private void OnDestroy()
     {
         Unsubscribe();
+    }
+
+    private void WarmUpTmp()
+    {
+        // 主动加载 TMP Settings，避免首个 TMP 文本在 Awake 中因 Settings 未加载而提前返回。
+        TMP_Settings.LoadDefaultSettings();
+        if (TMP_Settings.instance == null)
+        {
+            Debug.LogWarning(
+                "GameplayConsole: TMP Settings 未加载。若条目无法显示，" +
+                "请执行 Window > TextMeshPro > Import TMP Essential Resources。",
+                this);
+        }
+    }
+
+    private void PrewarmPool()
+    {
+        TMP_FontAsset font = ResolveFont();
+        if (font == null)
+        {
+            Debug.LogError(
+                "GameplayConsole: 找不到可用的 TMP 字体，无法创建指示器条目。" +
+                "请检查 TMP Settings，或在 Inspector 的 Font Asset 字段指定字体。",
+                this);
+            return;
+        }
+
+        int count = Mathf.Max(1, maxVisibleEntries + 4);
+        for (int i = 0; i < count; i++)
+        {
+            Entry entry = CreateEntry(font);
+            if (entry == null)
+                break;
+
+            entry.State = EntryState.Idle;
+            entry.GameObject.SetActive(false);
+            pool.Push(entry);
+        }
     }
 
     private void Subscribe()
@@ -178,6 +218,9 @@ public sealed class GameplayConsole : MonoBehaviour
     private void ShowEntry(string label, Color labelColor, string detail)
     {
         Entry entry = AcquireEntry();
+        if (entry == null)
+            return;
+
         entry.Text.text =
             $"{ToColorTag(labelColor)}{label}</color> {detail}";
         entry.Text.color = detailColor;
@@ -264,13 +307,14 @@ public sealed class GameplayConsole : MonoBehaviour
         {
             entry = pool.Pop();
             entry.GameObject.SetActive(true);
-        }
-        else
-        {
-            entry = CreateEntry();
+            return entry;
         }
 
-        return entry;
+        TMP_FontAsset font = ResolveFont();
+        if (font == null)
+            return null;
+
+        return CreateEntry(font);
     }
 
     private void ReleaseEntry(Entry entry)
@@ -280,7 +324,7 @@ public sealed class GameplayConsole : MonoBehaviour
         pool.Push(entry);
     }
 
-    private Entry CreateEntry()
+    private Entry CreateEntry(TMP_FontAsset font)
     {
         var entryObject = new GameObject(
             "ConsoleEntry",
@@ -304,7 +348,14 @@ public sealed class GameplayConsole : MonoBehaviour
         background.rectTransform.offsetMax = Vector2.zero;
 
         TextMeshProUGUI text = entryObject.AddComponent<TextMeshProUGUI>();
-        text.font = ResolveFont();
+        if (text == null)
+        {
+            Debug.LogError("GameplayConsole: 创建 TextMeshProUGUI 失败。", this);
+            Destroy(entryObject);
+            return null;
+        }
+
+        text.font = font;
         text.fontSize = fontSize;
         text.color = detailColor;
         text.alignment = TextAlignmentOptions.Right;
@@ -336,13 +387,25 @@ public sealed class GameplayConsole : MonoBehaviour
         if (fontAsset != null)
             return fontAsset;
 
-        TextMeshProUGUI sample = container != null
-            ? container.GetComponentInChildren<TextMeshProUGUI>(true)
-            : null;
-        if (sample != null && sample.font != null)
-            return sample.font;
+        // 直接从 Resources 读取默认字体，绕开 TMP_Settings 的懒加载。
+        TMP_FontAsset loaded = Resources.Load<TMP_FontAsset>(
+            "Fonts & Materials/LiberationSans SDF");
+        if (loaded != null)
+            return loaded;
 
-        return TMP_Settings.defaultFontAsset;
+        TMP_FontAsset[] fonts =
+            Resources.LoadAll<TMP_FontAsset>("Fonts & Materials");
+        if (fonts != null)
+        {
+            for (int i = 0; i < fonts.Length; i++)
+            {
+                if (fonts[i] != null)
+                    return fonts[i];
+            }
+        }
+
+        TMP_Settings settings = TMP_Settings.instance;
+        return settings != null ? settings.defaultFontAsset : null;
     }
 
     private void HideLegacyMockup()
