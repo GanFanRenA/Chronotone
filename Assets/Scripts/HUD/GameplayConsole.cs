@@ -50,6 +50,7 @@ public sealed class GameplayConsole : MonoBehaviour
     [SerializeField] private Color greatColor = new Color(0.3f, 0.65f, 1f, 1f);
     [SerializeField] private Color badColor = new Color(1f, 0.18f, 0.16f, 1f);
     [SerializeField] private Color deathColor = new Color(1f, 0.3f, 0.26f, 1f);
+    [SerializeField] private Color emptyColor = new Color(0.82f, 0.82f, 0.82f, 1f);
     [SerializeField] private Color detailColor = Color.white;
     [SerializeField] private Color entryBackgroundColor = new Color(0f, 0f, 0f, 0.35f);
 
@@ -57,6 +58,7 @@ public sealed class GameplayConsole : MonoBehaviour
     private readonly List<Entry> entries = new List<Entry>();
     private readonly Stack<Entry> pool = new Stack<Entry>();
     private bool subscribed;
+    private Entry pendingEmptyEntry;
 
     private void Awake()
     {
@@ -142,7 +144,10 @@ public sealed class GameplayConsole : MonoBehaviour
             return;
 
         if (judgement != null)
+        {
             judgement.JudgementResolved += HandleJudgement;
+            judgement.EmptyPressed += HandleEmptyPress;
+        }
         if (player != null)
             player.DeathOccurred += HandleDeath;
 
@@ -155,7 +160,10 @@ public sealed class GameplayConsole : MonoBehaviour
             return;
 
         if (judgement != null)
+        {
             judgement.JudgementResolved -= HandleJudgement;
+            judgement.EmptyPressed -= HandleEmptyPress;
+        }
         if (player != null)
             player.DeathOccurred -= HandleDeath;
 
@@ -193,6 +201,29 @@ public sealed class GameplayConsole : MonoBehaviour
         ShowEntry("Resynchronize", deathColor, DescribeDeath(reason));
     }
 
+    /// <summary>
+    /// 空按提示：连续空按不新增日志，而是在同一条上累加 *1、*2。
+    /// </summary>
+    private void HandleEmptyPress(int consecutiveCount)
+    {
+        int count = Mathf.Max(1, consecutiveCount);
+        string detail = $"*{count}";
+
+        bool startNew = count <= 1 ||
+            pendingEmptyEntry == null ||
+            pendingEmptyEntry.State != EntryState.Visible;
+
+        if (startNew)
+        {
+            pendingEmptyEntry = ShowEntry("Empty", emptyColor, detail);
+            return;
+        }
+
+        pendingEmptyEntry.Text.text =
+            $"{ToColorTag(emptyColor)}Empty</color> {detail}";
+        pendingEmptyEntry.Age = 0f;
+    }
+
     private static string DescribeDeath(DeathReason reason)
     {
         return reason switch
@@ -215,11 +246,11 @@ public sealed class GameplayConsole : MonoBehaviour
         return "0ms";
     }
 
-    private void ShowEntry(string label, Color labelColor, string detail)
+    private Entry ShowEntry(string label, Color labelColor, string detail)
     {
         Entry entry = AcquireEntry();
         if (entry == null)
-            return;
+            return null;
 
         entry.Text.text =
             $"{ToColorTag(labelColor)}{label}</color> {detail}";
@@ -236,6 +267,7 @@ public sealed class GameplayConsole : MonoBehaviour
         entry.CurrentY = entry.TargetY - rowHeight;
         entry.RectTransform.anchoredPosition =
             new Vector2(0f, entry.CurrentY);
+        return entry;
     }
 
     private void Update()
@@ -319,6 +351,9 @@ public sealed class GameplayConsole : MonoBehaviour
 
     private void ReleaseEntry(Entry entry)
     {
+        if (pendingEmptyEntry == entry)
+            pendingEmptyEntry = null;
+
         entry.State = EntryState.Idle;
         entry.GameObject.SetActive(false);
         pool.Push(entry);

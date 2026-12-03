@@ -32,6 +32,7 @@ public class BasicJudgement : MonoBehaviour
 
     public event Action<JudgementResult> JudgementResolved;
     public event Action InputPressed;
+    public event Action<int> EmptyPressed;
 
     void Awake()
     {
@@ -289,6 +290,7 @@ public class BasicJudgement : MonoBehaviour
     {
         // 空按不打断 Bad 连击，只累计空按次数。
         consecutiveEmptyPresses++;
+        EmptyPressed?.Invoke(consecutiveEmptyPresses);
         if (consecutiveEmptyPresses >= ConsecutiveFailureLimit)
         {
             ResetFailureCounters();
