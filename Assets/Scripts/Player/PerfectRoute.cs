@@ -299,11 +299,25 @@ public static class PerfectRouteBuilder
 
                 if (node.HasRouteEffect)
                 {
+                    double nextEndTime = 0d;
+                    float nextEndX = 0f;
+                    if (node.action == NodeAction.Linear)
+                    {
+                        FindNextNodeForLinear(
+                            nodes,
+                            bpmTimeline,
+                            noteTime,
+                            out nextEndTime,
+                            out nextEndX);
+                    }
+
                     actions.Add(new RouteAction(
                         noteTime,
                         node.action,
                         node.gravity,
-                        node.strength));
+                        node.strength,
+                        nextEndTime,
+                        nextEndX));
                 }
             }
         }
@@ -331,6 +345,14 @@ public static class PerfectRouteBuilder
             state.Position,
             state.Angle);
 
+        bool linearActive = false;
+        double linearStartTime = 0d;
+        double linearEndTime = 0d;
+        float linearStartX = 0f;
+        float linearEndX = 0f;
+        float linearStartY = 0f;
+        float linearTargetY = 0f;
+
         int nextActionIndex = 0;
         while (nextActionIndex < actions.Count &&
                actions[nextActionIndex].Time <= startSongTime + TimeEpsilon)
@@ -338,9 +360,19 @@ public static class PerfectRouteBuilder
             ApplyNodeAction(
                 state,
                 config,
-                actions[nextActionIndex].Action,
-                actions[nextActionIndex].Gravity,
-                actions[nextActionIndex].Strength);
+                actions[nextActionIndex],
+                out bool startsLinear);
+            if (startsLinear)
+            {
+                linearActive = true;
+                linearStartTime = startSongTime;
+                linearEndTime = actions[nextActionIndex].LinearEndTime;
+                linearStartX = state.Position.x;
+                linearEndX = actions[nextActionIndex].LinearEndX;
+                linearStartY = state.Position.y;
+                linearTargetY = actions[nextActionIndex].Strength;
+            }
+
             nextActionIndex++;
         }
 
@@ -364,10 +396,48 @@ public static class PerfectRouteBuilder
             float deltaTime =
                 (float)(tickTime - previousTickTime);
             physics.SetSongTime(tickTime);
-            if (physics.Step(
+
+            bool routeBlocked;
+            RouteBlockInfo blockInfo;
+            if (linearActive)
+            {
+                float progress = ResolveLinearProgress(
+                    tickTime,
+                    targetX,
+                    linearStartTime,
+                    linearEndTime,
+                    linearStartX,
+                    linearEndX);
+                float targetY = Mathf.Lerp(
+                    linearStartY,
+                    linearTargetY,
+                    progress);
+                routeBlocked = physics.StepLinear(
+                    targetX,
+                    targetY,
+                    progress,
+                    deltaTime,
+                    out blockInfo);
+                if (progress >= 1f && !routeBlocked)
+                {
+                    linearActive = false;
+                    // 终点正好落在平台上时直接保持 grounded，避免恢复物理后多掉一帧。
+                    state.Grounded = physics.HasSupport(
+                        state.Position,
+                        state.Angle);
+                    if (state.Grounded)
+                        state.VerticalSpeed = 0f;
+                }
+            }
+            else
+            {
+                routeBlocked = physics.Step(
                     targetX,
                     deltaTime,
-                    out RouteBlockInfo blockInfo))
+                    out blockInfo);
+            }
+
+            if (routeBlocked)
             {
                 blocked = true;
                 failure = CreateFailure(
@@ -384,12 +454,23 @@ public static class PerfectRouteBuilder
                    actions[nextActionIndex].Time <=
                    tickTime + TimeEpsilon)
             {
+                RouteAction routeAction = actions[nextActionIndex];
                 ApplyNodeAction(
                     state,
                     config,
-                    actions[nextActionIndex].Action,
-                    actions[nextActionIndex].Gravity,
-                    actions[nextActionIndex].Strength);
+                    routeAction,
+                    out bool startsLinear);
+                if (startsLinear)
+                {
+                    linearActive = true;
+                    linearStartTime = tickTime;
+                    linearEndTime = routeAction.LinearEndTime;
+                    linearStartX = state.Position.x;
+                    linearEndX = routeAction.LinearEndX;
+                    linearStartY = state.Position.y;
+                    linearTargetY = routeAction.Strength;
+                }
+
                 nextActionIndex++;
             }
 
@@ -542,21 +623,29 @@ public static class PerfectRouteBuilder
             gravityAcceleration);
     }
 
+    /// <summary>
+    /// 执行节点动作。直线运动本身不在这一刻改变位置，只清掉竖直状态并交给
+    /// 后续的直线段（<paramref name="startsLinear"/> 为 true 时由调用方接管）。
+    /// </summary>
     private static void ApplyNodeAction(
         RouteState state,
         PerfectRouteConfig config,
-        NodeAction action,
-        NodeGravity gravity,
-        float strength)
+        RouteAction routeAction,
+        out bool startsLinear)
     {
         // 只要不是 None，就先做重力转换；Jump / FastFall 再基于新的重力方向执行。
-        ApplyGravity(state, gravity);
+        ApplyGravity(state, routeAction.Gravity);
 
+        startsLinear = false;
         float supportNormalY = state.GravityInverted ? -1f : 1f;
-        switch (action)
+        switch (routeAction.Action)
         {
             case NodeAction.Jump:
-                BeginJump(state, config, supportNormalY, strength);
+                BeginJump(
+                    state,
+                    config,
+                    supportNormalY,
+                    routeAction.Strength);
                 break;
 
             case NodeAction.FastFall:
@@ -564,7 +653,16 @@ public static class PerfectRouteBuilder
                     state,
                     config,
                     supportNormalY,
-                    strength);
+                    routeAction.Strength);
+                break;
+
+            case NodeAction.Linear:
+                state.Grounded = false;
+                state.VerticalSpeed = 0f;
+                state.Angle = config.UprightAngle;
+                startsLinear =
+                    routeAction.LinearEndTime >
+                    routeAction.Time + TimeEpsilon;
                 break;
         }
     }
@@ -634,18 +732,91 @@ public static class PerfectRouteBuilder
             double time,
             NodeAction action,
             NodeGravity gravity,
-            float strength)
+            float strength,
+            double linearEndTime,
+            float linearEndX)
         {
             Time = time;
             Action = action;
             Gravity = gravity;
             Strength = strength;
+            LinearEndTime = linearEndTime;
+            LinearEndX = linearEndX;
         }
 
         public double Time { get; }
         public NodeAction Action { get; }
         public NodeGravity Gravity { get; }
         public float Strength { get; }
+
+        /// <summary>直线运动的结束时刻（下一节点时刻）；0 表示没有可用的下一节点。</summary>
+        public double LinearEndTime { get; }
+
+        /// <summary>直线运动的终点 X（下一节点的 X）。</summary>
+        public float LinearEndX { get; }
+    }
+
+    /// <summary>
+    /// 找到当前节点之后最近的节点，作为直线运动的终点；返回 false 表示没有下一节点。
+    /// </summary>
+    private static bool FindNextNodeForLinear(
+        IReadOnlyList<NodeData> nodes,
+        BpmTimeline bpmTimeline,
+        double noteTime,
+        out double endTime,
+        out float endX)
+    {
+        endTime = 0d;
+        endX = 0f;
+        if (nodes == null || bpmTimeline == null)
+            return false;
+
+        bool found = false;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData candidate = nodes[i];
+            if (candidate == null)
+                continue;
+
+            double candidateTime =
+                bpmTimeline.BeatToSeconds(candidate.beat);
+            if (candidateTime <= noteTime + TimeEpsilon)
+                continue;
+
+            if (found && candidateTime >= endTime)
+                continue;
+
+            found = true;
+            endTime = candidateTime;
+            endX = candidate.position.x;
+        }
+
+        return found && endTime > noteTime + TimeEpsilon;
+    }
+
+    /// <summary>
+    /// 直线段的进度。优先按 X 进度插值，保证在空间上是一条直线（变速 BPM 也不会弯）；
+    /// X 不前进时退回按时间插值。
+    /// </summary>
+    private static float ResolveLinearProgress(
+        double tickTime,
+        float targetX,
+        double startTime,
+        double endTime,
+        float startX,
+        float endX)
+    {
+        float span = endX - startX;
+        if (span > 0.0001f)
+            return Mathf.Clamp01((targetX - startX) / span);
+
+        if (endTime > startTime + TimeEpsilon)
+        {
+            return Mathf.Clamp01(
+                (float)((tickTime - startTime) / (endTime - startTime)));
+        }
+
+        return 1f;
     }
 
     private sealed class RouteState
@@ -845,10 +1016,66 @@ public static class PerfectRouteBuilder
                 ResolveVerticalMotion(
                     ref nextPosition,
                     ref state.Angle,
-                    state.VerticalSpeed * safeDeltaTime);
+                    state.VerticalSpeed * safeDeltaTime,
+                    out _,
+                    out _);
             }
 
             state.Position = nextPosition;
+            return false;
+        }
+
+        /// <summary>
+        /// 直线运动：X 仍由拍点时间轴驱动，Y 在本步内朝目标 Y 直线推进。
+        /// 保留平台碰撞：横向被挡超窗、或直线被平台挡住（含中途落在平台上），
+        /// 都按轨道受阻让烘焙失败，避免角色穿模或偏离直线。
+        /// </summary>
+        public bool StepLinear(
+            float targetX,
+            float targetY,
+            float progress,
+            float deltaTime,
+            out RouteBlockInfo blockInfo)
+        {
+            blockInfo = default;
+            float safeDeltaTime = Mathf.Max(0.0001f, deltaTime);
+
+            // 直线段内角色不“站”在任何东西上，但横向检测仍按当前角度做 BoxCast。
+            state.Grounded = false;
+            state.VerticalSpeed = 0f;
+            state.Angle = config.UprightAngle;
+
+            float deltaX = targetX - state.Position.x;
+            bool horizontallyBlocked =
+                TryGetBlockingHit(deltaX, out RaycastHit2D blockingHit);
+            if (UpdateBlockedState(
+                    horizontallyBlocked,
+                    deltaX,
+                    safeDeltaTime))
+            {
+                blockInfo = new RouteBlockInfo(blockingHit);
+                return true;
+            }
+
+            Vector2 nextPosition = state.Position;
+            if (!horizontallyBlocked)
+                nextPosition.x = targetX;
+
+            bool obstructed = ResolveVerticalMotion(
+                ref nextPosition,
+                ref state.Angle,
+                targetY - state.Position.y,
+                out RaycastHit2D verticalHit,
+                out bool landed);
+            state.Position = nextPosition;
+
+            // 终点那一帧允许落在平台上；其余任何竖直阻挡都视为直线被平台挡住。
+            if (obstructed || (landed && progress < 1f))
+            {
+                blockInfo = new RouteBlockInfo(verticalHit);
+                return true;
+            }
+
             return false;
         }
 
@@ -974,13 +1201,21 @@ public static class PerfectRouteBuilder
             return nearestDistance < float.PositiveInfinity;
         }
 
-        private void ResolveVerticalMotion(
+        /// <summary>
+        /// 竖直解算。返回 true 表示被非支撑面挡住（顶头 / 逆着重力撞墙）；
+        /// <paramref name="landed"/> 表示落在支撑面上。
+        /// </summary>
+        private bool ResolveVerticalMotion(
             ref Vector2 position,
             ref float angle,
-            float displacement)
+            float displacement,
+            out RaycastHit2D blockingHit,
+            out bool landed)
         {
+            blockingHit = default;
+            landed = false;
             if (Mathf.Abs(displacement) < 0.00001f)
-                return;
+                return false;
 
             Vector2 direction =
                 displacement > 0f ? Vector2.up : Vector2.down;
@@ -1010,7 +1245,7 @@ public static class PerfectRouteBuilder
             if (nearestDistance == float.PositiveInfinity)
             {
                 position += direction * Mathf.Abs(displacement);
-                return;
+                return false;
             }
 
             float allowedDistance =
@@ -1018,6 +1253,7 @@ public static class PerfectRouteBuilder
                     0f,
                     nearestDistance - config.CollisionSkin);
             position += direction * allowedDistance;
+            blockingHit = nearestHit;
 
             bool movingTowardSupport =
                 direction.y * SupportNormalY < 0f;
@@ -1034,10 +1270,12 @@ public static class PerfectRouteBuilder
                     ref position,
                     ref angle,
                     nearestHit);
-                return;
+                landed = true;
+                return false;
             }
 
             state.VerticalSpeed = 0f;
+            return true;
         }
 
         private void LandOnSupport(

@@ -40,7 +40,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 
 | 文件 | 内容 |
 | --- | --- |
-| `Assets/Scripts/Node/NodeData.cs` | `NodeAction`(None/Jump/FastFall/Respawn)、`NodeGravity`(None/Normal/Reset)、旧枚举 `NodeType`/`NodeTrigger`（仅迁移用）、`NodeData`（运行缓存：beat/order/action/gravity/auto/visible/strength/position/deltaX，含 `MigrateLegacy` 旧数据迁移） |
+| `Assets/Scripts/Node/NodeData.cs` | `NodeAction`(None/Jump/FastFall/Respawn/Linear)、`NodeGravity`(None/Normal/Reset)、旧枚举 `NodeType`/`NodeTrigger`（仅迁移用）、`NodeData`（运行缓存：beat/order/action/gravity/auto/visible/strength/position/deltaX，含 `MigrateLegacy` 旧数据迁移）；Linear=直线运动，`strength` 为该段目标 Y |
 | `Assets/Scripts/Node/NodeMarker.cs` | 场景侧编辑源 MonoBehaviour；按 `NodeAppearanceSet` 上色、`gravityDot` 重力圆心、`visible` 运行时显隐、X 由 beat 经 BPM 自动算（`UpdatePos`）、编辑器变更通知 |
 | `Assets/Scripts/Node/NodeAppearanceSet.cs` | `ScriptableObject`（`Resources/NodeAppearance/NodeAppearanceSet.asset`），按 `NodeAction` 配场景色 + 时间轴色，含旧配色迁移 |
 
@@ -56,7 +56,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 
 | 文件 | 内容 |
 | --- | --- |
-| `Assets/Scripts/Player/PerfectRoute.cs` | `PerfectRouteSample`/`PerfectRoute`（二分 + 线性插值采样）；`PerfectRouteBuilder` 用固定步长物理模拟（Jump/FastFall/重力反转），X 由 beat 时间轴驱动，BoxCast 检测阻挡/支撑，`StageCollisionPresence` 门控「未入场/已退场」碰撞体 |
+| `Assets/Scripts/Player/PerfectRoute.cs` | `PerfectRouteSample`/`PerfectRoute`（二分 + 线性插值采样）；`PerfectRouteBuilder` 用固定步长物理模拟（Jump/FastFall/重力反转/Linear 直线运动），X 由 beat 时间轴驱动，BoxCast 检测阻挡/支撑，`StageCollisionPresence` 门控「未入场/已退场」碰撞体 |
 | `Assets/Scripts/Charts/StageCollisionPresence.cs` | 外观型平台碰撞体的「在场时间表」，供烘焙/轨迹预览按时间忽略不在场碰撞 |
 
 ### 2.4 播放、判定与死亡回溯

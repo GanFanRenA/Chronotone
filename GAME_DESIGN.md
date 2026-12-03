@@ -47,7 +47,7 @@
 ### 2.1 枚举
 
 ```csharp
-public enum NodeAction { None = 0, Jump = 1, FastFall = 2, Respawn = 3 }
+public enum NodeAction { None = 0, Jump = 1, FastFall = 2, Respawn = 3, Linear = 4 }
 public enum NodeGravity { None = 0, Normal = 1, Reset = 2 }
 
 // 以下两个枚举仅用于旧谱面迁移，不再参与运行逻辑
@@ -62,11 +62,11 @@ public enum NodeTrigger { Manual = 0, Auto = 1, None = 2 }
 | --- | --- | --- | --- |
 | `beat` | `float` | — | 拍点（逻辑时间） |
 | `order` | `int` | — | 同一 beat 内的排序号 |
-| `action` | `NodeAction` | `Jump` | 动作：None / Jump（起跳）/ FastFall（快速下落）/ Respawn（重生检查点） |
+| `action` | `NodeAction` | `Jump` | 动作：None / Jump（起跳）/ FastFall（快速下落）/ Respawn（重生检查点）/ Linear（直线运动：从本节点沿直线到下一节点，抵达 `strength` 指定的 Y） |
 | `gravity` | `NodeGravity` | `None` | 重力：None / Normal（反转方向并保留竖直速度）/ Reset（反转方向并清零竖直速度）。**重力转换永远先于同节点动作执行** |
 | `auto` | `bool` | `false` | 自动节点：不判定、不计分、不显示判定提示，始终跟随轨道；Respawn 自动时经过即保存检查点 |
 | `visible` | `bool` | `true` | 关闭后运行时隐藏节点，编辑模式仍可见 |
-| `strength` | `float` | `0` | 动作力度：Jump = 起跳速度，FastFall = 沿当前重力方向的速度脉冲；`0` 表示使用 `GameSettings` 默认值 |
+| `strength` | `float` | `0` | 动作力度：Jump = 起跳速度，FastFall = 沿当前重力方向的速度脉冲；Linear = 目标 Y 坐标（0/负数有效）；其余动作 `0` 表示使用 `GameSettings` 默认值 |
 | `position` | `Vector2` | — | 世界坐标（烘焙时派生） |
 | `deltaX` | `float` | — | 与上一节点的 X 距离（派生） |
 | `type` / `trigger` | 旧枚举 | — | 旧数据迁移用 |
@@ -74,9 +74,17 @@ public enum NodeTrigger { Manual = 0, Auto = 1, None = 2 }
 派生语义：
 
 - `IsManuallyTriggered` → `!auto`（手动节点才参与判定）。
-- `HasRouteEffect` → `action` 为 Jump / FastFall，或 `gravity != None`（影响轨道形状）。
-- `ResolveStrength(strength, default)`：`strength > 0` 用之，否则用默认。
-- `GetDefaultStrength(action, settings)`：Jump → `settings.JumpVelocity`；FastFall → `settings.FastFallImpulse`；其余 → 0。
+- `HasRouteEffect` → `action` 为 Jump / FastFall / Linear，或 `gravity != None`（影响轨道形状）。
+- `ResolveStrength(strength, default)`：`strength > 0` 用之，否则用默认（Linear 不经过这里）。
+- `GetDefaultStrength(action, settings)`：Jump → `settings.JumpVelocity`；FastFall → `settings.FastFallImpulse`；其余（含 Linear）→ 0。
+
+### 2.2.1 直线运动（Linear）
+
+- 语义：本节点时刻起，角色沿直线运动；到**下一节点**时刻抵达 `strength` 指定的 Y，之后恢复物理（竖直速度 0，进入重力）。
+- 轨迹：X 仍由 `BpmTimeline` 的拍点时间轴驱动；Y 按 X 进度在「起点 Y → `strength`」间线性插值，因此变速 BPM 下也是一条空间直线。
+- 碰撞：保留平台碰撞检测。横向被平台挡住超过 `blockedCheckWindow`、或直线被平台挡住（含中途落在平台上），都会按「轨道受阻」让烘焙失败并报出挡路的物体，避免穿模；终点那一帧允许正常落在平台上。
+- 约束：Linear 节点必须有下一节点；与下一节点不能同拍（否则直线段时长为 0）。最后一个节点设为 Linear 会在烘焙前报错。
+- `strength` 在 Linear 下就是目标 Y，`0` 与负数都有效（不再表示默认力度）。
 
 ### 2.3 NodeMarker 字段（场景编辑源）
 

@@ -3,13 +3,15 @@ using UnityEngine;
 
 /// <summary>
 /// 节点动作。None 只做重力/标记，Respawn 用于保存重生检查点。
+/// Linear 为直线运动：从本节点时刻起沿直线运动，到下一节点时刻抵达 Strength 指定的 Y。
 /// </summary>
 public enum NodeAction
 {
     None = 0,
     Jump = 1,
     FastFall = 2,
-    Respawn = 3
+    Respawn = 3,
+    Linear = 4
 }
 
 /// <summary>
@@ -59,7 +61,8 @@ public class NodeData
     public float beat;
     public int order;
 
-    [Tooltip("动作类型：None 无动作 / Jump 跳跃 / FastFall 快速下落 / Respawn 重生点。")]
+    [Tooltip("动作类型：None 无动作 / Jump 跳跃 / FastFall 快速下落 / Respawn 重生点 / " +
+             "Linear 直线运动（到下一节点时抵达 Strength 指定的 Y）。")]
     public NodeAction action = NodeAction.Jump;
 
     [Tooltip("重力：None 不改变 / Normal 反转方向并保留竖直速度 / Reset 反转方向并把垂直速度清零。重力转换永远先于动作执行。")]
@@ -74,8 +77,8 @@ public class NodeData
     [Tooltip("点击方式：Tap 点击（按下即判定，默认）/ Hold 长按（按住直到下一个节点，松开触发尾判）。")]
     public NodeTapMode tapMode = NodeTapMode.Tap;
 
-    [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），Respawn 无效。0 表示使用 GameSettings 默认值。")]
-    [Min(0f)]
+    [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），" +
+             "Linear 为目标 Y 坐标（0 与负数都有效），Respawn 无效。其余动作 0 表示使用 GameSettings 默认值。")]
     public float strength;
 
     public Vector2 position;
@@ -93,10 +96,12 @@ public class NodeData
     public bool HasRouteEffect =>
         action == NodeAction.Jump ||
         action == NodeAction.FastFall ||
+        action == NodeAction.Linear ||
         gravity != NodeGravity.None;
 
     /// <summary>
     /// 0 或负数表示沿用 GameSettings 的默认力度。
+    /// 直线运动的 Strength 是目标 Y 坐标，不走这里。
     /// </summary>
     public static float ResolveStrength(
         float strength,
@@ -104,7 +109,8 @@ public class NodeData
         strength > 0f ? strength : defaultStrength;
 
     /// <summary>
-    /// 动作在 GameSettings 中的默认力度：Jump 用 JumpForce，FastFall 用默认速度脉冲，Respawn 没有力度。
+    /// 动作在 GameSettings 中的默认力度：Jump 用 JumpForce，FastFall 用默认速度脉冲；
+    /// Respawn 与 Linear（Strength 是目标 Y，0 也有效）没有默认力度。
     /// </summary>
     public static float GetDefaultStrength(
         NodeAction action,

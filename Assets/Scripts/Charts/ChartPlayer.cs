@@ -268,7 +268,8 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                 marker.visible = true;
             }
 
-            if (marker.strength <= 0f)
+            // 直线运动的 strength 是目标 Y，0/负数都有效，不参与“默认力度”补齐。
+            if (marker.action != NodeAction.Linear && marker.strength <= 0f)
             {
                 marker.strength = NodeData.GetDefaultStrength(
                     marker.action,
@@ -555,6 +556,13 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
             return false;
         }
 
+        string linearError = FindLinearAdjacencyError(nodes);
+        if (!string.IsNullOrEmpty(linearError))
+        {
+            Debug.LogError(linearError, this);
+            return false;
+        }
+
         return true;
     }
 
@@ -584,6 +592,40 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                 return $"长按节点 Node_{i}（Beat {node.beat:0.###}）与 " +
                     $"Node_{i + 1}（Beat {nodes[i + 1].beat:0.###}）相邻均为长按，" +
                     "长按必须后接点击或自动节点。";
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// 校验直线运动节点的邻接：必须有下一节点作为终点，且不能与下一节点同一拍
+    /// （否则直线段时长为 0，无法生成轨迹）。
+    /// </summary>
+    private static string FindLinearAdjacencyError(
+        IReadOnlyList<NodeData> nodes)
+    {
+        if (nodes == null)
+            return null;
+
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData node = nodes[i];
+            if (node == null || node.action != NodeAction.Linear)
+                continue;
+
+            if (i + 1 >= nodes.Count || nodes[i + 1] == null)
+            {
+                return $"直线运动节点 Node_{i}（Beat {node.beat:0.###}）是最后一个节点，" +
+                    "没有下一节点作为终点，无法生成直线轨迹。";
+            }
+
+            NodeData next = nodes[i + 1];
+            if (next.beat <= node.beat + 0.0001f)
+            {
+                return $"直线运动节点 Node_{i}（Beat {node.beat:0.###}）与 " +
+                    $"Node_{i + 1}（Beat {next.beat:0.###}）在同一拍，" +
+                    "直线段时长为 0。";
             }
         }
 
@@ -797,12 +839,13 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                     $"相关节点：前往 {targetNode} 的路径，" +
                     $"上一个节点是 {previousNode}。\n" +
                     $"原因：角色在歌曲时间 {failure.SongTime:0.###} 秒、" +
-                    $"位置 {failure.Position} 附近横向移动受阻。" +
+                    $"位置 {failure.Position} 附近移动受阻" +
+                    "（横向被挡，或直线运动被平台挡住）。" +
                     DescribeBlockingCollider(failure) + "\n" +
                     $"角色状态：Grounded={failure.Grounded}，" +
                     $"角度={failure.Angle:0.##}°，" +
                     $"竖直速度={failure.VerticalSpeed:0.###}。\n" +
-                    "处理建议：检查该节点前后的跳跃/重力模式，或把地面物体从 " +
+                    "处理建议：检查该节点前后的跳跃/重力/直线运动，或把地面物体从 " +
                     "PhysicsActionMode 的 Blocking Layers 移到专用的 Wall 层。");
                 return;
 

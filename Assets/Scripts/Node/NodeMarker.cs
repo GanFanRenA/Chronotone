@@ -9,7 +9,8 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     public float beat;
     public int order;
 
-    [Tooltip("动作类型：None 无动作 / Jump 跳跃 / FastFall 快速下落 / Respawn 重生点。")]
+    [Tooltip("动作类型：None 无动作 / Jump 跳跃 / FastFall 快速下落 / Respawn 重生点 / " +
+             "Linear 直线运动（到下一节点时抵达 Strength 指定的 Y）。")]
     public NodeAction action = NodeAction.Jump;
 
     [Tooltip("重力：None 不改变 / Normal 反转方向并保留竖直速度 / Reset 反转方向并把垂直速度清零。重力转换永远先于动作执行。")]
@@ -24,8 +25,8 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     [Tooltip("点击方式：Tap 点击（按下即判定，默认）/ Hold 长按（按住直到下一个节点，松开触发尾判）。")]
     public NodeTapMode tapMode = NodeTapMode.Tap;
 
-    [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），Respawn 无效。0 表示使用 GameSettings 默认值。")]
-    [Min(0f)]
+    [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），" +
+             "Linear 为目标 Y 坐标（0 与负数都有效），Respawn 无效。其余动作 0 表示使用 GameSettings 默认值。")]
     public float strength;
 
     [HideInInspector] public int index;
@@ -50,6 +51,7 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     public bool HasRouteEffect =>
         action == NodeAction.Jump ||
         action == NodeAction.FastFall ||
+        action == NodeAction.Linear ||
         gravity != NodeGravity.None;
 
     /// <summary>把节点 beat 作为「主拍点」暴露给编辑器统一平移。</summary>
@@ -241,13 +243,15 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
 
     private void OnValidate()
     {
-        if (strength < 0f)
+        // 直线运动的 Strength 是目标 Y，负数与 0 都有效；其余动作仍要求非负力度。
+        if (strength < 0f && action != NodeAction.Linear)
             strength = 0f;
 
         ApplyOwnedAppearance();
         ApplyVisibility();
         EditorChanged?.Invoke(this);
         ValidateHoldPlacement();
+        ValidateLinearPlacement();
 
         ChartPlayer player = GetComponentInParent<ChartPlayer>();
         if (player == null || player.IsUpdatingPositions)
@@ -309,5 +313,47 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     }
 
     private void Reset() => OnValidate();
+
+    /// <summary>
+    /// 编辑时即时提示直线运动节点的非法邻接：直线运动必须有下一节点作为终点，
+    /// 且两者不能在同一拍（否则直线段时长为 0）。
+    /// </summary>
+    private void ValidateLinearPlacement()
+    {
+        if (action != NodeAction.Linear)
+            return;
+
+        ChartPlayer player = GetComponentInParent<ChartPlayer>();
+        if (player == null || player.IsUpdatingPositions)
+            return;
+
+        Transform root = player.scanRoot != null ? player.scanRoot : player.transform;
+        NodeMarker[] markers = root.GetComponentsInChildren<NodeMarker>(false);
+        System.Array.Sort(markers, (a, b) =>
+        {
+            int byBeat = a.beat.CompareTo(b.beat);
+            return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
+        });
+
+        int myIndex = System.Array.IndexOf(markers, this);
+        if (myIndex < 0)
+            return;
+
+        NodeMarker next = myIndex + 1 < markers.Length ? markers[myIndex + 1] : null;
+        if (next == null)
+        {
+            Debug.LogWarning(
+                $"[直线运动] 节点 {name} 是最后一个节点，没有下一节点作为终点，" +
+                "直线运动不会生效。", this);
+            return;
+        }
+
+        if (next.beat <= beat + 0.0001f)
+        {
+            Debug.LogWarning(
+                $"[直线运动] 节点 {name} 与下一个节点 {next.name} 在同一拍，" +
+                "直线段时长为 0，无法生成轨迹。", this);
+        }
+    }
 #endif
 }

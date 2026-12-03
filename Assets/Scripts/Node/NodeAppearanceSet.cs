@@ -203,6 +203,8 @@ public sealed class NodeAppearanceSet : ScriptableObject
                 return new Color(1f, 0.28f, 0.18f, 1f);
             case NodeAction.Respawn:
                 return new Color(0.15f, 1f, 0f, 1f);
+            case NodeAction.Linear:
+                return new Color(0.6f, 0.35f, 1f, 1f);
             default:
                 return new Color(1f, 0.75f, 0f, 1f);
         }

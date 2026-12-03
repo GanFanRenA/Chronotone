@@ -101,11 +101,11 @@
 |---|---|---|---|
 | `beat` | number | 是 | `NodeData.beat` |
 | `order` | int | 是 | `NodeData.order`（未来同拍多押） |
-| `action` | string 枚举 | 是 | `NodeAction`：`None`/`Jump`/`FastFall`/`Respawn` |
+| `action` | string 枚举 | 是 | `NodeAction`：`None`/`Jump`/`FastFall`/`Respawn`/`Linear` |
 | `gravity` | string 枚举 | 是 | `NodeGravity`：`None`/`Normal`/`Reset` |
 | `auto` | bool | 是 | `NodeData.auto` |
 | `visible` | bool | 是 | `NodeData.visible` |
-| `strength` | number | 是 | `NodeData.strength`（0=默认力度） |
+| `strength` | number | 是 | `NodeData.strength`（`0`=默认力度；`Linear` 时为目标 Y，0/负数有效） |
 | `positionY` | number | 是 | `transform.position.y` |
 
 > 原 `segmentTemplateId` / `segmentInstanceId` / `segmentTemplateNodeIndex`（节奏段标记）已随节奏段功能于 2026-12-02 删除。
