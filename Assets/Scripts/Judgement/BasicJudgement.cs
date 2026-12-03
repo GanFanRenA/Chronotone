@@ -148,9 +148,9 @@ public class BasicJudgement : MonoBehaviour
             bool released = false;
             if (holdIsTouch)
             {
-                Touchscreen touchscreen = Touchscreen.current;
-                TouchControl primary = touchscreen != null
-                    ? touchscreen.primaryTouch
+                Touchscreen holdTouchscreen = Touchscreen.current;
+                TouchControl primary = holdTouchscreen != null
+                    ? holdTouchscreen.primaryTouch
                     : null;
                 released = primary != null &&
                     primary.press.wasReleasedThisFrame;
