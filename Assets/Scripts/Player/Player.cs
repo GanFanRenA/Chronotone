@@ -128,6 +128,9 @@ public class Player : MonoBehaviour
 
     public event Action<PlayerActionMode, PlayerActionMode> ActionModeChanged;
 
+    /// <summary>角色死亡时触发，参数为死亡原因。</summary>
+    public event Action<DeathReason> DeathOccurred;
+
     private SpriteRenderer ResolveVisualRenderer()
     {
         Transform visualRoot = transform.Find("VisualRoot");
@@ -410,21 +413,35 @@ public class Player : MonoBehaviour
 
     public void ReportBlockedDeath()
     {
-        if (!playbackStarted || IsControlLocked || !songClock.AudioHasStarted)
-            return;
-
-        Debug.Log("[死亡] 脱轨后持续受阻");
-        BeginDeathRewind();
+        TriggerDeath(DeathReason.OutOfTrack, "脱轨后持续受阻");
     }
 
     /// <summary>由判定系统触发的死亡（连续空按 / 连续 Bad）。</summary>
-    public void ReportJudgementDeath(string reason)
+    public void ReportJudgementDeath(DeathReason reason)
+    {
+        TriggerDeath(reason, DescribeDeath(reason));
+    }
+
+    private void TriggerDeath(DeathReason reason, string logMessage)
     {
         if (!playbackStarted || IsControlLocked || !songClock.AudioHasStarted)
             return;
 
-        Debug.Log($"[死亡] {reason}");
+        Debug.Log($"[死亡] {logMessage}");
+        DeathOccurred?.Invoke(reason);
         BeginDeathRewind();
+    }
+
+    private static string DescribeDeath(DeathReason reason)
+    {
+        return reason switch
+        {
+            DeathReason.Miss => "Miss",
+            DeathReason.ClickTooFast => "连续空按三次",
+            DeathReason.ContinuousBad => "连续 Bad 三次",
+            DeathReason.OutOfTrack => "脱轨后持续受阻",
+            _ => reason.ToString(),
+        };
     }
 
     private void HandleJudgement(JudgementResult result)
@@ -460,8 +477,7 @@ public class Player : MonoBehaviour
 
         if (result.Grade == JudgementGrade.Miss)
         {
-            Debug.Log("[死亡] Miss，启动回溯");
-            BeginDeathRewind();
+            TriggerDeath(DeathReason.Miss, "Miss，启动回溯");
             return;
         }
 

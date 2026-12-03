@@ -292,7 +292,7 @@ public class BasicJudgement : MonoBehaviour
         if (consecutiveEmptyPresses >= ConsecutiveFailureLimit)
         {
             ResetFailureCounters();
-            player.ReportJudgementDeath("连续空按三次");
+            player.ReportJudgementDeath(DeathReason.ClickTooFast);
         }
     }
 
@@ -313,7 +313,7 @@ public class BasicJudgement : MonoBehaviour
                 if (consecutiveBads >= ConsecutiveFailureLimit)
                 {
                     ResetFailureCounters();
-                    player.ReportJudgementDeath("连续 Bad 三次");
+                    player.ReportJudgementDeath(DeathReason.ContinuousBad);
                 }
                 break;
 
