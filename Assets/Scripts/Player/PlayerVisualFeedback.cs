@@ -122,8 +122,10 @@ public sealed class PlayerVisualFeedback : MonoBehaviour
 
     private void HandleJudgement(JudgementResult result)
     {
+        // 长按提前松开的 Bad 是脱轨而非命中，不回轨滑动、也不播早晚回声。
         if (!result.HasNote ||
-            result.Grade == JudgementGrade.Miss)
+            result.Grade == JudgementGrade.Miss ||
+            result.Derail)
         {
             return;
         }

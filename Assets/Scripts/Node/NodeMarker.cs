@@ -21,6 +21,9 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     [Tooltip("显示：关闭后只在运行时隐藏节点，编辑模式仍然可见。")]
     public bool visible = true;
 
+    [Tooltip("点击方式：Tap 点击（按下即判定，默认）/ Hold 长按（按住直到下一个节点，松开触发尾判）。")]
+    public NodeTapMode tapMode = NodeTapMode.Tap;
+
     [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），Respawn 无效。0 表示使用 GameSettings 默认值。")]
     [Min(0f)]
     public float strength;
@@ -40,6 +43,9 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     private static bool missingGravityDotReported;
 
     public bool IsManuallyTriggered => !auto;
+
+    /// <summary>是否为长按节点。</summary>
+    public bool IsHold => tapMode == NodeTapMode.Hold;
 
     public bool HasRouteEffect =>
         action == NodeAction.Jump ||
@@ -241,6 +247,7 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
         ApplyOwnedAppearance();
         ApplyVisibility();
         EditorChanged?.Invoke(this);
+        ValidateHoldPlacement();
 
         ChartPlayer player = GetComponentInParent<ChartPlayer>();
         if (player == null || player.IsUpdatingPositions)
@@ -252,6 +259,52 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
         {
             lastValidatedBeat = beat;
             player.QueueUpdatePos(beat);
+        }
+    }
+
+    /// <summary>编辑时即时提示长按节点的非法邻接（相邻长按 / 长按为最后一个节点）。</summary>
+    private void ValidateHoldPlacement()
+    {
+        if (tapMode != NodeTapMode.Hold)
+            return;
+
+        ChartPlayer player = GetComponentInParent<ChartPlayer>();
+        if (player == null || player.IsUpdatingPositions)
+            return;
+
+        Transform root = player.scanRoot != null ? player.scanRoot : player.transform;
+        NodeMarker[] markers = root.GetComponentsInChildren<NodeMarker>(false);
+        System.Array.Sort(markers, (a, b) =>
+        {
+            int byBeat = a.beat.CompareTo(b.beat);
+            return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
+        });
+
+        int myIndex = System.Array.IndexOf(markers, this);
+        if (myIndex < 0)
+            return;
+
+        NodeMarker previous = myIndex > 0 ? markers[myIndex - 1] : null;
+        NodeMarker next = myIndex + 1 < markers.Length ? markers[myIndex + 1] : null;
+
+        if (previous != null && previous.tapMode == NodeTapMode.Hold)
+        {
+            Debug.LogWarning(
+                $"[长按] 节点 {name} 与上一个节点 {previous.name} 相邻均为长按，" +
+                "长按必须后接点击或自动节点。", this);
+        }
+
+        if (next != null && next.tapMode == NodeTapMode.Hold)
+        {
+            Debug.LogWarning(
+                $"[长按] 节点 {name} 与下一个节点 {next.name} 相邻均为长按，" +
+                "长按必须后接点击或自动节点。", this);
+        }
+
+        if (next == null)
+        {
+            Debug.LogWarning(
+                $"[长按] 节点 {name} 是最后一个节点，长按没有下一个节点可用于尾判。", this);
         }
     }
 

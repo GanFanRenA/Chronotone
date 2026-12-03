@@ -532,6 +532,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                 gravity = m.gravity,
                 auto = m.auto,
                 visible = m.visible,
+                tapMode = m.tapMode,
                 strength = m.strength,
                 position = m.transform.position,
                 deltaX = m.deltaX
@@ -541,7 +542,47 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         }
 
         nodes = list.ToArray();
+
+        string holdError = FindHoldAdjacencyError(nodes);
+        if (!string.IsNullOrEmpty(holdError))
+        {
+            Debug.LogError(holdError, this);
+            return false;
+        }
+
         return true;
+    }
+
+    /// <summary>
+    /// 校验长按节点的合法邻接：长按必须存在下一个节点，且下一个节点不能是长按
+    /// （否则“松开=尾判”与“按下=下一个头”在同一时刻冲突）。
+    /// </summary>
+    private static string FindHoldAdjacencyError(IReadOnlyList<NodeData> nodes)
+    {
+        if (nodes == null)
+            return null;
+
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData node = nodes[i];
+            if (node == null || !node.IsHold)
+                continue;
+
+            if (i + 1 >= nodes.Count || nodes[i + 1] == null)
+            {
+                return $"长按节点 Node_{i}（Beat {node.beat:0.###}）是最后一个节点，" +
+                    "没有下一个节点可用于尾判。";
+            }
+
+            if (nodes[i + 1].IsHold)
+            {
+                return $"长按节点 Node_{i}（Beat {node.beat:0.###}）与 " +
+                    $"Node_{i + 1}（Beat {nodes[i + 1].beat:0.###}）相邻均为长按，" +
+                    "长按必须后接点击或自动节点。";
+            }
+        }
+
+        return null;
     }
 
     /// <summary>严格模式（Bake 用）：要求轨道完整且未被阻挡。</summary>

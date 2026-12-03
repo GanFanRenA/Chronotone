@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 public class BasicJudgement : MonoBehaviour
 {
@@ -9,6 +10,26 @@ public class BasicJudgement : MonoBehaviour
     [System.NonSerialized] private float greatWindowSeconds;
     [System.NonSerialized] private float badWindowSeconds;
     [System.NonSerialized] private bool settingsApplied;
+    private readonly struct PressEvent
+    {
+        public PressEvent(
+            double songTime,
+            KeyControl key,
+            bool isTouch,
+            bool isAuto)
+        {
+            SongTime = songTime;
+            Key = key;
+            IsTouch = isTouch;
+            IsAuto = isAuto;
+        }
+
+        public double SongTime { get; }
+        public KeyControl Key { get; }
+        public bool IsTouch { get; }
+        public bool IsAuto { get; }
+    }
+
     private Player player;
     private BasicJudgementFeedback feedback;
     private IReadOnlyList<NodeData> nodes;
@@ -16,8 +37,14 @@ public class BasicJudgement : MonoBehaviour
     private bool[] judged;
     private int nextPendingNodeIndex;
     private bool blocked;
-    private readonly Queue<double> pendingInputTimes =
+    private readonly Queue<PressEvent> pendingPresses =
+        new Queue<PressEvent>();
+    private readonly Queue<double> pendingReleaseTimes =
         new Queue<double>();
+    private bool holdActive;
+    private int holdNodeIndex = -1;
+    private KeyControl holdKey;
+    private bool holdIsTouch;
     private int consecutiveEmptyPresses;
     private int consecutiveBads;
     private const int ConsecutiveFailureLimit = 3;
@@ -115,15 +142,41 @@ public class BasicJudgement : MonoBehaviour
         double songTime = player.SongTime;
         bool pressedAny = false;
 
+        // 长按期间只监听“触发长按的那个按键”的松开；其它按键的按下会被忽略。
+        if (holdActive)
+        {
+            bool released = false;
+            if (holdIsTouch)
+            {
+                Touchscreen touchscreen = Touchscreen.current;
+                TouchControl primary = touchscreen != null
+                    ? touchscreen.primaryTouch
+                    : null;
+                released = primary != null &&
+                    primary.press.wasReleasedThisFrame;
+            }
+            else if (holdKey != null)
+            {
+                released = holdKey.wasReleasedThisFrame;
+            }
+
+            if (released)
+                pendingReleaseTimes.Enqueue(songTime);
+        }
+
         if (Keyboard.current != null)
         {
-            foreach (var key in Keyboard.current.allKeys)
+            foreach (KeyControl key in Keyboard.current.allKeys)
             {
-                if (key.wasPressedThisFrame)
-                {
-                    pendingInputTimes.Enqueue(songTime);
-                    pressedAny = true;
-                }
+                if (!key.wasPressedThisFrame)
+                    continue;
+
+                if (holdActive)
+                    continue;
+
+                pendingPresses.Enqueue(new PressEvent(
+                    songTime, key, false, false));
+                pressedAny = true;
             }
         }
 
@@ -133,12 +186,16 @@ public class BasicJudgement : MonoBehaviour
             var touches = touchscreen.touches;
             for (int i = 0; i < touches.Count; i++)
             {
-                var touch = touches[i];
-                if (touch != null && touch.press.wasPressedThisFrame)
-                {
-                    pendingInputTimes.Enqueue(songTime);
-                    pressedAny = true;
-                }
+                TouchControl touch = touches[i];
+                if (touch == null || !touch.press.wasPressedThisFrame)
+                    continue;
+
+                if (holdActive)
+                    continue;
+
+                pendingPresses.Enqueue(new PressEvent(
+                    songTime, null, true, false));
+                pressedAny = true;
             }
         }
 
@@ -153,17 +210,34 @@ public class BasicJudgement : MonoBehaviour
             !player.IsRunning || !player.AudioHasStarted)
             return;
 
-        if (pendingInputTimes.Count == 0 &&
-            player.AutoModeEnabled &&
-            TryGetAutoPlayInput(songTime, out double autoInputSongTime))
+        if (player.AutoModeEnabled)
         {
-            pendingInputTimes.Enqueue(autoInputSongTime);
+            if (holdActive)
+            {
+                double autoReleaseTime = GetHoldAutoReleaseTime();
+                if (songTime >= autoReleaseTime)
+                    pendingReleaseTimes.Enqueue(autoReleaseTime);
+            }
+            else if (pendingPresses.Count == 0 &&
+                     TryGetAutoPlayInput(
+                         songTime,
+                         out double autoInputSongTime))
+            {
+                pendingPresses.Enqueue(new PressEvent(
+                    autoInputSongTime, null, false, true));
+            }
         }
 
-        while (pendingInputTimes.Count > 0 && !blocked)
+        while (pendingPresses.Count > 0 && !blocked)
         {
-            double inputSongTime = pendingInputTimes.Dequeue();
-            HandlePress(inputSongTime);
+            PressEvent press = pendingPresses.Dequeue();
+            HandlePress(press);
+        }
+
+        while (pendingReleaseTimes.Count > 0 && !blocked)
+        {
+            double releaseSongTime = pendingReleaseTimes.Dequeue();
+            HandleRelease(releaseSongTime);
         }
 
         if (blocked)
@@ -199,6 +273,10 @@ public class BasicJudgement : MonoBehaviour
             return false;
         }
 
+        // 长按的尾判节点由“松开”消费，不等同于普通“越拍未消费”，不触发脱轨。
+        if (holdActive && pendingNodeIndex == holdNodeIndex + 1)
+            return false;
+
         double pendingNoteSongTime = noteTimes[pendingNodeIndex];
         if (songTime < pendingNoteSongTime)
             return false;
@@ -226,10 +304,21 @@ public class BasicJudgement : MonoBehaviour
         return songTime >= inputSongTime;
     }
 
-    private void HandlePress(double songTime)
+    private void HandlePress(PressEvent press)
     {
+        if (holdActive)
+            return;
+
+        double songTime = press.SongTime;
         int noteIndex = nextPendingNodeIndex;
-        if (noteIndex < 0)
+        if (noteIndex < 0 || noteIndex >= nodes.Count)
+        {
+            RegisterEmptyPress();
+            return;
+        }
+
+        NodeData pending = nodes[noteIndex];
+        if (pending == null)
         {
             RegisterEmptyPress();
             return;
@@ -243,10 +332,11 @@ public class BasicJudgement : MonoBehaviour
             return;
         }
 
-        ResolveNote(
-            noteIndex,
-            songTime,
-            timeDelta);
+        bool isHold = pending.IsHold && noteIndex + 1 < nodes.Count;
+        if (isHold)
+            ResolveHoldHead(noteIndex, press, timeDelta);
+        else
+            ResolveNote(noteIndex, songTime, timeDelta);
     }
 
     private void ResolveNote(
@@ -259,19 +349,12 @@ public class BasicJudgement : MonoBehaviour
             noteIndex != nextPendingNodeIndex)
             return;
 
+        ClearHoldForTail(noteIndex);
+
         judged[noteIndex] = true;
         AdvanceToNextPendingNode();
 
-        double absoluteDelta = Math.Abs(timeDelta);
-        JudgementGrade grade;
-        if (forcedGrade.HasValue)
-            grade = forcedGrade.Value;
-        else if (absoluteDelta <= perfectWindowSeconds)
-            grade = JudgementGrade.Perfect;
-        else if (absoluteDelta <= greatWindowSeconds)
-            grade = JudgementGrade.Great;
-        else
-            grade = JudgementGrade.Bad;
+        JudgementGrade grade = forcedGrade ?? GradeFor(timeDelta);
 
         feedback.ShowJudgement(
             grade,
@@ -284,6 +367,152 @@ public class BasicJudgement : MonoBehaviour
             true));
 
         ApplyGradeToFailureCounters(grade);
+    }
+
+    /// <summary>长按头部的判定（按下即判，随后进入长按状态）。</summary>
+    private void ResolveHoldHead(
+        int noteIndex,
+        PressEvent press,
+        double timeDelta)
+    {
+        judged[noteIndex] = true;
+        AdvanceToNextPendingNode();
+
+        JudgementGrade grade = GradeFor(timeDelta);
+        feedback.ShowJudgement(
+            grade,
+            GetFeedbackWorldPosition(noteIndex));
+        ResolveJudgement(new JudgementResult(
+            noteIndex,
+            grade,
+            timeDelta,
+            press.SongTime,
+            true));
+
+        holdActive = true;
+        holdNodeIndex = noteIndex;
+        holdKey = press.IsTouch ? null : press.Key;
+        holdIsTouch = press.IsTouch;
+
+        ApplyGradeToFailureCounters(grade);
+    }
+
+    /// <summary>长按期间松开按键的处理（提前松开 / 尾判 / 自动节点完成）。</summary>
+    private void HandleRelease(double songTime)
+    {
+        if (!holdActive)
+            return;
+
+        int nextIndex = holdNodeIndex + 1;
+        if (nextIndex < 0 || nextIndex >= nodes.Count ||
+            nodes[nextIndex] == null)
+        {
+            EndHold();
+            return;
+        }
+
+        double tailTime = noteTimes[nextIndex];
+        NodeData next = nodes[nextIndex];
+
+        if (!next.IsManuallyTriggered)
+        {
+            // 下一个节点是 Auto：无尾判，长按维持到该节点即完成。
+            if (songTime < tailTime - 0.000001d)
+                ApplyEarlyRelease(songTime);
+            else
+                EndHold();
+            return;
+        }
+
+        double timeDelta = songTime - tailTime;
+        if (timeDelta < -badWindowSeconds)
+        {
+            ApplyEarlyRelease(songTime);
+            return;
+        }
+
+        if (timeDelta > badWindowSeconds)
+        {
+            // 尾判窗已过仍未松开：下一节点由 ExpireMissedNotes 判 Miss。
+            EndHold();
+            return;
+        }
+
+        // 尾判：松开即对下一个节点判定（判定窗与正常判定一致）。
+        EndHold();
+        ResolveNote(nextIndex, songTime, timeDelta);
+    }
+
+    /// <summary>长按提前松开：判 Bad 且脱轨；下一个节点保持待判定，可在其窗口内交互恢复。</summary>
+    private void ApplyEarlyRelease(double songTime)
+    {
+        int holdHeadIndex = holdNodeIndex;
+        EndHold();
+
+        double timeDelta = 0d;
+        int nextIndex = holdHeadIndex + 1;
+        if (holdHeadIndex >= 0 && nextIndex < noteTimes.Length)
+            timeDelta = songTime - noteTimes[nextIndex];
+
+        feedback.ShowJudgement(
+            JudgementGrade.Bad,
+            GetFeedbackWorldPosition(holdHeadIndex));
+        ResolveJudgement(new JudgementResult(
+            holdHeadIndex,
+            JudgementGrade.Bad,
+            timeDelta,
+            songTime,
+            false,
+            derail: true));
+        ApplyGradeToFailureCounters(JudgementGrade.Bad);
+    }
+
+    private JudgementGrade GradeFor(double timeDelta)
+    {
+        double absoluteDelta = Math.Abs(timeDelta);
+        if (absoluteDelta <= perfectWindowSeconds)
+            return JudgementGrade.Perfect;
+        if (absoluteDelta <= greatWindowSeconds)
+            return JudgementGrade.Great;
+        return JudgementGrade.Bad;
+    }
+
+    private void ClearHoldForTail(int noteIndex)
+    {
+        if (holdActive && noteIndex == holdNodeIndex + 1)
+            EndHold();
+    }
+
+    private void EndHold()
+    {
+        holdActive = false;
+        holdNodeIndex = -1;
+        holdKey = null;
+        holdIsTouch = false;
+    }
+
+    private double GetHoldAutoReleaseTime()
+    {
+        int nextIndex = holdNodeIndex + 1;
+        if (holdNodeIndex < 0 ||
+            nextIndex < 0 ||
+            nextIndex >= noteTimes.Length)
+        {
+            return double.PositiveInfinity;
+        }
+
+        double tailTime = noteTimes[nextIndex];
+        if (nodes[nextIndex] != null &&
+            nodes[nextIndex].IsManuallyTriggered)
+        {
+            double offset = Math.Clamp(
+                player.AutoPlayOffsetSeconds,
+                -greatWindowSeconds,
+                greatWindowSeconds);
+            return tailTime + offset;
+        }
+
+        return tailTime;
     }
 
     private void RegisterEmptyPress()
@@ -350,7 +579,9 @@ public class BasicJudgement : MonoBehaviour
     public void Pause()
     {
         blocked = true;
-        pendingInputTimes.Clear();
+        pendingPresses.Clear();
+        pendingReleaseTimes.Clear();
+        EndHold();
     }
 
     public void ResetFromCheckpoint(int checkpointNodeIndex)
@@ -365,7 +596,9 @@ public class BasicJudgement : MonoBehaviour
         nextPendingNodeIndex = nextIndex;
         AdvanceToNextPendingNode();
         blocked = false;
-        pendingInputTimes.Clear();
+        pendingPresses.Clear();
+        pendingReleaseTimes.Clear();
+        EndHold();
         ResetFailureCounters();
     }
 

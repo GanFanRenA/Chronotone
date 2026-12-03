@@ -483,7 +483,19 @@ public class Player : MonoBehaviour
 
         // Bad：回到轨道继续跟轨，但不算判定成功
         //（不播成功音效、不刷新重生点），连续 Bad 的死亡仍由 BasicJudgement 计数。
-        AttachTrack();
+        // 长按提前松开（Derail）则相反：判 Bad 并脱轨，等待在下一节点窗口内交互恢复。
+        if (result.Derail)
+            ReleaseTrackNow(result.SongTime);
+        else
+            AttachTrack();
+    }
+
+    /// <summary>在当前歌曲时间脱轨（长按提前松开）。不关联具体节点，自由落体从当前轨道位置开始。</summary>
+    private void ReleaseTrackNow(double songTime)
+    {
+        trackEnabled = false;
+        trackReleaseNodeIndex = -1;
+        trackReleaseSongTime = songTime;
     }
 
     private void AttachTrack()

@@ -23,6 +23,16 @@ public enum NodeGravity
     Reset = 2
 }
 
+/// <summary>
+/// 节点点击方式。Tap 点击（按下即判定，默认）；Hold 长按（按下后持续按住直到下一个节点，
+/// 期间提前松开判定为 Bad 且脱轨；若下一个节点非 Auto 则松开作为尾判）。
+/// </summary>
+public enum NodeTapMode
+{
+    Tap = 0,
+    Hold = 1
+}
+
 // 旧版节点类型，仅用于把已有谱面/场景数据迁移到新字段。
 public enum NodeType
 {
@@ -61,6 +71,9 @@ public class NodeData
     [Tooltip("显示：关闭后只在运行时隐藏节点，编辑模式仍然可见。")]
     public bool visible = true;
 
+    [Tooltip("点击方式：Tap 点击（按下即判定，默认）/ Hold 长按（按住直到下一个节点，松开触发尾判）。")]
+    public NodeTapMode tapMode = NodeTapMode.Tap;
+
     [Tooltip("动作力度：Jump 为起跳速度，FastFall 为沿当前重力方向的速度脉冲（越大落得越快），Respawn 无效。0 表示使用 GameSettings 默认值。")]
     [Min(0f)]
     public float strength;
@@ -73,6 +86,9 @@ public class NodeData
     [HideInInspector, SerializeField] private bool migrated;
 
     public bool IsManuallyTriggered => !auto;
+
+    /// <summary>是否为长按节点。</summary>
+    public bool IsHold => tapMode == NodeTapMode.Hold;
 
     public bool HasRouteEffect =>
         action == NodeAction.Jump ||

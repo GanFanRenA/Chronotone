@@ -44,6 +44,7 @@ public sealed class ChartNode
     public NodeGravity gravity = NodeGravity.None;
     public bool auto;
     public bool visible = true;
+    public NodeTapMode tapMode = NodeTapMode.Tap;
     public float strength;
     public float positionY;
 }
