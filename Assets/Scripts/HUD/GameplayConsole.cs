@@ -339,15 +339,34 @@ public sealed class GameplayConsole : MonoBehaviour
         rectTransform.pivot = new Vector2(1f, 0f);
         rectTransform.sizeDelta = new Vector2(maxRowWidth, rowHeight);
 
-        Image background = entryObject.AddComponent<Image>();
+        // 同一个 GameObject 只能挂一个 Graphic，背景与文本各用一个子物体。
+        var backgroundObject = new GameObject(
+            "Background",
+            typeof(RectTransform));
+        backgroundObject.layer = gameObject.layer;
+        RectTransform backgroundRect =
+            backgroundObject.transform as RectTransform;
+        backgroundRect.SetParent(entryObject.transform, false);
+        backgroundRect.anchorMin = Vector2.zero;
+        backgroundRect.anchorMax = Vector2.one;
+        backgroundRect.offsetMin = Vector2.zero;
+        backgroundRect.offsetMax = Vector2.zero;
+        Image background = backgroundObject.AddComponent<Image>();
         background.color = entryBackgroundColor;
         background.raycastTarget = false;
-        background.rectTransform.anchorMin = Vector2.zero;
-        background.rectTransform.anchorMax = Vector2.one;
-        background.rectTransform.offsetMin = Vector2.zero;
-        background.rectTransform.offsetMax = Vector2.zero;
 
-        TextMeshProUGUI text = entryObject.AddComponent<TextMeshProUGUI>();
+        var textObject = new GameObject(
+            "Text",
+            typeof(RectTransform));
+        textObject.layer = gameObject.layer;
+        RectTransform textRect = textObject.transform as RectTransform;
+        textRect.SetParent(entryObject.transform, false);
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
         if (text == null)
         {
             Debug.LogError("GameplayConsole: 创建 TextMeshProUGUI 失败。", this);
@@ -362,10 +381,6 @@ public sealed class GameplayConsole : MonoBehaviour
         text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Overflow;
         text.raycastTarget = false;
-        text.rectTransform.anchorMin = Vector2.zero;
-        text.rectTransform.anchorMax = Vector2.one;
-        text.rectTransform.offsetMin = Vector2.zero;
-        text.rectTransform.offsetMax = Vector2.zero;
 
         CanvasGroup canvasGroup = entryObject.GetComponent<CanvasGroup>();
         canvasGroup.blocksRaycasts = false;
