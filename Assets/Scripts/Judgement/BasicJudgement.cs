@@ -210,6 +210,20 @@ public class BasicJudgement : MonoBehaviour
             !player.IsRunning || !player.AudioHasStarted)
             return;
 
+        // 长按后接 Auto 节点时：越过该 Auto 节点即自动完成长按，无需松开按键，
+        // 否则玩家一直按住会卡住、无法再判定后续手动节点。
+        if (holdActive)
+        {
+            int autoTailIndex = holdNodeIndex + 1;
+            if (autoTailIndex >= 0 && autoTailIndex < nodes.Count &&
+                nodes[autoTailIndex] != null &&
+                !nodes[autoTailIndex].IsManuallyTriggered &&
+                songTime >= noteTimes[autoTailIndex])
+            {
+                EndHold();
+            }
+        }
+
         if (player.AutoModeEnabled)
         {
             if (holdActive)
