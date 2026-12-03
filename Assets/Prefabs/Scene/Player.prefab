@@ -515,8 +515,13 @@ MonoBehaviour:
   timingNudgeDistance: 0.055
   timingTiltDegrees: 2
   timingSquash: 0.035
-  lateCatchUpDuration: 0.075
-  maxLateCatchUpDistance: 0.16
+  reattachGlideSeconds: 0.12
+  reattachMaxGlideDistance: 4
+  reattachSnapHorizontal: 1
+  reattachStretch: 0.14
+  reattachMinGlideDistance: 0.1
+  reattachLandingPunchDuration: 0.07
+  reattachLandingPunchScale: 0.07
 --- !u!1 &8906297549343011966
 GameObject:
   m_ObjectHideFlags: 0
