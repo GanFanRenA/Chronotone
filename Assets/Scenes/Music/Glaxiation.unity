@@ -345,7 +345,7 @@ GameObject:
   - component: {fileID: 14098432}
   - component: {fileID: 14098431}
   m_Layer: 0
-  m_Name: Node_148:144.38_0
+  m_Name: Node_149:144.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -369,11 +369,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 148
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 149
   gravityDot: {fileID: 1293614682}
   type: 0
   trigger: 0
@@ -503,7 +501,7 @@ GameObject:
   - component: {fileID: 24722930}
   - component: {fileID: 24722929}
   m_Layer: 0
-  m_Name: Node_110:118_0
+  m_Name: Node_111:118_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -527,11 +525,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 110
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 111
   gravityDot: {fileID: 1600079171}
   type: 1
   trigger: 2
@@ -562,7 +558,7 @@ GameObject:
   - component: {fileID: 26326649}
   - component: {fileID: 26326648}
   m_Layer: 0
-  m_Name: Node_210:175.88_0
+  m_Name: Node_211:175.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -586,11 +582,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 210
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 211
   gravityDot: {fileID: 2090324368}
   type: 0
   trigger: 0
@@ -1142,7 +1136,7 @@ GameObject:
   - component: {fileID: 40307017}
   - component: {fileID: 40307016}
   m_Layer: 0
-  m_Name: Node_142:141_0
+  m_Name: Node_143:141_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1166,11 +1160,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 142
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 143
   gravityDot: {fileID: 902022914}
   type: 0
   trigger: 0
@@ -1565,7 +1557,7 @@ GameObject:
   - component: {fileID: 48657481}
   - component: {fileID: 48657480}
   m_Layer: 0
-  m_Name: Node_98:101.81_0
+  m_Name: Node_99:101.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1589,11 +1581,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 98
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 99
   gravityDot: {fileID: 1264154687}
   type: 0
   trigger: 0
@@ -1624,7 +1614,7 @@ GameObject:
   - component: {fileID: 57487660}
   - component: {fileID: 57487659}
   m_Layer: 0
-  m_Name: Node_53:62.5_0
+  m_Name: Node_54:62.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1648,11 +1638,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 60
-  index: 53
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 54
   gravityDot: {fileID: 94221820}
   type: 4
   trigger: 0
@@ -1956,7 +1944,7 @@ GameObject:
   - component: {fileID: 62845196}
   - component: {fileID: 62845195}
   m_Layer: 0
-  m_Name: Node_60:65.5_0
+  m_Name: Node_61:65.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1980,11 +1968,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 60
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 61
   gravityDot: {fileID: 903836034}
   type: 0
   trigger: 0
@@ -2058,11 +2044,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 10
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 953748532}
   type: 0
   trigger: 0
@@ -2796,7 +2780,7 @@ GameObject:
   - component: {fileID: 94770418}
   - component: {fileID: 94770417}
   m_Layer: 0
-  m_Name: Node_172:159.13_0
+  m_Name: Node_173:159.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2820,11 +2804,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 172
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 173
   gravityDot: {fileID: 997405741}
   type: 0
   trigger: 0
@@ -3227,7 +3209,7 @@ GameObject:
   - component: {fileID: 115805454}
   - component: {fileID: 115805453}
   m_Layer: 0
-  m_Name: Node_56:63.75_0
+  m_Name: Node_57:63.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3251,11 +3233,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 56
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 57
   gravityDot: {fileID: 1605063424}
   type: 0
   trigger: 0
@@ -3468,7 +3448,7 @@ GameObject:
   - component: {fileID: 126428192}
   - component: {fileID: 126428191}
   m_Layer: 0
-  m_Name: Node_180:162.63_0
+  m_Name: Node_181:162.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3492,11 +3472,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 180
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 181
   gravityDot: {fileID: 1353067959}
   type: 0
   trigger: 0
@@ -3866,7 +3844,7 @@ GameObject:
   - component: {fileID: 139955152}
   - component: {fileID: 139955151}
   m_Layer: 0
-  m_Name: Node_50:61.5_0
+  m_Name: Node_51:61.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3890,11 +3868,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 50
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 51
   gravityDot: {fileID: 1768953728}
   type: 0
   trigger: 0
@@ -4140,7 +4116,7 @@ GameObject:
   - component: {fileID: 155595005}
   - component: {fileID: 155595004}
   m_Layer: 0
-  m_Name: Node_154:149_0
+  m_Name: Node_155:149_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4164,11 +4140,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 154
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 155
   gravityDot: {fileID: 555116468}
   type: 1
   trigger: 2
@@ -4414,7 +4388,7 @@ GameObject:
   - component: {fileID: 162501741}
   - component: {fileID: 162501740}
   m_Layer: 0
-  m_Name: Node_135:135.5_0
+  m_Name: Node_136:135.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4438,11 +4412,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 135
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 136
   gravityDot: {fileID: 1986924670}
   type: 0
   trigger: 0
@@ -5060,7 +5032,7 @@ GameObject:
   - component: {fileID: 192487305}
   - component: {fileID: 192487304}
   m_Layer: 0
-  m_Name: Node_199:171.38_0
+  m_Name: Node_200:171.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5084,11 +5056,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 199
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 200
   gravityDot: {fileID: 1553732327}
   type: 0
   trigger: 0
@@ -5152,7 +5122,7 @@ GameObject:
   - component: {fileID: 193405613}
   - component: {fileID: 193405612}
   m_Layer: 0
-  m_Name: Node_108:114.88_0
+  m_Name: Node_109:114.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5176,11 +5146,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 108
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 109
   gravityDot: {fileID: 228882766}
   type: 0
   trigger: 0
@@ -5268,11 +5236,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 32
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1219954477}
   type: 0
   trigger: 0
@@ -5561,11 +5527,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 19
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 268589707}
   type: 5
   trigger: 0
@@ -6544,7 +6508,7 @@ GameObject:
   - component: {fileID: 212511378}
   - component: {fileID: 212511377}
   m_Layer: 0
-  m_Name: Node_55:63.63_0
+  m_Name: Node_56:63.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6568,11 +6532,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 10
-  index: 55
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 56
   gravityDot: {fileID: 152251729}
   type: 5
   trigger: 0
@@ -6785,7 +6747,7 @@ GameObject:
   - component: {fileID: 220724016}
   - component: {fileID: 220724015}
   m_Layer: 0
-  m_Name: Node_164:155.5_0
+  m_Name: Node_165:155.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6809,11 +6771,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 164
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 165
   gravityDot: {fileID: 331887331}
   type: 0
   trigger: 0
@@ -7150,7 +7110,7 @@ GameObject:
   - component: {fileID: 228297364}
   - component: {fileID: 228297363}
   m_Layer: 0
-  m_Name: Node_146:142.88_0
+  m_Name: Node_147:142.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7174,11 +7134,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 146
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 147
   gravityDot: {fileID: 1091545677}
   type: 0
   trigger: 0
@@ -7391,7 +7349,7 @@ GameObject:
   - component: {fileID: 232233897}
   - component: {fileID: 232233896}
   m_Layer: 0
-  m_Name: Node_59:65_0
+  m_Name: Node_60:65_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7415,11 +7373,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 59
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 60
   gravityDot: {fileID: 1137357030}
   type: 0
   trigger: 0
@@ -7584,11 +7540,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 2
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 255219327}
   type: 0
   trigger: 0
@@ -7685,7 +7639,7 @@ GameObject:
   - component: {fileID: 252555783}
   - component: {fileID: 252555782}
   m_Layer: 0
-  m_Name: Node_211:176.88_0
+  m_Name: Node_212:176.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7709,11 +7663,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 211
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 212
   gravityDot: {fileID: 345849031}
   type: 0
   trigger: 0
@@ -8017,7 +7969,7 @@ GameObject:
   - component: {fileID: 271173140}
   - component: {fileID: 271173139}
   m_Layer: 0
-  m_Name: Node_208:173.63_0
+  m_Name: Node_209:173.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8041,11 +7993,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 208
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 209
   gravityDot: {fileID: 104260267}
   type: 0
   trigger: 0
@@ -8382,7 +8332,7 @@ GameObject:
   - component: {fileID: 291882309}
   - component: {fileID: 291882308}
   m_Layer: 0
-  m_Name: Node_90:93.06_0
+  m_Name: Node_91:93.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8406,11 +8356,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 90
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 91
   gravityDot: {fileID: 548598665}
   type: 0
   trigger: 0
@@ -8474,7 +8422,7 @@ GameObject:
   - component: {fileID: 292717204}
   - component: {fileID: 292717203}
   m_Layer: 0
-  m_Name: Node_158:152.75_0
+  m_Name: Node_159:152.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8498,11 +8446,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 158
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 159
   gravityDot: {fileID: 1170564218}
   type: 0
   trigger: 0
@@ -8566,7 +8512,7 @@ GameObject:
   - component: {fileID: 296031580}
   - component: {fileID: 296031579}
   m_Layer: 0
-  m_Name: Node_62:66.5_0
+  m_Name: Node_63:66.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8590,11 +8536,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 62
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 63
   gravityDot: {fileID: 1627021362}
   type: 0
   trigger: 0
@@ -10390,7 +10334,7 @@ GameObject:
   - component: {fileID: 304032146}
   - component: {fileID: 304032145}
   m_Layer: 0
-  m_Name: Node_77:77.25_0
+  m_Name: Node_78:77.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10414,11 +10358,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 77
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 78
   gravityDot: {fileID: 1009456495}
   type: 0
   trigger: 0
@@ -10631,7 +10573,7 @@ GameObject:
   - component: {fileID: 310989940}
   - component: {fileID: 310989939}
   m_Layer: 0
-  m_Name: Node_54:63.5_0
+  m_Name: Node_55:63.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10655,11 +10597,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 54
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 55
   gravityDot: {fileID: 39883487}
   type: 0
   trigger: 0
@@ -17089,7 +17029,7 @@ GameObject:
   - component: {fileID: 322897347}
   - component: {fileID: 322897346}
   m_Layer: 0
-  m_Name: Node_113:120.63_0
+  m_Name: Node_114:120.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17113,11 +17053,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 113
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 114
   gravityDot: {fileID: 1629541403}
   type: 0
   trigger: 0
@@ -17793,7 +17731,7 @@ GameObject:
   - component: {fileID: 351299157}
   - component: {fileID: 351299156}
   m_Layer: 0
-  m_Name: Node_51:61.63_0
+  m_Name: Node_52:61.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17817,11 +17755,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 51
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 52
   gravityDot: {fileID: 798608369}
   type: 6
   trigger: 0
@@ -17986,11 +17922,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 11
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1394415207}
   type: 0
   trigger: 0
@@ -18120,7 +18054,7 @@ GameObject:
   - component: {fileID: 367806927}
   - component: {fileID: 367806926}
   m_Layer: 0
-  m_Name: Node_101:104.81_0
+  m_Name: Node_102:104.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18144,11 +18078,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 101
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 102
   gravityDot: {fileID: 1455253345}
   type: 0
   trigger: 0
@@ -18179,7 +18111,7 @@ GameObject:
   - component: {fileID: 373327523}
   - component: {fileID: 373327522}
   m_Layer: 0
-  m_Name: Node_217:181.88_0
+  m_Name: Node_218:181.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18203,11 +18135,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 217
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 218
   gravityDot: {fileID: 191371582}
   type: 0
   trigger: 0
@@ -18238,7 +18168,7 @@ GameObject:
   - component: {fileID: 375166726}
   - component: {fileID: 375166725}
   m_Layer: 0
-  m_Name: Node_72:71.88_0
+  m_Name: Node_73:71.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18262,11 +18192,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 72
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 73
   gravityDot: {fileID: 2033191436}
   type: 0
   trigger: 0
@@ -18578,7 +18506,7 @@ GameObject:
   - component: {fileID: 388128803}
   - component: {fileID: 388128802}
   m_Layer: 0
-  m_Name: Node_131:133.38_0
+  m_Name: Node_132:133.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18602,11 +18530,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 131
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 132
   gravityDot: {fileID: 552581136}
   type: 0
   trigger: 0
@@ -18703,7 +18629,7 @@ GameObject:
   - component: {fileID: 391851566}
   - component: {fileID: 391851565}
   m_Layer: 0
-  m_Name: Node_196:170.63_0
+  m_Name: Node_197:170.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18727,11 +18653,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 196
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 197
   gravityDot: {fileID: 593425368}
   type: 0
   trigger: 0
@@ -19010,7 +18934,7 @@ GameObject:
   - component: {fileID: 408785445}
   - component: {fileID: 408785444}
   m_Layer: 0
-  m_Name: Node_99:102.81_0
+  m_Name: Node_100:102.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19034,11 +18958,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 99
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 100
   gravityDot: {fileID: 1239417568}
   type: 0
   trigger: 0
@@ -19069,7 +18991,7 @@ GameObject:
   - component: {fileID: 411001650}
   - component: {fileID: 411001649}
   m_Layer: 0
-  m_Name: Node_141:140_0
+  m_Name: Node_142:140_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19093,11 +19015,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 141
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 142
   gravityDot: {fileID: 858739954}
   type: 1
   trigger: 2
@@ -19128,7 +19048,7 @@ GameObject:
   - component: {fileID: 411840067}
   - component: {fileID: 411840066}
   m_Layer: 0
-  m_Name: Node_143:141.5_0
+  m_Name: Node_144:141.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19152,11 +19072,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 143
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 144
   gravityDot: {fileID: 1547527640}
   type: 0
   trigger: 0
@@ -19187,7 +19105,7 @@ GameObject:
   - component: {fileID: 411955162}
   - component: {fileID: 411955161}
   m_Layer: 0
-  m_Name: Node_214:179.88_0
+  m_Name: Node_215:179.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19211,11 +19129,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 214
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 215
   gravityDot: {fileID: 2129069457}
   type: 0
   trigger: 0
@@ -19337,7 +19253,7 @@ GameObject:
   - component: {fileID: 422754755}
   - component: {fileID: 422754754}
   m_Layer: 0
-  m_Name: Node_125:130.63_0
+  m_Name: Node_126:130.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19361,11 +19277,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 125
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 126
   gravityDot: {fileID: 778203951}
   type: 0
   trigger: 0
@@ -20289,7 +20203,7 @@ GameObject:
   - component: {fileID: 443986277}
   - component: {fileID: 443986276}
   m_Layer: 0
-  m_Name: Node_129:132.88_0
+  m_Name: Node_130:132.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20313,11 +20227,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 129
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 130
   gravityDot: {fileID: 1020885358}
   type: 0
   trigger: 0
@@ -20745,7 +20657,7 @@ GameObject:
   - component: {fileID: 452954285}
   - component: {fileID: 452954284}
   m_Layer: 0
-  m_Name: Node_97:100.81_0
+  m_Name: Node_98:100.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20769,11 +20681,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 97
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 98
   gravityDot: {fileID: 451382083}
   type: 0
   trigger: 0
@@ -20895,7 +20805,7 @@ GameObject:
   - component: {fileID: 456850871}
   - component: {fileID: 456850870}
   m_Layer: 0
-  m_Name: Node_207:173.13_0
+  m_Name: Node_208:173.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20919,11 +20829,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 207
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 208
   gravityDot: {fileID: 707297227}
   type: 0
   trigger: 0
@@ -21317,11 +21225,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 20
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 57932746}
   type: 2
   trigger: 0
@@ -28026,11 +27932,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
   index: 5
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 946425560}
   type: 1
   trigger: 2
@@ -28061,7 +27965,7 @@ GameObject:
   - component: {fileID: 476832507}
   - component: {fileID: 476832506}
   m_Layer: 0
-  m_Name: Node_188:166.63_0
+  m_Name: Node_189:166.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28085,11 +27989,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 188
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 189
   gravityDot: {fileID: 736056144}
   type: 0
   trigger: 0
@@ -28889,7 +28791,7 @@ GameObject:
   - component: {fileID: 508800783}
   - component: {fileID: 508800782}
   m_Layer: 0
-  m_Name: Node_46:57.63_0
+  m_Name: Node_47:57.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28913,11 +28815,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 46
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 47
   gravityDot: {fileID: 1310782019}
   type: 0
   trigger: 0
@@ -29072,7 +28972,7 @@ GameObject:
   - component: {fileID: 518603734}
   - component: {fileID: 518603733}
   m_Layer: 0
-  m_Name: Node_124:129.63_0
+  m_Name: Node_125:129.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29096,11 +28996,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 124
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 125
   gravityDot: {fileID: 590325797}
   type: 0
   trigger: 0
@@ -29481,7 +29379,7 @@ GameObject:
   - component: {fileID: 527648501}
   - component: {fileID: 527648500}
   m_Layer: 0
-  m_Name: Node_176:161.13_0
+  m_Name: Node_177:161.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29505,11 +29403,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 176
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 177
   gravityDot: {fileID: 1623970097}
   type: 0
   trigger: 0
@@ -29540,7 +29436,7 @@ GameObject:
   - component: {fileID: 529487276}
   - component: {fileID: 529487275}
   m_Layer: 0
-  m_Name: Node_151:147.13_0
+  m_Name: Node_152:147.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29564,11 +29460,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 151
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 152
   gravityDot: {fileID: 1111491941}
   type: 0
   trigger: 0
@@ -29929,11 +29823,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 15
   index: 42
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 270036159}
   type: 4
   trigger: 0
@@ -30873,11 +30765,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 37
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1051278559}
   type: 0
   trigger: 0
@@ -30999,7 +30889,7 @@ GameObject:
   - component: {fileID: 563263953}
   - component: {fileID: 563263952}
   m_Layer: 0
-  m_Name: Node_126:131_0
+  m_Name: Node_127:131_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31023,11 +30913,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 126
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 127
   gravityDot: {fileID: 869304056}
   type: 0
   trigger: 0
@@ -31885,7 +31773,7 @@ GameObject:
   - component: {fileID: 579147448}
   - component: {fileID: 579147447}
   m_Layer: 0
-  m_Name: Node_171:159_0
+  m_Name: Node_172:159_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31909,11 +31797,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 171
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 172
   gravityDot: {fileID: 7701663}
   type: 0
   trigger: 0
@@ -31944,7 +31830,7 @@ GameObject:
   - component: {fileID: 580020415}
   - component: {fileID: 580020414}
   m_Layer: 0
-  m_Name: Node_71:71.25_0
+  m_Name: Node_72:71.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -31968,11 +31854,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 71
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 72
   gravityDot: {fileID: 1535856311}
   type: 0
   trigger: 0
@@ -32276,7 +32160,7 @@ GameObject:
   - component: {fileID: 592383513}
   - component: {fileID: 592383512}
   m_Layer: 0
-  m_Name: Node_68:70.38_0
+  m_Name: Node_69:70.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32300,11 +32184,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 68
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 69
   gravityDot: {fileID: 984125214}
   type: 2
   trigger: 0
@@ -32426,7 +32308,7 @@ GameObject:
   - component: {fileID: 593834234}
   - component: {fileID: 593834233}
   m_Layer: 0
-  m_Name: Node_49:60.5_0
+  m_Name: Node_50:60.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32450,11 +32332,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 49
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 50
   gravityDot: {fileID: 1246171141}
   type: 0
   trigger: 0
@@ -32609,7 +32489,7 @@ GameObject:
   - component: {fileID: 597712287}
   - component: {fileID: 597712286}
   m_Layer: 0
-  m_Name: Node_85:88.06_0
+  m_Name: Node_86:88.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32633,11 +32513,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 85
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 86
   gravityDot: {fileID: 918896043}
   type: 0
   trigger: 0
@@ -32792,7 +32670,7 @@ GameObject:
   - component: {fileID: 603664867}
   - component: {fileID: 603664866}
   m_Layer: 0
-  m_Name: Node_119:125.13_0
+  m_Name: Node_120:125.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32816,11 +32694,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 119
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 120
   gravityDot: {fileID: 352414991}
   type: 0
   trigger: 0
@@ -32851,7 +32727,7 @@ GameObject:
   - component: {fileID: 608455753}
   - component: {fileID: 608455752}
   m_Layer: 0
-  m_Name: Node_152:147.38_0
+  m_Name: Node_153:147.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32875,11 +32751,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 152
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 153
   gravityDot: {fileID: 337191279}
   type: 0
   trigger: 0
@@ -32910,7 +32784,7 @@ GameObject:
   - component: {fileID: 609995714}
   - component: {fileID: 609995713}
   m_Layer: 0
-  m_Name: Node_177:161.25_0
+  m_Name: Node_178:161.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32934,11 +32808,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 177
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 178
   gravityDot: {fileID: 450667391}
   type: 0
   trigger: 0
@@ -33242,7 +33114,7 @@ GameObject:
   - component: {fileID: 612873794}
   - component: {fileID: 612873793}
   m_Layer: 0
-  m_Name: Node_161:153.75_0
+  m_Name: Node_162:153.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33266,11 +33138,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 161
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 162
   gravityDot: {fileID: 1278267937}
   type: 0
   trigger: 0
@@ -33416,11 +33286,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 38
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1591228587}
   type: 0
   trigger: 0
@@ -33725,7 +33593,7 @@ GameObject:
   - component: {fileID: 628380890}
   - component: {fileID: 628380889}
   m_Layer: 0
-  m_Name: Node_127:131.38_0
+  m_Name: Node_128:131.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33749,11 +33617,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 127
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 128
   gravityDot: {fileID: 1766814706}
   type: 0
   trigger: 0
@@ -33784,7 +33650,7 @@ GameObject:
   - component: {fileID: 629520332}
   - component: {fileID: 629520331}
   m_Layer: 0
-  m_Name: Node_95:98.13_0
+  m_Name: Node_96:98.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33808,11 +33674,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
-  index: 95
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 96
   gravityDot: {fileID: 1163330122}
   type: 1
   trigger: 2
@@ -33843,7 +33707,7 @@ GameObject:
   - component: {fileID: 634404548}
   - component: {fileID: 634404547}
   m_Layer: 0
-  m_Name: Node_76:76.25_0
+  m_Name: Node_77:76.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33867,11 +33731,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 76
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 77
   gravityDot: {fileID: 1102372724}
   type: 0
   trigger: 0
@@ -34059,7 +33921,7 @@ GameObject:
   - component: {fileID: 659887949}
   - component: {fileID: 659887948}
   m_Layer: 0
-  m_Name: Node_63:67.38_0
+  m_Name: Node_64:67.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34083,11 +33945,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 60
-  index: 63
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 64
   gravityDot: {fileID: 1114007815}
   type: 4
   trigger: 0
@@ -34366,7 +34226,7 @@ GameObject:
   - component: {fileID: 676610665}
   - component: {fileID: 676610664}
   m_Layer: 0
-  m_Name: Node_174:160.13_0
+  m_Name: Node_175:160.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34390,11 +34250,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 174
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 175
   gravityDot: {fileID: 1903818003}
   type: 0
   trigger: 0
@@ -34516,7 +34374,7 @@ GameObject:
   - component: {fileID: 678872349}
   - component: {fileID: 678872348}
   m_Layer: 0
-  m_Name: Node_160:153.5_0
+  m_Name: Node_161:153.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34540,11 +34398,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 160
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 161
   gravityDot: {fileID: 1654502376}
   type: 0
   trigger: 0
@@ -43147,11 +43003,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 6
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 336990423}
   type: 5
   trigger: 0
@@ -43215,7 +43069,7 @@ GameObject:
   - component: {fileID: 707092583}
   - component: {fileID: 707092582}
   m_Layer: 0
-  m_Name: Node_48:59.5_0
+  m_Name: Node_49:59.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43239,11 +43093,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 48
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 49
   gravityDot: {fileID: 1477476886}
   type: 5
   trigger: 0
@@ -43431,7 +43283,7 @@ GameObject:
   - component: {fileID: 712144381}
   - component: {fileID: 712144380}
   m_Layer: 0
-  m_Name: Node_84:87.06_0
+  m_Name: Node_85:87.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43455,11 +43307,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 84
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 85
   gravityDot: {fileID: 893728115}
   type: 0
   trigger: 0
@@ -43581,7 +43431,7 @@ GameObject:
   - component: {fileID: 719382527}
   - component: {fileID: 719382526}
   m_Layer: 0
-  m_Name: Node_157:152.25_0
+  m_Name: Node_158:152.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43605,11 +43455,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 157
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 158
   gravityDot: {fileID: 1147713653}
   type: 0
   trigger: 0
@@ -43879,11 +43727,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 24
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1138488875}
   type: 0
   trigger: 0
@@ -43947,7 +43793,7 @@ GameObject:
   - component: {fileID: 733316227}
   - component: {fileID: 733316226}
   m_Layer: 0
-  m_Name: Node_103:107.81_0
+  m_Name: Node_104:107.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43971,11 +43817,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 103
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 104
   gravityDot: {fileID: 41368850}
   type: 0
   trigger: 0
@@ -44659,7 +44503,7 @@ GameObject:
   - component: {fileID: 760367975}
   - component: {fileID: 760367974}
   m_Layer: 0
-  m_Name: Node_213:178.88_0
+  m_Name: Node_214:178.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44683,11 +44527,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 213
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 214
   gravityDot: {fileID: 1809776859}
   type: 0
   trigger: 0
@@ -44784,7 +44626,7 @@ GameObject:
   - component: {fileID: 773343741}
   - component: {fileID: 773343740}
   m_Layer: 0
-  m_Name: Node_58:64.5_0
+  m_Name: Node_59:64.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44808,11 +44650,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 58
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 59
   gravityDot: {fileID: 943950150}
   type: 0
   trigger: 0
@@ -44934,7 +44774,7 @@ GameObject:
   - component: {fileID: 777304693}
   - component: {fileID: 777304692}
   m_Layer: 0
-  m_Name: Node_78:78.25_0
+  m_Name: Node_79:78.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44958,11 +44798,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 78
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 79
   gravityDot: {fileID: 2113563674}
   type: 0
   trigger: 0
@@ -45084,7 +44922,7 @@ GameObject:
   - component: {fileID: 779224664}
   - component: {fileID: 779224663}
   m_Layer: 0
-  m_Name: Node_216:180.13_0
+  m_Name: Node_217:180.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45108,11 +44946,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 216
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 217
   gravityDot: {fileID: 1704477525}
   type: 0
   trigger: 0
@@ -45143,7 +44979,7 @@ GameObject:
   - component: {fileID: 787007682}
   - component: {fileID: 787007681}
   m_Layer: 0
-  m_Name: Node_179:162.13_0
+  m_Name: Node_180:162.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45167,11 +45003,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 179
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 180
   gravityDot: {fileID: 1329761079}
   type: 0
   trigger: 0
@@ -45202,7 +45036,7 @@ GameObject:
   - component: {fileID: 788656640}
   - component: {fileID: 788656639}
   m_Layer: 0
-  m_Name: Node_75:75.25_0
+  m_Name: Node_76:75.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45226,11 +45060,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 75
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 76
   gravityDot: {fileID: 1210706987}
   type: 0
   trigger: 0
@@ -45294,7 +45126,7 @@ GameObject:
   - component: {fileID: 791166174}
   - component: {fileID: 791166173}
   m_Layer: 0
-  m_Name: Node_74:73_0
+  m_Name: Node_75:73_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45318,11 +45150,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
-  index: 74
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 75
   gravityDot: {fileID: 686284208}
   type: 1
   trigger: 2
@@ -45410,11 +45240,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 28
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1900189232}
   type: 0
   trigger: 0
@@ -46416,7 +46244,7 @@ GameObject:
   - component: {fileID: 814586784}
   - component: {fileID: 814586783}
   m_Layer: 0
-  m_Name: Node_121:127.38_0
+  m_Name: Node_122:127.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46440,11 +46268,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 121
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 122
   gravityDot: {fileID: 1032042628}
   type: 0
   trigger: 0
@@ -46499,11 +46325,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 36
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1204124235}
   type: 0
   trigger: 0
@@ -46782,7 +46606,7 @@ GameObject:
   - component: {fileID: 829139938}
   - component: {fileID: 829139937}
   m_Layer: 0
-  m_Name: Node_130:133.25_0
+  m_Name: Node_131:133.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46806,11 +46630,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 130
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 131
   gravityDot: {fileID: 1813598723}
   type: 0
   trigger: 0
@@ -46841,7 +46663,7 @@ GameObject:
   - component: {fileID: 829708691}
   - component: {fileID: 829708690}
   m_Layer: 0
-  m_Name: Node_128:132.5_0
+  m_Name: Node_129:132.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -46865,11 +46687,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 128
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 129
   gravityDot: {fileID: 1183931588}
   type: 0
   trigger: 0
@@ -47158,11 +46978,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 1
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 204010547}
   type: 0
   trigger: 0
@@ -47193,7 +47011,7 @@ GameObject:
   - component: {fileID: 833933775}
   - component: {fileID: 833933774}
   m_Layer: 0
-  m_Name: Node_116:122.63_0
+  m_Name: Node_117:122.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47217,11 +47035,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 116
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 117
   gravityDot: {fileID: 483162841}
   type: 0
   trigger: 0
@@ -47252,7 +47068,7 @@ GameObject:
   - component: {fileID: 835351365}
   - component: {fileID: 835351364}
   m_Layer: 0
-  m_Name: Node_69:71_0
+  m_Name: Node_70:71_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47276,11 +47092,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 69
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 70
   gravityDot: {fileID: 144849817}
   type: 0
   trigger: 0
@@ -47584,7 +47398,7 @@ GameObject:
   - component: {fileID: 840556937}
   - component: {fileID: 840556936}
   m_Layer: 0
-  m_Name: Node_173:159.63_0
+  m_Name: Node_174:159.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47608,11 +47422,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 173
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 174
   gravityDot: {fileID: 217465780}
   type: 0
   trigger: 0
@@ -47676,7 +47488,7 @@ GameObject:
   - component: {fileID: 843088016}
   - component: {fileID: 843088015}
   m_Layer: 0
-  m_Name: Node_185:165.13_0
+  m_Name: Node_186:165.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47700,11 +47512,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 185
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 186
   gravityDot: {fileID: 1622585843}
   type: 0
   trigger: 0
@@ -47735,7 +47545,7 @@ GameObject:
   - component: {fileID: 851159197}
   - component: {fileID: 851159196}
   m_Layer: 0
-  m_Name: Node_194:169.63_0
+  m_Name: Node_195:169.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47759,11 +47569,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 194
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 195
   gravityDot: {fileID: 554795599}
   type: 0
   trigger: 0
@@ -47794,7 +47602,7 @@ GameObject:
   - component: {fileID: 851717575}
   - component: {fileID: 851717574}
   m_Layer: 0
-  m_Name: Node_86:89.06_0
+  m_Name: Node_87:89.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -47818,11 +47626,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 86
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 87
   gravityDot: {fileID: 538361032}
   type: 0
   trigger: 0
@@ -47977,7 +47783,7 @@ GameObject:
   - component: {fileID: 855623607}
   - component: {fileID: 855623606}
   m_Layer: 0
-  m_Name: Node_107:112.75_0
+  m_Name: Node_108:112.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48001,11 +47807,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 107
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 108
   gravityDot: {fileID: 473939639}
   type: 0
   trigger: 0
@@ -48342,7 +48146,7 @@ GameObject:
   - component: {fileID: 869308630}
   - component: {fileID: 869308629}
   m_Layer: 0
-  m_Name: Node_159:153.25_0
+  m_Name: Node_160:153.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48366,11 +48170,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 159
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 160
   gravityDot: {fileID: 1012733891}
   type: 0
   trigger: 0
@@ -48516,11 +48318,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 41
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1740266983}
   type: 0
   trigger: 0
@@ -48757,11 +48557,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 13
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1587439791}
   type: 0
   trigger: 0
@@ -48792,7 +48590,7 @@ GameObject:
   - component: {fileID: 884954545}
   - component: {fileID: 884954544}
   m_Layer: 0
-  m_Name: Node_94:97.06_0
+  m_Name: Node_95:97.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48816,11 +48614,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 94
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 95
   gravityDot: {fileID: 1225219132}
   type: 0
   trigger: 0
@@ -48851,7 +48647,7 @@ GameObject:
   - component: {fileID: 884959082}
   - component: {fileID: 884959081}
   m_Layer: 0
-  m_Name: Node_118:124_0
+  m_Name: Node_119:124_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -48875,11 +48671,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 118
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 119
   gravityDot: {fileID: 717751789}
   type: 1
   trigger: 2
@@ -49307,7 +49101,7 @@ GameObject:
   - component: {fileID: 887534796}
   - component: {fileID: 887534795}
   m_Layer: 0
-  m_Name: Node_52:61.75_0
+  m_Name: Node_53:61.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49331,11 +49125,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 52
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 53
   gravityDot: {fileID: 1555889601}
   type: 6
   trigger: 0
@@ -49399,7 +49191,7 @@ GameObject:
   - component: {fileID: 892703983}
   - component: {fileID: 892703982}
   m_Layer: 0
-  m_Name: Node_200:171.5_0
+  m_Name: Node_201:171.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49423,11 +49215,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 200
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 201
   gravityDot: {fileID: 1254342193}
   type: 0
   trigger: 0
@@ -49764,7 +49554,7 @@ GameObject:
   - component: {fileID: 904740544}
   - component: {fileID: 904740543}
   m_Layer: 0
-  m_Name: Node_168:157.63_0
+  m_Name: Node_169:157.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -49788,11 +49578,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 168
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 169
   gravityDot: {fileID: 1362858834}
   type: 0
   trigger: 0
@@ -50453,11 +50241,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 9
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1191817086}
   type: 0
   trigger: 0
@@ -50521,7 +50307,7 @@ GameObject:
   - component: {fileID: 939380020}
   - component: {fileID: 939380019}
   m_Layer: 0
-  m_Name: Node_202:172_0
+  m_Name: Node_203:172_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -50545,11 +50331,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 202
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 203
   gravityDot: {fileID: 221617403}
   type: 0
   trigger: 0
@@ -51431,11 +51215,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 17
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1471447752}
   type: 0
   trigger: 0
@@ -51466,7 +51248,7 @@ GameObject:
   - component: {fileID: 970030155}
   - component: {fileID: 970030154}
   m_Layer: 0
-  m_Name: Node_204:172.63_0
+  m_Name: Node_205:172.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51490,11 +51272,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 204
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 205
   gravityDot: {fileID: 214204385}
   type: 0
   trigger: 0
@@ -51525,7 +51305,7 @@ GameObject:
   - component: {fileID: 976527937}
   - component: {fileID: 976527936}
   m_Layer: 0
-  m_Name: Node_96:99.13_0
+  m_Name: Node_97:99.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -51549,11 +51329,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 96
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 97
   gravityDot: {fileID: 481268641}
   type: 0
   trigger: 0
@@ -52603,7 +52381,7 @@ GameObject:
   - component: {fileID: 1001306065}
   - component: {fileID: 1001306064}
   m_Layer: 0
-  m_Name: Node_134:134.5_0
+  m_Name: Node_135:134.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -52627,11 +52405,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 134
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 135
   gravityDot: {fileID: 1027974464}
   type: 1
   trigger: 2
@@ -53729,7 +53505,7 @@ GameObject:
   - component: {fileID: 1030179994}
   - component: {fileID: 1030179993}
   m_Layer: 0
-  m_Name: Node_112:119.63_0
+  m_Name: Node_113:119.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -53753,11 +53529,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 112
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 113
   gravityDot: {fileID: 1510002475}
   type: 0
   trigger: 0
@@ -53831,11 +53605,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 4
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1326746727}
   type: 2
   trigger: 0
@@ -53890,11 +53662,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 40
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 136276177}
   type: 0
   trigger: 0
@@ -54131,11 +53901,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 23
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 563106042}
   type: 0
   trigger: 0
@@ -54166,7 +53934,7 @@ GameObject:
   - component: {fileID: 1040546440}
   - component: {fileID: 1040546439}
   m_Layer: 0
-  m_Name: Node_156:151.25_0
+  m_Name: Node_157:151.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54190,11 +53958,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 156
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 157
   gravityDot: {fileID: 1060097579}
   type: 0
   trigger: 0
@@ -54225,7 +53991,7 @@ GameObject:
   - component: {fileID: 1043440045}
   - component: {fileID: 1043440044}
   m_Layer: 0
-  m_Name: Node_162:154.75_0
+  m_Name: Node_163:154.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54249,11 +54015,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 162
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 163
   gravityDot: {fileID: 1650542544}
   type: 0
   trigger: 0
@@ -54499,7 +54263,7 @@ GameObject:
   - component: {fileID: 1051422540}
   - component: {fileID: 1051422539}
   m_Layer: 0
-  m_Name: Node_163:155.13_0
+  m_Name: Node_164:155.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54523,11 +54287,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 163
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 164
   gravityDot: {fileID: 1814431072}
   type: 0
   trigger: 0
@@ -54963,7 +54725,7 @@ GameObject:
   - component: {fileID: 1066735898}
   - component: {fileID: 1066735897}
   m_Layer: 0
-  m_Name: Node_155:150.25_0
+  m_Name: Node_156:150.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -54987,11 +54749,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 155
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 156
   gravityDot: {fileID: 2114637407}
   type: 0
   trigger: 0
@@ -55815,11 +55575,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 33
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 578563270}
   type: 0
   trigger: 0
@@ -56123,7 +55881,7 @@ GameObject:
   - component: {fileID: 1129684605}
   - component: {fileID: 1129684604}
   m_Layer: 0
-  m_Name: Node_167:157.25_0
+  m_Name: Node_168:157.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -56147,11 +55905,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 167
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 168
   gravityDot: {fileID: 1324956764}
   type: 0
   trigger: 0
@@ -57062,11 +56818,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 3
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 795198733}
   type: 0
   trigger: 0
@@ -58668,7 +58422,7 @@ GameObject:
   - component: {fileID: 1213991110}
   - component: {fileID: 1213991109}
   m_Layer: 0
-  m_Name: Node_114:121.06_0
+  m_Name: Node_115:121.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -58692,11 +58446,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 114
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 115
   gravityDot: {fileID: 999894659}
   type: 0
   trigger: 0
@@ -59548,7 +59300,7 @@ GameObject:
   - component: {fileID: 1233415485}
   - component: {fileID: 1233415484}
   m_Layer: 0
-  m_Name: Node_215:180_0
+  m_Name: Node_216:180_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -59572,11 +59324,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 215
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 216
   gravityDot: {fileID: 1847657917}
   type: 0
   trigger: 0
@@ -59698,7 +59448,7 @@ GameObject:
   - component: {fileID: 1240522613}
   - component: {fileID: 1240522612}
   m_Layer: 0
-  m_Name: Node_65:68.66_0
+  m_Name: Node_66:68.66_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -59722,11 +59472,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 2
-  index: 65
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 66
   gravityDot: {fileID: 610712616}
   type: 3
   trigger: 0
@@ -60269,11 +60017,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 16
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 956392173}
   type: 0
   trigger: 0
@@ -60395,7 +60141,7 @@ GameObject:
   - component: {fileID: 1258274895}
   - component: {fileID: 1258274894}
   m_Layer: 0
-  m_Name: Node_132:133.5_0
+  m_Name: Node_133:133.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -60419,11 +60165,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 132
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 133
   gravityDot: {fileID: 1551724779}
   type: 0
   trigger: 0
@@ -60818,7 +60562,7 @@ GameObject:
   - component: {fileID: 1265066098}
   - component: {fileID: 1265066097}
   m_Layer: 0
-  m_Name: Node_166:156_0
+  m_Name: Node_167:156_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -60842,11 +60586,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 1
+  tapMode: 0
   strength: 0
-  index: 166
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 167
   gravityDot: {fileID: 1283167908}
   type: 1
   trigger: 2
@@ -62109,7 +61851,7 @@ SpriteRenderer:
   m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 1, g: 0.75311047, b: 0, a: 0.7}
+  m_Color: {r: 0.6, g: 0.35, b: 1, a: 0.7}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -62286,7 +62028,7 @@ GameObject:
   - component: {fileID: 1301552887}
   - component: {fileID: 1301552886}
   m_Layer: 0
-  m_Name: Node_47:58.63_0
+  m_Name: Node_48:58.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62310,11 +62052,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 47
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 48
   gravityDot: {fileID: 289947001}
   type: 0
   trigger: 0
@@ -62771,7 +62511,7 @@ GameObject:
   - component: {fileID: 1305829181}
   - component: {fileID: 1305829180}
   m_Layer: 0
-  m_Name: Node_139:139_0
+  m_Name: Node_140:139_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62795,11 +62535,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 139
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 140
   gravityDot: {fileID: 934864095}
   type: 0
   trigger: 0
@@ -62863,7 +62601,7 @@ GameObject:
   - component: {fileID: 1309397491}
   - component: {fileID: 1309397490}
   m_Layer: 0
-  m_Name: Node_91:94.06_0
+  m_Name: Node_92:94.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62887,11 +62625,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 91
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 92
   gravityDot: {fileID: 171407926}
   type: 0
   trigger: 0
@@ -63046,7 +62782,7 @@ GameObject:
   - component: {fileID: 1313193797}
   - component: {fileID: 1313193796}
   m_Layer: 0
-  m_Name: Node_195:170.13_0
+  m_Name: Node_196:170.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63070,11 +62806,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 195
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 196
   gravityDot: {fileID: 449916184}
   type: 0
   trigger: 0
@@ -63411,7 +63145,7 @@ GameObject:
   - component: {fileID: 1317069855}
   - component: {fileID: 1317069854}
   m_Layer: 0
-  m_Name: Node_183:164.13_0
+  m_Name: Node_184:164.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -63435,11 +63169,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 183
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 184
   gravityDot: {fileID: 520495945}
   type: 0
   trigger: 0
@@ -64391,11 +64123,21 @@ Tilemap:
   m_GameObject: {fileID: 1338617128}
   m_Enabled: 1
   m_Tiles:
-  - first: {x: 21, y: 1, z: 0}
+  - first: {x: 20, y: 1, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 3
       m_TileSpriteIndex: 15
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1073741826
+  - first: {x: 21, y: 1, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 3
+      m_TileSpriteIndex: 12
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -64549,7 +64291,7 @@ Tilemap:
     m_Data: {fileID: 0}
   - m_RefCount: 0
     m_Data: {fileID: 0}
-  - m_RefCount: 15
+  - m_RefCount: 16
     m_Data: {fileID: 11400000, guid: 186242bab200726419af42d8d656a92b, type: 2}
   m_TileSpriteArray:
   - m_RefCount: 0
@@ -64576,7 +64318,7 @@ Tilemap:
     m_Data: {fileID: 0}
   - m_RefCount: 0
     m_Data: {fileID: 0}
-  - m_RefCount: 13
+  - m_RefCount: 14
     m_Data: {fileID: 1662670168, guid: 74d1315a352059040923a47d871e746a, type: 3}
   - m_RefCount: 0
     m_Data: {fileID: 0}
@@ -64585,7 +64327,7 @@ Tilemap:
   - m_RefCount: 1
     m_Data: {fileID: -2026861728, guid: 74d1315a352059040923a47d871e746a, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 15
+  - m_RefCount: 16
     m_Data:
       e00: 1
       e01: 0
@@ -64604,7 +64346,7 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 15
+  - m_RefCount: 16
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   - m_RefCount: 0
     m_Data: {r: 1.3e-43, g: 1.3e-43, b: 1.3e-43, a: 1.3e-43}
@@ -64852,7 +64594,7 @@ GameObject:
   - component: {fileID: 1340079665}
   - component: {fileID: 1340079664}
   m_Layer: 0
-  m_Name: Node_66:68.94_0
+  m_Name: Node_67:68.94_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64876,11 +64618,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 66
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 67
   gravityDot: {fileID: 1261754860}
   type: 0
   trigger: 0
@@ -65092,11 +64832,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 14
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 759751179}
   type: 0
   trigger: 0
@@ -65218,7 +64956,7 @@ GameObject:
   - component: {fileID: 1358768986}
   - component: {fileID: 1358768985}
   m_Layer: 0
-  m_Name: Node_140:139.5_0
+  m_Name: Node_141:139.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65242,11 +64980,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 140
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 141
   gravityDot: {fileID: 431777131}
   type: 0
   trigger: 0
@@ -65879,7 +65615,7 @@ GameObject:
   - component: {fileID: 1379314069}
   - component: {fileID: 1379314068}
   m_Layer: 0
-  m_Name: Node_198:171.13_0
+  m_Name: Node_199:171.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65903,11 +65639,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 198
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 199
   gravityDot: {fileID: 1845594642}
   type: 0
   trigger: 0
@@ -66153,7 +65887,7 @@ GameObject:
   - component: {fileID: 1387609606}
   - component: {fileID: 1387609605}
   m_Layer: 0
-  m_Name: Node_83:86.06_0
+  m_Name: Node_84:86.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66177,11 +65911,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 83
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 84
   gravityDot: {fileID: 1313304454}
   type: 0
   trigger: 0
@@ -66369,7 +66101,7 @@ GameObject:
   - component: {fileID: 1393514968}
   - component: {fileID: 1393514967}
   m_Layer: 0
-  m_Name: Node_120:125.63_0
+  m_Name: Node_121:125.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66393,11 +66125,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 120
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 121
   gravityDot: {fileID: 1936237717}
   type: 0
   trigger: 0
@@ -66792,7 +66522,7 @@ GameObject:
   - component: {fileID: 1408443589}
   - component: {fileID: 1408443588}
   m_Layer: 0
-  m_Name: Node_122:127.63_0
+  m_Name: Node_123:127.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66816,11 +66546,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 122
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 123
   gravityDot: {fileID: 515012139}
   type: 0
   trigger: 0
@@ -66851,7 +66579,7 @@ GameObject:
   - component: {fileID: 1419964222}
   - component: {fileID: 1419964221}
   m_Layer: 0
-  m_Name: Node_145:142.63_0
+  m_Name: Node_146:142.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66875,11 +66603,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 145
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 146
   gravityDot: {fileID: 1757635119}
   type: 0
   trigger: 0
@@ -66934,11 +66660,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
   index: 18
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1474768446}
   type: 1
   trigger: 2
@@ -66989,15 +66713,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NodeMarker
   beat: 49.25
   order: 0
-  action: 1
+  action: 4
   gravity: 2
   auto: 0
   visible: 1
-  strength: 20
+  tapMode: 1
+  strength: 25
   index: 44
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 242418524}
   type: 6
   trigger: 0
@@ -67028,7 +66750,7 @@ GameObject:
   - component: {fileID: 1430278267}
   - component: {fileID: 1430278266}
   m_Layer: 0
-  m_Name: Node_206:172.88_0
+  m_Name: Node_207:172.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67052,11 +66774,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 206
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 207
   gravityDot: {fileID: 1015001909}
   type: 0
   trigger: 0
@@ -67178,7 +66898,7 @@ GameObject:
   - component: {fileID: 1435943337}
   - component: {fileID: 1435943336}
   m_Layer: 0
-  m_Name: Node_79:79.25_0
+  m_Name: Node_80:79.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67202,11 +66922,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 79
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 80
   gravityDot: {fileID: 957173279}
   type: 0
   trigger: 0
@@ -67237,7 +66955,7 @@ GameObject:
   - component: {fileID: 1437136823}
   - component: {fileID: 1437136822}
   m_Layer: 0
-  m_Name: Node_88:91.06_0
+  m_Name: Node_89:91.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67261,11 +66979,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 88
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 89
   gravityDot: {fileID: 1286542840}
   type: 0
   trigger: 0
@@ -67387,7 +67103,7 @@ GameObject:
   - component: {fileID: 1440880336}
   - component: {fileID: 1440880335}
   m_Layer: 0
-  m_Name: Node_61:66_0
+  m_Name: Node_62:66_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67411,11 +67127,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 61
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 62
   gravityDot: {fileID: 1722421164}
   type: 0
   trigger: 0
@@ -67526,6 +67240,112 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1001 &1444209969
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6561112879785683822}
+    m_Modifications:
+    - target: {fileID: 711842262506155063, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: auto
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: beat
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: index
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: action
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: gravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: visible
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1877488169105237420, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: strength
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 3997652353393243404, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_Name
+      value: Node_45:50_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 24.476114
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230943753323074503, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230943753323074503, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_Color.g
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230943753323074503, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+      propertyPath: m_Color.r
+      value: 0.2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+--- !u!4 &1444209970 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5467097241571062864, guid: 6db7ef31738b4754aa83230eb4767760, type: 3}
+  m_PrefabInstance: {fileID: 1444209969}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1453148807
 GameObject:
   m_ObjectHideFlags: 0
@@ -67570,7 +67390,7 @@ GameObject:
   - component: {fileID: 1454359798}
   - component: {fileID: 1454359797}
   m_Layer: 0
-  m_Name: Node_81:84_0
+  m_Name: Node_82:84_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67594,11 +67414,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
-  index: 81
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 82
   gravityDot: {fileID: 828694263}
   type: 1
   trigger: 2
@@ -67811,7 +67629,7 @@ GameObject:
   - component: {fileID: 1465282329}
   - component: {fileID: 1465282328}
   m_Layer: 0
-  m_Name: Node_178:161.63_0
+  m_Name: Node_179:161.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67835,11 +67653,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 178
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 179
   gravityDot: {fileID: 211174897}
   type: 0
   trigger: 0
@@ -68203,7 +68019,7 @@ GameObject:
   - component: {fileID: 1473818139}
   - component: {fileID: 1473818138}
   m_Layer: 0
-  m_Name: Node_169:157.88_0
+  m_Name: Node_170:157.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68227,11 +68043,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 169
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 170
   gravityDot: {fileID: 37536204}
   type: 0
   trigger: 0
@@ -68444,7 +68258,7 @@ GameObject:
   - component: {fileID: 1484284359}
   - component: {fileID: 1484284358}
   m_Layer: 0
-  m_Name: Node_187:166.13_0
+  m_Name: Node_188:166.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68468,11 +68282,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 187
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 188
   gravityDot: {fileID: 158074031}
   type: 0
   trigger: 0
@@ -70684,11 +70496,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 31
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 689927336}
   type: 0
   trigger: 0
@@ -72679,7 +72489,7 @@ GameObject:
   - component: {fileID: 1575007874}
   - component: {fileID: 1575007873}
   m_Layer: 0
-  m_Name: Node_212:177.88_0
+  m_Name: Node_213:177.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72703,11 +72513,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 212
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 213
   gravityDot: {fileID: 1319806007}
   type: 0
   trigger: 0
@@ -72920,7 +72728,7 @@ GameObject:
   - component: {fileID: 1583262107}
   - component: {fileID: 1583262106}
   m_Layer: 0
-  m_Name: Node_117:123.63_0
+  m_Name: Node_118:123.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72944,11 +72752,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 117
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 118
   gravityDot: {fileID: 877863132}
   type: 0
   trigger: 0
@@ -73309,11 +73115,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 30
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 210652942}
   type: 5
   trigger: 0
@@ -73966,11 +73770,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 7
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 648245398}
   type: 0
   trigger: 0
@@ -74025,11 +73827,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 26
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2020201921}
   type: 0
   trigger: 0
@@ -74060,7 +73860,7 @@ GameObject:
   - component: {fileID: 1610050211}
   - component: {fileID: 1610050210}
   m_Layer: 0
-  m_Name: Node_184:164.63_0
+  m_Name: Node_185:164.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74084,11 +73884,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 184
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 185
   gravityDot: {fileID: 177957261}
   type: 0
   trigger: 0
@@ -74119,7 +73917,7 @@ GameObject:
   - component: {fileID: 1610524597}
   - component: {fileID: 1610524596}
   m_Layer: 0
-  m_Name: Node_136:136.5_0
+  m_Name: Node_137:136.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74143,11 +73941,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 136
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 137
   gravityDot: {fileID: 1214708505}
   type: 0
   trigger: 0
@@ -74178,7 +73974,7 @@ GameObject:
   - component: {fileID: 1615523094}
   - component: {fileID: 1615523093}
   m_Layer: 0
-  m_Name: Node_203:172.5_0
+  m_Name: Node_204:172.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74202,11 +73998,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 203
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 204
   gravityDot: {fileID: 1339991427}
   type: 0
   trigger: 0
@@ -74237,7 +74031,7 @@ GameObject:
   - component: {fileID: 1616140148}
   - component: {fileID: 1616140147}
   m_Layer: 0
-  m_Name: Node_201:171.63_0
+  m_Name: Node_202:171.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74261,11 +74055,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 201
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 202
   gravityDot: {fileID: 1101514191}
   type: 0
   trigger: 0
@@ -74805,7 +74597,7 @@ GameObject:
   - component: {fileID: 1629065757}
   - component: {fileID: 1629065756}
   m_Layer: 0
-  m_Name: Node_111:118.56_0
+  m_Name: Node_112:118.56_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74829,11 +74621,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 111
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 112
   gravityDot: {fileID: 1035761806}
   type: 0
   trigger: 0
@@ -75046,7 +74836,7 @@ GameObject:
   - component: {fileID: 1639846413}
   - component: {fileID: 1639846412}
   m_Layer: 0
-  m_Name: Node_93:96.06_0
+  m_Name: Node_94:96.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75070,11 +74860,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 93
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 94
   gravityDot: {fileID: 313228420}
   type: 0
   trigger: 0
@@ -78618,7 +78406,7 @@ GameObject:
   - component: {fileID: 1644965274}
   - component: {fileID: 1644965273}
   m_Layer: 0
-  m_Name: Node_181:163.13_0
+  m_Name: Node_182:163.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78642,11 +78430,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 181
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 182
   gravityDot: {fileID: 2129994169}
   type: 0
   trigger: 0
@@ -78768,7 +78554,7 @@ GameObject:
   - component: {fileID: 1648851140}
   - component: {fileID: 1648851139}
   m_Layer: 0
-  m_Name: Node_102:105.81_0
+  m_Name: Node_103:105.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78792,11 +78578,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 102
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 103
   gravityDot: {fileID: 1499680303}
   type: 0
   trigger: 0
@@ -78951,7 +78735,7 @@ GameObject:
   - component: {fileID: 1651888565}
   - component: {fileID: 1651888564}
   m_Layer: 0
-  m_Name: Node_197:170.88_0
+  m_Name: Node_198:170.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78975,11 +78759,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 197
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 198
   gravityDot: {fileID: 4624111}
   type: 0
   trigger: 0
@@ -79225,7 +79007,7 @@ GameObject:
   - component: {fileID: 1658955886}
   - component: {fileID: 1658955885}
   m_Layer: 0
-  m_Name: Node_105:109.81_0
+  m_Name: Node_106:109.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79249,11 +79031,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 105
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 106
   gravityDot: {fileID: 1006330473}
   type: 0
   trigger: 0
@@ -79317,7 +79097,7 @@ GameObject:
   - component: {fileID: 1664218257}
   - component: {fileID: 1664218256}
   m_Layer: 0
-  m_Name: Node_153:148.38_0
+  m_Name: Node_154:148.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79341,11 +79121,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 153
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 154
   gravityDot: {fileID: 1896361126}
   type: 0
   trigger: 0
@@ -79921,11 +79699,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 22
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1204350807}
   type: 0
   trigger: 0
@@ -80189,11 +79965,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 8
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1872938159}
   type: 0
   trigger: 0
@@ -80224,7 +79998,7 @@ GameObject:
   - component: {fileID: 1700668998}
   - component: {fileID: 1700668997}
   m_Layer: 0
-  m_Name: Node_123:128.63_0
+  m_Name: Node_124:128.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80248,11 +80022,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 123
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 124
   gravityDot: {fileID: 1005505604}
   type: 0
   trigger: 0
@@ -80862,7 +80634,7 @@ GameObject:
   - component: {fileID: 1725393002}
   - component: {fileID: 1725393001}
   m_Layer: 0
-  m_Name: Node_137:137.5_0
+  m_Name: Node_138:137.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80886,11 +80658,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 137
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 138
   gravityDot: {fileID: 1246476429}
   type: 0
   trigger: 0
@@ -81103,7 +80873,7 @@ GameObject:
   - component: {fileID: 1727099555}
   - component: {fileID: 1727099554}
   m_Layer: 0
-  m_Name: Node_149:145.38_0
+  m_Name: Node_150:145.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81127,11 +80897,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 149
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 150
   gravityDot: {fileID: 487194973}
   type: 0
   trigger: 0
@@ -81162,7 +80930,7 @@ GameObject:
   - component: {fileID: 1728876216}
   - component: {fileID: 1728876215}
   m_Layer: 0
-  m_Name: Node_87:90.06_0
+  m_Name: Node_88:90.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81186,11 +80954,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 87
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 88
   gravityDot: {fileID: 1396195086}
   type: 0
   trigger: 0
@@ -81494,7 +81260,7 @@ GameObject:
   - component: {fileID: 1743027158}
   - component: {fileID: 1743027157}
   m_Layer: 0
-  m_Name: Node_64:68.38_0
+  m_Name: Node_65:68.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81518,11 +81284,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 64
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 65
   gravityDot: {fileID: 1995601036}
   type: 6
   trigger: 0
@@ -81644,7 +81408,7 @@ GameObject:
   - component: {fileID: 1747911812}
   - component: {fileID: 1747911811}
   m_Layer: 0
-  m_Name: Node_170:158.63_0
+  m_Name: Node_171:158.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81668,11 +81432,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 170
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 171
   gravityDot: {fileID: 1146236014}
   type: 0
   trigger: 0
@@ -81727,11 +81489,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 43
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 2115617364}
   type: 0
   trigger: 0
@@ -82440,7 +82200,7 @@ GameObject:
   - component: {fileID: 1781483334}
   - component: {fileID: 1781483333}
   m_Layer: 0
-  m_Name: Node_57:63.88_0
+  m_Name: Node_58:63.88_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82464,11 +82224,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 57
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 58
   gravityDot: {fileID: 1317200614}
   type: 6
   trigger: 0
@@ -82556,11 +82314,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 39
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 427585517}
   type: 0
   trigger: 0
@@ -82682,7 +82438,7 @@ GameObject:
   - component: {fileID: 1796569689}
   - component: {fileID: 1796569688}
   m_Layer: 0
-  m_Name: Node_70:71.13_0
+  m_Name: Node_71:71.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82706,11 +82462,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 70
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 71
   gravityDot: {fileID: 1785362302}
   type: 0
   trigger: 0
@@ -82774,7 +82528,7 @@ GameObject:
   - component: {fileID: 1798863729}
   - component: {fileID: 1798863728}
   m_Layer: 0
-  m_Name: Node_138:138.5_0
+  m_Name: Node_139:138.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82798,11 +82552,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 138
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 139
   gravityDot: {fileID: 458681539}
   type: 0
   trigger: 0
@@ -83048,7 +82800,7 @@ GameObject:
   - component: {fileID: 1811775673}
   - component: {fileID: 1811775672}
   m_Layer: 0
-  m_Name: Node_175:160.63_0
+  m_Name: Node_176:160.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83072,11 +82824,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 175
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 176
   gravityDot: {fileID: 1434558122}
   type: 0
   trigger: 0
@@ -83504,7 +83254,7 @@ GameObject:
   - component: {fileID: 1830388871}
   - component: {fileID: 1830388870}
   m_Layer: 0
-  m_Name: Node_115:121.56_0
+  m_Name: Node_116:121.56_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83528,11 +83278,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 115
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 116
   gravityDot: {fileID: 310126917}
   type: 0
   trigger: 0
@@ -83745,7 +83493,7 @@ GameObject:
   - component: {fileID: 1831121975}
   - component: {fileID: 1831121974}
   m_Layer: 0
-  m_Name: Node_45:55_0
+  m_Name: Node_46:55_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83769,11 +83517,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
-  index: 45
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 46
   gravityDot: {fileID: 610265394}
   type: 1
   trigger: 2
@@ -83804,7 +83550,7 @@ GameObject:
   - component: {fileID: 1831588652}
   - component: {fileID: 1831588651}
   m_Layer: 0
-  m_Name: Node_100:103.81_0
+  m_Name: Node_101:103.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83828,11 +83574,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 100
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 101
   gravityDot: {fileID: 1343242121}
   type: 0
   trigger: 0
@@ -83863,7 +83607,7 @@ GameObject:
   - component: {fileID: 1833010435}
   - component: {fileID: 1833010434}
   m_Layer: 0
-  m_Name: Node_82:85.06_0
+  m_Name: Node_83:85.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83887,11 +83631,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 82
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 83
   gravityDot: {fileID: 412083308}
   type: 0
   trigger: 0
@@ -84170,7 +83912,7 @@ GameObject:
   - component: {fileID: 1842601129}
   - component: {fileID: 1842601128}
   m_Layer: 0
-  m_Name: Node_150:146.38_0
+  m_Name: Node_151:146.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84194,11 +83936,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 150
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 151
   gravityDot: {fileID: 804953949}
   type: 0
   trigger: 0
@@ -84683,11 +84423,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 15
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1550073385}
   type: 0
   trigger: 0
@@ -85024,7 +84762,7 @@ GameObject:
   - component: {fileID: 1863707571}
   - component: {fileID: 1863707570}
   m_Layer: 0
-  m_Name: Node_192:168.63_0
+  m_Name: Node_193:168.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85048,11 +84786,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 192
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 193
   gravityDot: {fileID: 660252075}
   type: 0
   trigger: 0
@@ -85289,11 +85025,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 0
   index: 34
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1935803160}
   type: 2
   trigger: 0
@@ -85458,11 +85192,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 1
   strength: 20
   index: 0
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 989912223}
   type: 0
   trigger: 0
@@ -86080,7 +85812,7 @@ GameObject:
   - component: {fileID: 1918441512}
   - component: {fileID: 1918441511}
   m_Layer: 0
-  m_Name: Node_186:165.63_0
+  m_Name: Node_187:165.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86104,11 +85836,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 186
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 187
   gravityDot: {fileID: 460929976}
   type: 0
   trigger: 0
@@ -86411,11 +86141,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 21
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1933403460}
   type: 0
   trigger: 0
@@ -86757,7 +86485,7 @@ GameObject:
   - component: {fileID: 1937942407}
   - component: {fileID: 1937942406}
   m_Layer: 0
-  m_Name: Node_106:110.81_0
+  m_Name: Node_107:110.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86781,11 +86509,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 106
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 107
   gravityDot: {fileID: 304708942}
   type: 0
   trigger: 0
@@ -86840,11 +86566,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
   index: 25
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1168485380}
   type: 1
   trigger: 2
@@ -87123,7 +86847,7 @@ GameObject:
   - component: {fileID: 1948896733}
   - component: {fileID: 1948896732}
   m_Layer: 0
-  m_Name: Node_190:167.63_0
+  m_Name: Node_191:167.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87147,11 +86871,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 190
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 191
   gravityDot: {fileID: 1643902099}
   type: 0
   trigger: 0
@@ -87215,7 +86937,7 @@ GameObject:
   - component: {fileID: 1951191962}
   - component: {fileID: 1951191961}
   m_Layer: 0
-  m_Name: Node_193:169.13_0
+  m_Name: Node_194:169.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87239,11 +86961,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 193
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 194
   gravityDot: {fileID: 1507998894}
   type: 0
   trigger: 0
@@ -87307,7 +87027,7 @@ GameObject:
   - component: {fileID: 1958322947}
   - component: {fileID: 1958322946}
   m_Layer: 0
-  m_Name: Node_144:142.38_0
+  m_Name: Node_145:142.38_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87331,11 +87051,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 144
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 145
   gravityDot: {fileID: 127434155}
   type: 0
   trigger: 0
@@ -87457,7 +87175,7 @@ GameObject:
   - component: {fileID: 1961269609}
   - component: {fileID: 1961269608}
   m_Layer: 0
-  m_Name: Node_147:143.5_0
+  m_Name: Node_148:143.5_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87481,11 +87199,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 147
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 148
   gravityDot: {fileID: 1846827413}
   type: 0
   trigger: 0
@@ -89537,7 +89253,7 @@ GameObject:
   - component: {fileID: 1984051969}
   - component: {fileID: 1984051968}
   m_Layer: 0
-  m_Name: Node_133:134_0
+  m_Name: Node_134:134_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89561,11 +89277,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 133
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 134
   gravityDot: {fileID: 1715340630}
   type: 0
   trigger: 0
@@ -89596,7 +89310,7 @@ GameObject:
   - component: {fileID: 1984600361}
   - component: {fileID: 1984600360}
   m_Layer: 0
-  m_Name: Node_109:116.69_0
+  m_Name: Node_110:116.69_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89620,11 +89334,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 109
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 110
   gravityDot: {fileID: 1394255866}
   type: 0
   trigger: 0
@@ -89903,7 +89615,7 @@ GameObject:
   - component: {fileID: 1995363491}
   - component: {fileID: 1995363490}
   m_Layer: 0
-  m_Name: Node_189:167.13_0
+  m_Name: Node_190:167.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89927,11 +89639,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 189
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 190
   gravityDot: {fileID: 1209000331}
   type: 0
   trigger: 0
@@ -90268,7 +89978,7 @@ GameObject:
   - component: {fileID: 2001181725}
   - component: {fileID: 2001181724}
   m_Layer: 0
-  m_Name: Node_191:168.13_0
+  m_Name: Node_192:168.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90292,11 +90002,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 191
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 192
   gravityDot: {fileID: 88211629}
   type: 0
   trigger: 0
@@ -90442,11 +90150,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
   index: 35
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 453043100}
   type: 1
   trigger: 2
@@ -90477,7 +90183,7 @@ GameObject:
   - component: {fileID: 2004708783}
   - component: {fileID: 2004708782}
   m_Layer: 0
-  m_Name: Node_73:72.25_0
+  m_Name: Node_74:72.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90501,11 +90207,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 73
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 74
   gravityDot: {fileID: 1633799241}
   type: 0
   trigger: 0
@@ -90627,7 +90331,7 @@ GameObject:
   - component: {fileID: 2007068426}
   - component: {fileID: 2007068425}
   m_Layer: 0
-  m_Name: Node_165:155.75_0
+  m_Name: Node_166:155.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90651,11 +90355,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 165
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 166
   gravityDot: {fileID: 1744777682}
   type: 0
   trigger: 0
@@ -90901,7 +90603,7 @@ GameObject:
   - component: {fileID: 2020116007}
   - component: {fileID: 2020116006}
   m_Layer: 0
-  m_Name: Node_92:95.06_0
+  m_Name: Node_93:95.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90925,11 +90627,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 92
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 93
   gravityDot: {fileID: 837726928}
   type: 0
   trigger: 0
@@ -91605,7 +91305,7 @@ GameObject:
   - component: {fileID: 2037611654}
   - component: {fileID: 2037611653}
   m_Layer: 0
-  m_Name: Node_89:92.06_0
+  m_Name: Node_90:92.06_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91629,11 +91329,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 89
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 90
   gravityDot: {fileID: 1324019346}
   type: 0
   trigger: 0
@@ -91697,7 +91395,7 @@ GameObject:
   - component: {fileID: 2049234983}
   - component: {fileID: 2049234982}
   m_Layer: 0
-  m_Name: Node_80:80.25_0
+  m_Name: Node_81:80.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91721,11 +91419,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 80
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 81
   gravityDot: {fileID: 1839217402}
   type: 0
   trigger: 0
@@ -92878,7 +92574,7 @@ GameObject:
   - component: {fileID: 2087118494}
   - component: {fileID: 2087118493}
   m_Layer: 0
-  m_Name: Node_205:172.75_0
+  m_Name: Node_206:172.75_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92902,11 +92598,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 205
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 206
   gravityDot: {fileID: 1027677240}
   type: 0
   trigger: 0
@@ -92937,7 +92631,7 @@ GameObject:
   - component: {fileID: 2088477986}
   - component: {fileID: 2088477985}
   m_Layer: 0
-  m_Name: Node_182:163.63_0
+  m_Name: Node_183:163.63_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92961,11 +92655,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 182
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 183
   gravityDot: {fileID: 1388955013}
   type: 0
   trigger: 0
@@ -93178,7 +92870,7 @@ GameObject:
   - component: {fileID: 2100068867}
   - component: {fileID: 2100068866}
   m_Layer: 0
-  m_Name: Node_209:174.13_0
+  m_Name: Node_210:174.13_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93202,11 +92894,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 209
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 210
   gravityDot: {fileID: 1064644483}
   type: 0
   trigger: 0
@@ -94851,11 +94541,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 29
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 26994743}
   type: 0
   trigger: 0
@@ -94886,7 +94574,7 @@ GameObject:
   - component: {fileID: 2132679194}
   - component: {fileID: 2132679193}
   m_Layer: 0
-  m_Name: Node_104:108.81_0
+  m_Name: Node_105:108.81_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94910,11 +94598,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 104
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 105
   gravityDot: {fileID: 521592754}
   type: 0
   trigger: 0
@@ -94969,11 +94655,9 @@ MonoBehaviour:
   gravity: 0
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
   index: 27
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 438804536}
   type: 0
   trigger: 0
@@ -95119,11 +94803,9 @@ MonoBehaviour:
   gravity: 0
   auto: 1
   visible: 0
+  tapMode: 0
   strength: 0
   index: 12
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
   gravityDot: {fileID: 1385340166}
   type: 1
   trigger: 2
@@ -103439,7 +103121,7 @@ GameObject:
   - component: {fileID: 2144209263}
   - component: {fileID: 2144209262}
   m_Layer: 0
-  m_Name: Node_67:69.25_0
+  m_Name: Node_68:69.25_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103463,11 +103145,9 @@ MonoBehaviour:
   gravity: 2
   auto: 0
   visible: 1
+  tapMode: 0
   strength: 20
-  index: 67
-  segmentTemplateId: 
-  segmentInstanceId: 
-  segmentTemplateNodeIndex: -1
+  index: 68
   gravityDot: {fileID: 31498735}
   type: 6
   trigger: 0
@@ -103528,7 +103208,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 21.78133
+      value: 4.274692
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103654,7 +103334,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 21.78133
+      value: 4.274692
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -103746,9 +103426,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    segmentTemplateId: 
-    segmentInstanceId: 
-    segmentTemplateVfxIndex: -1
+    orthographicSize: 5
   - beat: 39.25
     kind: 0
     durationBeats: 0.5
@@ -103761,9 +103439,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    segmentTemplateId: 
-    segmentInstanceId: 
-    segmentTemplateVfxIndex: -1
+    orthographicSize: 5
   - beat: 28
     kind: 0
     durationBeats: 2
@@ -103776,9 +103452,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    segmentTemplateId: 
-    segmentInstanceId: 
-    segmentTemplateVfxIndex: -1
+    orthographicSize: 5
   - beat: 1
     kind: 1
     durationBeats: 1
@@ -103791,9 +103465,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    segmentTemplateId: 
-    segmentInstanceId: 
-    segmentTemplateVfxIndex: -1
+    orthographicSize: 5
   - beat: 1
     kind: 2
     durationBeats: 0
@@ -103806,11 +103478,7 @@ MonoBehaviour:
     rotationAngle: 180
     counterClockwise: 0
     rotationDuration: 3
-    segmentTemplateId: 
-    segmentInstanceId: 
-    segmentTemplateVfxIndex: -1
-  rhythmSegments: []
-  segmentTemplates: []
+    orthographicSize: 5
   nodeDataVersion: 2
 --- !u!114 &3966886579063229550
 MonoBehaviour:
@@ -103953,6 +103621,7 @@ Transform:
   - {fileID: 547563941}
   - {fileID: 1751547361}
   - {fileID: 1430154926}
+  - {fileID: 1444209970}
   - {fileID: 1831121975}
   - {fileID: 508800783}
   - {fileID: 1301552887}

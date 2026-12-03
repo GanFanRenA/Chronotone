@@ -19,6 +19,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 1
     strength: 20
     position: {x: 16.5, y: 0.4795}
     deltaX: 16
@@ -31,6 +32,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 32.5, y: 2.468271}
     deltaX: 16
@@ -43,6 +45,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 40.5, y: 4.475295}
     deltaX: 8
@@ -55,6 +58,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 48.5, y: 6.475295}
     deltaX: 8
@@ -67,6 +71,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 56.5, y: 3.4794998}
     deltaX: 8
@@ -79,6 +84,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 72.5, y: 9.520499}
     deltaX: 16
@@ -91,6 +97,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 80.5, y: 11.520499}
     deltaX: 8
@@ -103,6 +110,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 88.5, y: 9.479501}
     deltaX: 8
@@ -115,6 +123,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 96.5, y: 10.479501}
     deltaX: 8
@@ -127,6 +136,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 104.5, y: 11.4795}
     deltaX: 8
@@ -139,6 +149,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 112.5, y: 9.479501}
     deltaX: 8
@@ -151,6 +162,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 120.5, y: 10.479501}
     deltaX: 8
@@ -163,6 +175,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 136.5, y: -1.5205002}
     deltaX: 16
@@ -175,6 +188,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 144.5, y: -1.5205002}
     deltaX: 8
@@ -187,6 +201,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 152.5, y: 0.47529432}
     deltaX: 8
@@ -199,6 +214,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 164.5, y: 1.4599736}
     deltaX: 12
@@ -211,6 +227,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 168.5, y: 2.1600873}
     deltaX: 4
@@ -223,6 +240,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 184.5, y: 0.46679333}
     deltaX: 16
@@ -235,6 +253,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 192.5, y: 1.4733028}
     deltaX: 8
@@ -247,6 +266,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 196.5, y: 1.4660367}
     deltaX: 4
@@ -259,6 +279,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 200.5, y: 8.520499}
     deltaX: 4
@@ -271,6 +292,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 216.5, y: 6.4795}
     deltaX: 16
@@ -283,6 +305,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 232.5, y: 8.469452}
     deltaX: 16
@@ -295,6 +318,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 248.5, y: 10.466595}
     deltaX: 16
@@ -307,6 +331,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 264.5, y: 12.475294}
     deltaX: 16
@@ -319,6 +344,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 272.5, y: 14.46674}
     deltaX: 8
@@ -331,6 +357,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 280.5, y: 14.46674}
     deltaX: 8
@@ -343,6 +370,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 295.5, y: 15.4795}
     deltaX: 15
@@ -355,6 +383,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 303.5, y: 14.469042}
     deltaX: 8
@@ -367,6 +396,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 307.5, y: 15.004431}
     deltaX: 4
@@ -379,6 +409,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 312.5, y: 13.196431}
     deltaX: 5
@@ -391,6 +422,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 323.5, y: 19.5205}
     deltaX: 11
@@ -403,6 +435,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 327.5, y: 19.602697}
     deltaX: 4
@@ -415,6 +448,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 334.5, y: 17.5205}
     deltaX: 7
@@ -427,6 +461,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 342.5, y: 17.542849}
     deltaX: 8
@@ -439,6 +474,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 344.5, y: 15.50074}
     deltaX: 2
@@ -451,6 +487,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 350.5, y: 9.479501}
     deltaX: 6
@@ -463,6 +500,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 353.5, y: 11.511171}
     deltaX: 3
@@ -475,6 +513,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 356.5, y: 13.4902115}
     deltaX: 3
@@ -487,6 +526,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 366.5, y: 11.479501}
     deltaX: 10
@@ -499,6 +539,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 374.5, y: 13.475294}
     deltaX: 8
@@ -511,6 +552,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 382.5, y: 15.475291}
     deltaX: 8
@@ -523,6 +565,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 15
     position: {x: 390.5, y: 15.417286}
     deltaX: 8
@@ -535,6 +578,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 392.5, y: 20.54228}
     deltaX: 2
@@ -543,13 +587,27 @@ MonoBehaviour:
     migrated: 1
   - beat: 49.25
     order: 0
-    action: 1
+    action: 4
     gravity: 2
     auto: 0
     visible: 1
-    strength: 20
+    tapMode: 1
+    strength: 25
     position: {x: 394.5, y: 18.743013}
     deltaX: 2
+    type: 0
+    trigger: 0
+    migrated: 1
+  - beat: 50
+    order: 0
+    action: 0
+    gravity: 0
+    auto: 1
+    visible: 0
+    tapMode: 0
+    strength: 40
+    position: {x: 400.5, y: 24.976114}
+    deltaX: 6
     type: 0
     trigger: 0
     migrated: 1
@@ -559,9 +617,10 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 440.5, y: 14.193023}
-    deltaX: 46
+    deltaX: 40
     type: 0
     trigger: 0
     migrated: 1
@@ -571,6 +630,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 461.5, y: 8.4795}
     deltaX: 21
@@ -583,6 +643,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 469.5, y: 9.479501}
     deltaX: 8
@@ -595,6 +656,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 476.5, y: 6.4795}
     deltaX: 7
@@ -607,6 +669,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 484.5, y: 11.520499}
     deltaX: 8
@@ -619,6 +682,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 492.5, y: 11.521657}
     deltaX: 8
@@ -631,6 +695,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 493.5, y: 9.952239}
     deltaX: 1
@@ -643,6 +708,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 494.5, y: 11.271325}
     deltaX: 1
@@ -655,6 +721,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 60
     position: {x: 500.5, y: 10.520499}
     deltaX: 6
@@ -667,6 +734,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 508.5, y: 5.7427235}
     deltaX: 8
@@ -679,6 +747,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 10
     position: {x: 509.5, y: 7.2775946}
     deltaX: 1
@@ -691,6 +760,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 510.5, y: 8.821467}
     deltaX: 1
@@ -703,6 +773,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 511.5, y: 7.382034}
     deltaX: 1
@@ -715,6 +786,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 516.5, y: 7.4795}
     deltaX: 5
@@ -727,6 +799,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 520.5, y: 8.145317}
     deltaX: 4
@@ -739,6 +812,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 524.5, y: 8.541233}
     deltaX: 4
@@ -751,6 +825,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 528.5, y: 8.985693}
     deltaX: 4
@@ -763,6 +838,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 532.5, y: 9.479501}
     deltaX: 4
@@ -775,6 +851,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 60
     position: {x: 539.5, y: 4.4678607}
     deltaX: 7
@@ -787,6 +864,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 547.5, y: 11.186347}
     deltaX: 8
@@ -799,6 +877,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 2
     position: {x: 549.75, y: 13.417453}
     deltaX: 2.25
@@ -811,6 +890,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 552, y: 10.240264}
     deltaX: 2.25
@@ -823,6 +903,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 554.5, y: 12.070013}
     deltaX: 2.5
@@ -835,6 +916,7 @@ MonoBehaviour:
     gravity: 2
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 563.5, y: 13.546643}
     deltaX: 9
@@ -847,6 +929,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 568.5, y: 11.479501}
     deltaX: 5
@@ -859,6 +942,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 569.5, y: 13.057665}
     deltaX: 1
@@ -871,6 +955,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 570.5, y: 14.63846}
     deltaX: 1
@@ -883,6 +968,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 575.5, y: 12.870288}
     deltaX: 5
@@ -895,6 +981,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 578.5, y: 14.293703}
     deltaX: 3
@@ -907,6 +994,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 584.5, y: 9.447204}
     deltaX: 6
@@ -919,6 +1007,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 602.5, y: 6.4795}
     deltaX: 18
@@ -931,6 +1020,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 610.5, y: 7.4172854}
     deltaX: 8
@@ -943,6 +1033,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 618.5, y: 7.4172854}
     deltaX: 8
@@ -955,6 +1046,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 626.5, y: 7.675235}
     deltaX: 8
@@ -967,6 +1059,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 634.5, y: 5.871895}
     deltaX: 8
@@ -979,6 +1072,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 642.5, y: 4.748299}
     deltaX: 8
@@ -991,6 +1085,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 672.5, y: 1.4795}
     deltaX: 30
@@ -1003,6 +1098,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 681, y: 0.42910242}
     deltaX: 8.5
@@ -1015,6 +1111,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 689, y: 2.4537592}
     deltaX: 8
@@ -1027,6 +1124,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 697, y: 4.475295}
     deltaX: 8
@@ -1039,6 +1137,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 705, y: 6.4753485}
     deltaX: 8
@@ -1051,6 +1150,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 713, y: 8.475294}
     deltaX: 8
@@ -1063,6 +1163,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 721, y: 10.479501}
     deltaX: 8
@@ -1075,6 +1176,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 729, y: 12.466649}
     deltaX: 8
@@ -1087,6 +1189,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 737, y: 14.452591}
     deltaX: 8
@@ -1099,6 +1202,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 745, y: 0.16904682}
     deltaX: 8
@@ -1111,6 +1215,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 753, y: -14.691313}
     deltaX: 8
@@ -1123,6 +1228,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 761, y: -29.559214}
     deltaX: 8
@@ -1135,6 +1241,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 769, y: -44.418526}
     deltaX: 8
@@ -1147,6 +1254,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 777, y: -59.28748}
     deltaX: 8
@@ -1159,6 +1267,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 0
+    tapMode: 0
     strength: 0
     position: {x: 785.5, y: -74.14534}
     deltaX: 8.5
@@ -1171,6 +1280,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 793.5, y: -151.80559}
     deltaX: 8
@@ -1183,6 +1293,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 807, y: -219.26376}
     deltaX: 13.5
@@ -1195,6 +1306,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 815, y: -234.26471}
     deltaX: 8
@@ -1207,6 +1319,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 823, y: -249.13364}
     deltaX: 8
@@ -1219,6 +1332,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 831, y: -263.99152}
     deltaX: 8
@@ -1231,6 +1345,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 839, y: -278.8623}
     deltaX: 8
@@ -1243,6 +1358,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 847, y: -293.71832}
     deltaX: 8
@@ -1255,6 +1371,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 863, y: -385.43076}
     deltaX: 16
@@ -1267,6 +1384,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 871, y: -401.42453}
     deltaX: 8
@@ -1279,6 +1397,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 879, y: -416.27805}
     deltaX: 8
@@ -1291,6 +1410,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 887, y: -431.15277}
     deltaX: 8
@@ -1303,6 +1423,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 902.5, y: -523.4159}
     deltaX: 15.5
@@ -1315,6 +1436,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 919.5, y: -616.186}
     deltaX: 17
@@ -1327,6 +1449,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 934, y: -708.956}
     deltaX: 14.5
@@ -1339,6 +1462,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 944.5, y: -730.7113}
     deltaX: 10.5
@@ -1351,6 +1475,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 949, y: -788.623}
     deltaX: 4.5
@@ -1363,6 +1488,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 957.5, y: -804.7116}
     deltaX: 8.5
@@ -1375,6 +1501,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 965.5, y: -814.3442}
     deltaX: 8
@@ -1387,6 +1514,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 969, y: -814.1266}
     deltaX: 3.5
@@ -1399,6 +1527,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 973, y: -813.6781}
     deltaX: 4
@@ -1411,6 +1540,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 981.5, y: -827.8569}
     deltaX: 8.5
@@ -1423,6 +1553,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 989.5, y: -842.7046}
     deltaX: 8
@@ -1435,6 +1566,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 992.5, y: -841.81335}
     deltaX: 3
@@ -1447,6 +1579,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1001.5, y: -887.934}
     deltaX: 9
@@ -1459,6 +1592,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1005.5, y: -888.6065}
     deltaX: 4
@@ -1471,6 +1605,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1019.5, y: -955.9119}
     deltaX: 14
@@ -1483,6 +1618,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1021.5, y: -955.82104}
     deltaX: 2
@@ -1495,6 +1631,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1029.5, y: -970.58826}
     deltaX: 8
@@ -1507,6 +1644,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1037.5, y: -985.4561}
     deltaX: 8
@@ -1519,6 +1657,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1045.5, y: -1000.3154}
     deltaX: 8
@@ -1531,6 +1670,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1048.5, y: -999.09906}
     deltaX: 3
@@ -1543,6 +1683,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1051.5, y: -997.2759}
     deltaX: 3
@@ -1555,6 +1696,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1060.5, y: -1018.38196}
     deltaX: 9
@@ -1567,6 +1709,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1063.5, y: -1016.7057}
     deltaX: 3
@@ -1579,6 +1722,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1066.5, y: -1014.91003}
     deltaX: 3
@@ -1591,6 +1735,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1067.5, y: -1013.49945}
     deltaX: 1
@@ -1603,6 +1748,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1068.5, y: -1011.91003}
     deltaX: 1
@@ -1615,6 +1761,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1072.5, y: -1011.1146}
     deltaX: 4
@@ -1627,6 +1774,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 1076.5, y: -1010.6719}
     deltaX: 4
@@ -1639,6 +1787,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1084.5, y: -1055.7373}
     deltaX: 8
@@ -1651,6 +1800,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1092.5, y: -1071.0938}
     deltaX: 8
@@ -1663,6 +1813,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1100.5, y: -1085.9498}
     deltaX: 8
@@ -1675,6 +1826,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1108.5, y: -1100.8221}
     deltaX: 8
@@ -1687,6 +1839,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1112.5, y: -1100.5546}
     deltaX: 4
@@ -1699,6 +1852,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1116.5, y: -1100.106}
     deltaX: 4
@@ -1711,6 +1865,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 1120.5, y: -1099.6589}
     deltaX: 4
@@ -1723,6 +1878,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1128.5, y: -1144.9159}
     deltaX: 8
@@ -1735,6 +1891,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1132.5, y: -1145.2745}
     deltaX: 4
@@ -1747,6 +1904,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1139.5, y: -1154.388}
     deltaX: 7
@@ -1759,6 +1917,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1141.5, y: -1152.8964}
     deltaX: 2
@@ -1771,6 +1930,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1143.5, y: -1150.7034}
     deltaX: 2
@@ -1783,6 +1943,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1148.5, y: -1152.5795}
     deltaX: 5
@@ -1795,6 +1956,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1155.5, y: -1161.8435}
     deltaX: 7
@@ -1807,6 +1969,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1163.5, y: -1176.5535}
     deltaX: 8
@@ -1819,6 +1982,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1171.5, y: -1191.4055}
     deltaX: 8
@@ -1831,6 +1995,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1177.5, y: -1196.97}
     deltaX: 6
@@ -1843,6 +2008,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1179.5, y: -1194.9565}
     deltaX: 2
@@ -1855,6 +2021,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1187.5, y: -1209.3925}
     deltaX: 8
@@ -1867,6 +2034,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 1192.5, y: -1211.8033}
     deltaX: 5
@@ -1879,6 +2047,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1202.5, y: -1287.8384}
     deltaX: 10
@@ -1891,6 +2060,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1210.5, y: -1303.1816}
     deltaX: 8
@@ -1903,6 +2073,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1218.5, y: -1318.0598}
     deltaX: 8
@@ -1915,6 +2086,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1222.5, y: -1317.9135}
     deltaX: 4
@@ -1927,6 +2099,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1226.5, y: -1317.465}
     deltaX: 4
@@ -1939,6 +2112,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1228.5, y: -1315.6235}
     deltaX: 2
@@ -1951,6 +2125,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1230.5, y: -1313.4264}
     deltaX: 2
@@ -1963,6 +2138,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1238.5, y: -1328.0535}
     deltaX: 8
@@ -1975,6 +2151,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1241.5, y: -1326.9183}
     deltaX: 3
@@ -1987,6 +2164,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1244.5, y: -1325.0952}
     deltaX: 3
@@ -1999,6 +2177,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1246.5, y: -1322.9222}
     deltaX: 2
@@ -2011,6 +2190,7 @@ MonoBehaviour:
     gravity: 0
     auto: 1
     visible: 1
+    tapMode: 0
     strength: 0
     position: {x: 1248.5, y: -1320.7279}
     deltaX: 2
@@ -2023,6 +2203,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1258.5, y: -1368.3865}
     deltaX: 10
@@ -2035,6 +2216,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1261.5, y: -1366.6383}
     deltaX: 3
@@ -2047,6 +2229,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1263.5, y: -1364.5914}
     deltaX: 2
@@ -2059,6 +2242,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1269.5, y: -1369.2015}
     deltaX: 6
@@ -2071,6 +2255,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1272.5, y: -1367.5177}
     deltaX: 3
@@ -2083,6 +2268,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1273.5, y: -1366.2983}
     deltaX: 1
@@ -2095,6 +2281,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1277.5, y: -1365.5555}
     deltaX: 4
@@ -2107,6 +2294,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1281.5, y: -1365.1084}
     deltaX: 4
@@ -2119,6 +2307,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1285.5, y: -1364.6586}
     deltaX: 4
@@ -2131,6 +2320,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1289.5, y: -1364.2098}
     deltaX: 4
@@ -2143,6 +2333,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1290.5, y: -1362.9277}
     deltaX: 1
@@ -2155,6 +2346,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1293.5, y: -1361.0636}
     deltaX: 3
@@ -2167,6 +2359,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1297.5, y: -1360.4806}
     deltaX: 4
@@ -2179,6 +2372,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1301.5, y: -1360.0293}
     deltaX: 4
@@ -2191,6 +2385,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1305.5, y: -1359.5808}
     deltaX: 4
@@ -2203,6 +2398,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1309.5, y: -1359.1323}
     deltaX: 4
@@ -2215,6 +2411,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1313.5, y: -1358.6881}
     deltaX: 4
@@ -2227,6 +2424,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1317.5, y: -1358.2354}
     deltaX: 4
@@ -2239,6 +2437,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1321.5, y: -1357.7869}
     deltaX: 4
@@ -2251,6 +2450,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1325.5, y: -1357.3384}
     deltaX: 4
@@ -2263,6 +2463,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1329.5, y: -1356.8956}
     deltaX: 4
@@ -2275,6 +2476,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1333.5, y: -1356.4414}
     deltaX: 4
@@ -2287,6 +2489,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1337.5, y: -1355.9927}
     deltaX: 4
@@ -2299,6 +2502,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1341.5, y: -1355.5442}
     deltaX: 4
@@ -2311,6 +2515,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1345.5, y: -1355.1029}
     deltaX: 4
@@ -2323,6 +2528,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1349.5, y: -1354.6472}
     deltaX: 4
@@ -2335,6 +2541,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1353.5, y: -1354.1987}
     deltaX: 4
@@ -2347,6 +2554,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1357.5, y: -1353.7502}
     deltaX: 4
@@ -2359,6 +2567,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1361.5, y: -1353.3103}
     deltaX: 4
@@ -2371,6 +2580,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1365.5, y: -1352.8533}
     deltaX: 4
@@ -2383,6 +2593,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1367.5, y: -1350.8492}
     deltaX: 2
@@ -2395,6 +2606,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1369.5, y: -1348.6549}
     deltaX: 2
@@ -2407,6 +2619,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1371.5, y: -1346.4607}
     deltaX: 2
@@ -2419,6 +2632,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1372.5, y: -1345.0417}
     deltaX: 1
@@ -2431,6 +2645,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1373.5, y: -1343.4404}
     deltaX: 1
@@ -2443,6 +2658,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1376.5, y: -1341.6113}
     deltaX: 3
@@ -2455,6 +2671,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1380.5, y: -1341.04}
     deltaX: 4
@@ -2467,6 +2684,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1381.5, y: -1340.0043}
     deltaX: 1
@@ -2479,6 +2697,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1382.5, y: -1338.4031}
     deltaX: 1
@@ -2491,6 +2710,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1383.5, y: -1336.8121}
     deltaX: 1
@@ -2503,6 +2723,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1385.5, y: -1334.5023}
     deltaX: 2
@@ -2515,6 +2736,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1389.5, y: -1333.7546}
     deltaX: 4
@@ -2527,6 +2749,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1393.5, y: -1333.3033}
     deltaX: 4
@@ -2539,6 +2762,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1407.5, y: -1400.062}
     deltaX: 14
@@ -2551,6 +2775,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1415.5, y: -1415.2008}
     deltaX: 8
@@ -2563,6 +2788,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1423.5, y: -1430.0745}
     deltaX: 8
@@ -2575,6 +2801,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1431.5, y: -1444.9272}
     deltaX: 8
@@ -2587,6 +2814,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1439.5, y: -1459.8025}
     deltaX: 8
@@ -2599,6 +2827,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1440.5, y: -1458.6414}
     deltaX: 1
@@ -2611,6 +2840,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1441.5, y: -1457.0707}
     deltaX: 1
@@ -2623,6 +2853,7 @@ MonoBehaviour:
     gravity: 0
     auto: 0
     visible: 1
+    tapMode: 0
     strength: 20
     position: {x: 1455.5, y: -1523.3252}
     deltaX: 14
@@ -3415,2163 +3646,2163 @@ MonoBehaviour:
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 2.0399991124868393
-    position: {x: 19.539991, y: 2.343356}
+    position: {x: 19.539991, y: 2.560214}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.059999104589224
+    position: {x: 19.726658, y: 2.52686}
+    verticalSpeed: -1.6676993
+    angle: -4.799988
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.0799990966916084
+    position: {x: 19.913326, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.099999088793993
+    position: {x: 20.099993, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.1199990808963776
+    position: {x: 20.28666, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.139999072998762
+    position: {x: 20.473326, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.1599990651011467
+    position: {x: 20.659992, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.1799990572035313
+    position: {x: 20.846659, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.199999049305916
+    position: {x: 21.033325, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.2199990414083004
+    position: {x: 21.219992, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.239999033510685
+    position: {x: 21.406658, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.2599990256130695
+    position: {x: 21.593325, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.279999017715454
+    position: {x: 21.779991, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.2999990098178387
+    position: {x: 21.966658, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.3199990019202232
+    position: {x: 22.153324, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.339998994022608
+    position: {x: 22.33999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.3599989861249924
+    position: {x: 22.526657, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.379998978227377
+    position: {x: 22.713324, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.3999989703297615
+    position: {x: 22.89999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.419998962432146
+    position: {x: 23.086657, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.4399989545345306
+    position: {x: 23.273323, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.459998946636915
+    position: {x: 23.45999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.4799989387392998
+    position: {x: 23.646656, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.4999989308416843
+    position: {x: 23.833324, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.519998922944069
+    position: {x: 24.01999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.5399989150464535
+    position: {x: 24.206657, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.559998907148838
+    position: {x: 24.393324, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.5799988992512226
+    position: {x: 24.57999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.599998891353607
+    position: {x: 24.766657, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.6199988834559917
+    position: {x: 24.953323, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.6399988755583763
+    position: {x: 25.13999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.659998867660761
+    position: {x: 25.326656, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.6799988597631454
+    position: {x: 25.513323, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.69999885186553
+    position: {x: 25.69999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.7199988439679146
+    position: {x: 25.886656, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.739998836070299
+    position: {x: 26.073322, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.7599988281726837
+    position: {x: 26.259989, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.7799988202750683
+    position: {x: 26.446655, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.799998812377453
+    position: {x: 26.633322, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.8199988044798374
+    position: {x: 26.819988, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.839998796582222
+    position: {x: 27.006655, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.8599987886846066
+    position: {x: 27.193321, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.879998780786991
+    position: {x: 27.379988, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.8999987728893757
+    position: {x: 27.566654, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.9199987649917603
+    position: {x: 27.75332, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.939998757094145
+    position: {x: 27.93999, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.9599987491965294
+    position: {x: 28.126656, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.979998741298914
+    position: {x: 28.313322, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 2.9999987334012985
+    position: {x: 28.499989, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.019998725503683
+    position: {x: 28.686655, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.0399987176060677
+    position: {x: 28.873322, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.0599987097084522
+    position: {x: 29.059988, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.079998701810837
+    position: {x: 29.246655, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.0999986939132214
+    position: {x: 29.433321, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.119998686015606
+    position: {x: 29.619987, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.1399986781179905
+    position: {x: 29.806654, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.159998670220375
+    position: {x: 29.99332, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.1799986623227596
+    position: {x: 30.179987, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.199998654425144
+    position: {x: 30.366653, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.2199986465275288
+    position: {x: 30.55332, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.2399986386299133
+    position: {x: 30.739986, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.259998630732298
+    position: {x: 30.926653, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.2799986228346825
+    position: {x: 31.11332, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.299998614937067
+    position: {x: 31.299986, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.3199986070394516
+    position: {x: 31.486652, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.339998599141836
+    position: {x: 31.673319, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.3599985912442207
+    position: {x: 31.859987, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.3799985833466053
+    position: {x: 32.046654, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.39999857544899
+    position: {x: 32.233322, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.4199985675513744
+    position: {x: 32.419987, y: 2.4666486}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.439998559653759
+    position: {x: 32.606655, y: 2.4666486}
+    verticalSpeed: 20
+    angle: 0
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.4599985517561436
+    position: {x: 32.79332, y: 2.8332944}
+    verticalSpeed: 18.3323
+    angle: -4.799988
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.479998543858528
+    position: {x: 32.97999, y: 3.1665864}
+    verticalSpeed: 16.6646
+    angle: -9.599976
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.4999985359609127
+    position: {x: 33.166653, y: 3.4665244}
+    verticalSpeed: 14.996901
+    angle: -14.399963
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.5199985280632973
+    position: {x: 33.35332, y: 3.7331083}
+    verticalSpeed: 13.329201
+    angle: -19.199951
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.539998520165682
+    position: {x: 33.539986, y: 3.9663382}
+    verticalSpeed: 11.661501
+    angle: -23.999939
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.5599985122680664
+    position: {x: 33.726654, y: 4.166214}
+    verticalSpeed: 9.993801
+    angle: -28.799927
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.579998504370451
+    position: {x: 33.91332, y: 4.332736}
+    verticalSpeed: 8.326101
+    angle: -33.599915
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.5999984964728355
+    position: {x: 34.099987, y: 4.465904}
+    verticalSpeed: 6.658402
+    angle: -38.399902
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.61999848857522
+    position: {x: 34.28665, y: 4.565718}
+    verticalSpeed: 4.9907026
+    angle: -43.19989
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.6399984806776047
+    position: {x: 34.47332, y: 4.6321783}
+    verticalSpeed: 3.3230033
+    angle: -47.999878
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.6599984727799892
+    position: {x: 34.659985, y: 4.665284}
+    verticalSpeed: 1.655304
+    angle: -52.799866
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.679998464882374
+    position: {x: 34.846653, y: 4.665036}
+    verticalSpeed: -0.012395429
+    angle: -57.599854
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.6999984569847584
+    position: {x: 35.033318, y: 4.6314344}
+    verticalSpeed: -1.6800948
+    angle: -62.39984
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.719998449087143
+    position: {x: 35.219986, y: 4.5644784}
+    verticalSpeed: -3.3477943
+    angle: -67.19983
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.7399984411895275
+    position: {x: 35.40665, y: 4.4641685}
+    verticalSpeed: -5.015494
+    angle: -71.99982
+    grounded: 0
+    gravityInverted: 0
+    gravityAccelerationY: -83.385
+  - time: 3.759998433291912
+    position: {x: 35.59332, y: 4.330505}
     verticalSpeed: -6.683193
     angle: -76.799805
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.059999104589224
-    position: {x: 19.726658, y: 2.1763382}
+  - time: 3.7799984253942966
+    position: {x: 35.779987, y: 4.163487}
     verticalSpeed: -8.350893
     angle: -81.59979
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.0799990966916084
-    position: {x: 19.913326, y: 1.9759665}
+  - time: 3.799998417496681
+    position: {x: 35.966652, y: 3.9631152}
     verticalSpeed: -10.018593
     angle: -86.39978
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.099999088793993
-    position: {x: 20.099993, y: 1.7422407}
+  - time: 3.819998409599066
+    position: {x: 36.15332, y: 3.7293894}
     verticalSpeed: -11.686293
     angle: -91.19977
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.1199990808963776
-    position: {x: 20.28666, y: 1.475161}
+  - time: 3.8399984017014503
+    position: {x: 36.339985, y: 3.4623096}
     verticalSpeed: -13.353992
     angle: -95.999756
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.139999072998762
-    position: {x: 20.28666, y: 1.1747272}
+  - time: 3.859998393803835
+    position: {x: 36.339985, y: 3.161876}
     verticalSpeed: -15.021692
     angle: -100.79974
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.1599990651011467
-    position: {x: 20.28666, y: 0.8409395}
+  - time: 3.8799983859062195
+    position: {x: 36.339985, y: 2.8280883}
     verticalSpeed: -16.689392
     angle: -105.59973
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.1799990572035313
-    position: {x: 20.28666, y: 0.47379783}
+  - time: 3.899998378008604
+    position: {x: 36.339985, y: 2.4609466}
     verticalSpeed: -18.357092
     angle: -110.39972
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.199999049305916
-    position: {x: 21.033325, y: 0.07330215}
+  - time: 3.9199983701109886
+    position: {x: 37.08665, y: 2.0604508}
     verticalSpeed: -20.024792
     angle: -115.19971
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.2199990414083004
-    position: {x: 21.219992, y: -0.3605475}
+  - time: 3.939998362213373
+    position: {x: 37.27332, y: 1.6266011}
     verticalSpeed: -21.692492
     angle: -119.999695
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.239999033510685
-    position: {x: 21.406658, y: -0.82775116}
+  - time: 3.9599983543157578
+    position: {x: 37.459984, y: 1.1593975}
     verticalSpeed: -23.360191
     angle: -124.79968
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.2599990256130695
-    position: {x: 21.593325, y: -1.3283088}
+  - time: 3.9799983464181423
+    position: {x: 37.646652, y: 0.6588399}
     verticalSpeed: -25.027891
     angle: -129.59969
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.279999017715454
-    position: {x: 21.779991, y: -1.8622204}
+  - time: 3.999998338520527
+    position: {x: 37.83332, y: 0.124928296}
     verticalSpeed: -26.695591
     angle: -134.39969
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.2999990098178387
-    position: {x: 21.966658, y: -2.429486}
+  - time: 4.0199983306229115
+    position: {x: 38.01999, y: -0.44233727}
     verticalSpeed: -28.36329
     angle: -139.19969
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.3199990019202232
-    position: {x: 22.153324, y: -3.0301056}
+  - time: 4.039998322725296
+    position: {x: 38.206654, y: -1.0429568}
     verticalSpeed: -30.03099
     angle: -143.9997
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.339998994022608
-    position: {x: 22.33999, y: -3.6640792}
+  - time: 4.059998314827681
+    position: {x: 38.39332, y: -1.6769304}
     verticalSpeed: -31.69869
     angle: -148.7997
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.3599989861249924
-    position: {x: 22.526657, y: -4.3314066}
+  - time: 4.079998306930065
+    position: {x: 38.579987, y: -2.3442578}
     verticalSpeed: -33.36639
     angle: -153.5997
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.379998978227377
-    position: {x: 22.713324, y: -5.0320883}
+  - time: 4.09999829903245
+    position: {x: 38.766655, y: -3.0449393}
     verticalSpeed: -35.03409
     angle: -158.3997
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.3999989703297615
-    position: {x: 22.89999, y: -5.766124}
+  - time: 4.119998291134834
+    position: {x: 38.95332, y: -3.7789748}
     verticalSpeed: -36.701786
     angle: -163.1997
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.419998962432146
-    position: {x: 23.086657, y: -6.533513}
+  - time: 4.139998283237219
+    position: {x: 39.139988, y: -4.5463643}
     verticalSpeed: -38.369484
     angle: -167.99971
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.4399989545345306
-    position: {x: 23.273323, y: -7.334256}
+  - time: 4.159998275339603
+    position: {x: 39.326653, y: -5.347108}
     verticalSpeed: -40.03718
     angle: -172.79971
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.459998946636915
-    position: {x: 23.45999, y: -8.168353}
+  - time: 4.179998267441988
+    position: {x: 39.51332, y: -6.1812053}
     verticalSpeed: -41.70488
     angle: -177.59972
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.4799989387392998
-    position: {x: 23.646656, y: -9.035805}
+  - time: 4.199998259544373
+    position: {x: 39.699986, y: -7.0486565}
     verticalSpeed: -43.372578
     angle: 177.60028
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.4999989308416843
-    position: {x: 23.833324, y: -9.93661}
+  - time: 4.219998251646757
+    position: {x: 39.886654, y: -7.9494615}
     verticalSpeed: -45.040276
     angle: 172.80028
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.519998922944069
-    position: {x: 24.01999, y: -10.8707695}
+  - time: 4.239998243749142
+    position: {x: 40.07332, y: -8.88362}
     verticalSpeed: -46.707973
     angle: 168.00027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.5399989150464535
-    position: {x: 24.206657, y: -11.838283}
+  - time: 4.259998235851526
+    position: {x: 40.259987, y: -9.851133}
     verticalSpeed: -48.37567
     angle: 163.20027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.559998907148838
-    position: {x: 24.393324, y: -12.839149}
+  - time: 4.279998227953911
+    position: {x: 40.44665, y: -10.852}
     verticalSpeed: -50.04337
     angle: 158.40027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.5799988992512226
-    position: {x: 24.57999, y: -13.87337}
-    verticalSpeed: -51.711067
+  - time: 4.299998220056295
+    position: {x: 40.63332, y: -11.886221}
+    verticalSpeed: 20
     angle: 153.60027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.599998891353607
-    position: {x: 24.766657, y: -14.940945}
-    verticalSpeed: -53.378765
+  - time: 4.31999821215868
+    position: {x: 40.819984, y: -11.519575}
+    verticalSpeed: 18.3323
     angle: 148.80026
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.6199988834559917
-    position: {x: 24.953323, y: -16.041874}
-    verticalSpeed: -55.046463
+  - time: 4.3399982042610645
+    position: {x: 41.006653, y: -11.186283}
+    verticalSpeed: 16.6646
     angle: 144.00026
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.6399988755583763
-    position: {x: 25.13999, y: -17.176157}
-    verticalSpeed: -56.71416
+  - time: 4.359998196363449
+    position: {x: 41.193317, y: -10.886345}
+    verticalSpeed: 14.996901
     angle: 139.20026
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.659998867660761
-    position: {x: 25.326656, y: -18.343794}
-    verticalSpeed: -58.38186
+  - time: 4.379998188465834
+    position: {x: 41.379986, y: -10.6197605}
+    verticalSpeed: 13.329201
     angle: 134.40025
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.6799988597631454
-    position: {x: 25.513323, y: -19.544785}
-    verticalSpeed: -60.049557
+  - time: 4.399998180568218
+    position: {x: 41.56665, y: -10.386531}
+    verticalSpeed: 11.661501
     angle: 129.60025
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.69999885186553
-    position: {x: 25.69999, y: -20.779129}
-    verticalSpeed: -61.717255
+  - time: 4.419998172670603
+    position: {x: 41.75332, y: -10.186655}
+    verticalSpeed: 9.993801
     angle: 124.800255
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.7199988439679146
-    position: {x: 25.886656, y: -22.046827}
-    verticalSpeed: -63.384953
+  - time: 4.439998164772987
+    position: {x: 41.939983, y: -10.020133}
+    verticalSpeed: 8.326101
     angle: 120.00026
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.739998836070299
-    position: {x: 26.073322, y: -23.34788}
-    verticalSpeed: -65.05265
+  - time: 4.459998156875372
+    position: {x: 42.12665, y: -9.886965}
+    verticalSpeed: 6.658402
     angle: 115.200264
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.7599988281726837
-    position: {x: 26.259989, y: -24.682285}
-    verticalSpeed: -66.72035
+  - time: 4.4799981489777565
+    position: {x: 42.313316, y: -9.78715}
+    verticalSpeed: 4.9907026
     angle: 110.40027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.7799988202750683
-    position: {x: 26.446655, y: -26.050045}
-    verticalSpeed: -68.388054
+  - time: 4.499998141080141
+    position: {x: 42.499985, y: -9.720691}
+    verticalSpeed: 3.3230033
     angle: 105.60027
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.799998812377453
-    position: {x: 26.633322, y: -27.45116}
-    verticalSpeed: -70.055756
+  - time: 4.519998133182526
+    position: {x: 42.68665, y: -9.687585}
+    verticalSpeed: 1.655304
     angle: 100.80028
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.8199988044798374
-    position: {x: 26.819988, y: -28.88563}
-    verticalSpeed: -71.72346
+  - time: 4.53999812528491
+    position: {x: 42.873318, y: -9.687833}
+    verticalSpeed: -0.012395429
     angle: 96.00028
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.839998796582222
-    position: {x: 27.006655, y: -30.353453}
-    verticalSpeed: -73.39116
+  - time: 4.559998117387295
+    position: {x: 43.059982, y: -9.721435}
+    verticalSpeed: -1.6800948
     angle: 91.20029
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.8599987886846066
-    position: {x: 27.193321, y: -31.85463}
-    verticalSpeed: -75.05886
+  - time: 4.579998109489679
+    position: {x: 43.24665, y: -9.78839}
+    verticalSpeed: -3.3477943
     angle: 86.40029
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.879998780786991
-    position: {x: 27.379988, y: -33.38916}
-    verticalSpeed: -76.72656
+  - time: 4.599998101592064
+    position: {x: 43.433315, y: -9.8887}
+    verticalSpeed: -5.015494
     angle: 81.600296
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.8999987728893757
-    position: {x: 27.566654, y: -34.957047}
-    verticalSpeed: -78.394264
+  - time: 4.6199980936944485
+    position: {x: 43.619984, y: -10.022364}
+    verticalSpeed: -6.683193
     angle: 76.8003
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.9199987649917603
-    position: {x: 27.75332, y: -36.558285}
-    verticalSpeed: -80.061966
+  - time: 4.639998085796833
+    position: {x: 43.80665, y: -10.189382}
+    verticalSpeed: -8.350893
     angle: 72.000305
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.939998757094145
-    position: {x: 27.93999, y: -38.19288}
-    verticalSpeed: -81.72967
+  - time: 4.659998077899218
+    position: {x: 43.993317, y: -10.389753}
+    verticalSpeed: -10.018593
     angle: 67.20031
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.9599987491965294
-    position: {x: 28.126656, y: -39.860825}
-    verticalSpeed: -83.39737
+  - time: 4.679998070001602
+    position: {x: 44.17998, y: -10.623479}
+    verticalSpeed: -11.686293
     angle: 62.40031
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.979998741298914
-    position: {x: 28.313322, y: -41.562126}
-    verticalSpeed: -85.06507
+  - time: 4.699998062103987
+    position: {x: 44.36665, y: -10.890558}
+    verticalSpeed: -13.353992
     angle: 57.60031
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 2.9999987334012985
-    position: {x: 28.499989, y: -43.29678}
-    verticalSpeed: -86.73277
+  - time: 4.719998054206371
+    position: {x: 44.553314, y: -11.190992}
+    verticalSpeed: -15.021692
     angle: 52.800312
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.019998725503683
-    position: {x: 28.686655, y: -45.06479}
-    verticalSpeed: -88.400475
+  - time: 4.739998046308756
+    position: {x: 44.739983, y: -11.52478}
+    verticalSpeed: -16.689392
     angle: 48.000313
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.0399987176060677
-    position: {x: 28.873322, y: -46.86615}
-    verticalSpeed: -90.06818
+  - time: 4.75999803841114
+    position: {x: 44.926647, y: -11.891922}
+    verticalSpeed: -18.357092
     angle: 43.200314
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.0599987097084522
-    position: {x: 29.059988, y: -48.700867}
-    verticalSpeed: -91.73588
+  - time: 4.779998030513525
+    position: {x: 45.113316, y: -12.292418}
+    verticalSpeed: -20.024792
     angle: 38.400314
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.079998701810837
-    position: {x: 29.246655, y: -50.56894}
-    verticalSpeed: -93.40358
+  - time: 4.79999802261591
+    position: {x: 45.29998, y: -12.726267}
+    verticalSpeed: -21.692492
     angle: 33.600315
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.0999986939132214
-    position: {x: 29.433321, y: -52.470364}
-    verticalSpeed: -95.07128
+  - time: 4.819998014718294
+    position: {x: 45.48665, y: -13.193471}
+    verticalSpeed: -23.360191
     angle: 28.800318
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.119998686015606
-    position: {x: 29.619987, y: -54.405144}
-    verticalSpeed: -96.73898
+  - time: 4.839998006820679
+    position: {x: 45.673317, y: -13.694029}
+    verticalSpeed: -25.027891
     angle: 24.00032
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.1399986781179905
-    position: {x: 29.806654, y: -56.373276}
-    verticalSpeed: -98.406685
+  - time: 4.859997998923063
+    position: {x: 45.859985, y: -14.227941}
+    verticalSpeed: -26.695591
     angle: 19.200323
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.159998670220375
-    position: {x: 29.99332, y: -58.374763}
-    verticalSpeed: -100.07439
+  - time: 4.879997991025448
+    position: {x: 46.04665, y: -14.795206}
+    verticalSpeed: -28.36329
     angle: 14.400325
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.1799986623227596
-    position: {x: 30.179987, y: -60.409603}
-    verticalSpeed: -101.74209
+  - time: 4.899997983127832
+    position: {x: 46.23332, y: -15.395825}
+    verticalSpeed: -30.03099
     angle: 9.600327
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.199998654425144
-    position: {x: 30.366653, y: -62.4778}
-    verticalSpeed: -103.40979
+  - time: 4.919997975230217
+    position: {x: 46.419983, y: -16.029799}
+    verticalSpeed: -31.69869
     angle: 4.8003283
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.2199986465275288
-    position: {x: 30.55332, y: -64.579346}
-    verticalSpeed: -105.07749
+  - time: 4.9399979673326015
+    position: {x: 46.60665, y: -16.697126}
+    verticalSpeed: -33.36639
     angle: 0.00033015013
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.2399986386299133
-    position: {x: 30.739986, y: -66.71425}
-    verticalSpeed: -106.74519
+  - time: 4.959997959434986
+    position: {x: 46.793316, y: -17.397808}
+    verticalSpeed: -35.03409
     angle: -4.7996826
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.259998630732298
-    position: {x: 30.926653, y: -68.88251}
-    verticalSpeed: -108.412895
+  - time: 4.979997951537371
+    position: {x: 46.979984, y: -18.131844}
+    verticalSpeed: -36.701786
     angle: -9.59967
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.2799986228346825
-    position: {x: 31.11332, y: -71.08412}
-    verticalSpeed: -110.0806
+  - time: 4.999997943639755
+    position: {x: 47.16665, y: -18.899233}
+    verticalSpeed: -38.369484
     angle: -14.399658
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.299998614937067
-    position: {x: 31.299986, y: -73.319084}
-    verticalSpeed: -111.7483
+  - time: 5.01999793574214
+    position: {x: 47.353317, y: -19.699976}
+    verticalSpeed: -40.03718
     angle: -19.199646
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.3199986070394516
-    position: {x: 31.486652, y: -75.5874}
-    verticalSpeed: -113.416
+  - time: 5.039997927844524
+    position: {x: 47.53998, y: -20.534073}
+    verticalSpeed: -41.70488
     angle: -23.999634
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.339998599141836
-    position: {x: 31.673319, y: -77.88908}
-    verticalSpeed: -115.0837
+  - time: 5.059997919946909
+    position: {x: 47.72665, y: -21.401524}
+    verticalSpeed: -43.372578
     angle: -28.799622
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.3599985912442207
-    position: {x: 31.859987, y: -80.224106}
-    verticalSpeed: -116.7514
+  - time: 5.0799979120492935
+    position: {x: 47.913315, y: -22.302328}
+    verticalSpeed: -45.040276
     angle: -33.59961
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.3799985833466053
-    position: {x: 32.046654, y: -82.59248}
-    verticalSpeed: -118.419106
+  - time: 5.099997904151678
+    position: {x: 48.099983, y: -23.236486}
+    verticalSpeed: -46.707973
     angle: -38.399597
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.39999857544899
-    position: {x: 32.233322, y: -84.99422}
-    verticalSpeed: -120.08681
+  - time: 5.119997896254063
+    position: {x: 48.286648, y: -24.203999}
+    verticalSpeed: -48.37567
     angle: -43.199585
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.4199985675513744
-    position: {x: 32.419987, y: -87.429306}
-    verticalSpeed: -121.75451
+  - time: 5.139997888356447
+    position: {x: 48.473316, y: -25.204866}
+    verticalSpeed: -50.04337
     angle: -47.999573
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.439998559653759
-    position: {x: 32.606655, y: -89.89775}
+  - time: 5.159997880458832
+    position: {x: 48.65998, y: -26.239088}
     verticalSpeed: 20
     angle: -52.79956
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.4599985517561436
-    position: {x: 32.79332, y: -89.531105}
+  - time: 5.179997872561216
+    position: {x: 48.84665, y: -25.872442}
     verticalSpeed: 18.3323
     angle: -57.59955
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.479998543858528
-    position: {x: 32.97999, y: -89.197815}
+  - time: 5.199997864663601
+    position: {x: 49.033314, y: -25.53915}
     verticalSpeed: 16.6646
     angle: -62.399536
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.4999985359609127
-    position: {x: 33.166653, y: -88.89788}
+  - time: 5.2199978567659855
+    position: {x: 49.219982, y: -25.239212}
     verticalSpeed: 14.996901
     angle: -67.199524
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.5199985280632973
-    position: {x: 33.35332, y: -88.631294}
+  - time: 5.23999784886837
+    position: {x: 49.406647, y: -24.972628}
     verticalSpeed: 13.329201
     angle: -71.99951
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.539998520165682
-    position: {x: 33.539986, y: -88.39806}
+  - time: 5.259997840970755
+    position: {x: 49.593315, y: -24.739397}
     verticalSpeed: 11.661501
     angle: -76.7995
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.5599985122680664
-    position: {x: 33.726654, y: -88.19819}
+  - time: 5.279997833073139
+    position: {x: 49.77998, y: -24.53952}
     verticalSpeed: 9.993801
     angle: -81.59949
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.579998504370451
-    position: {x: 33.91332, y: -88.03167}
+  - time: 5.299997825175524
+    position: {x: 49.96665, y: -24.373}
     verticalSpeed: 8.326101
     angle: -86.399475
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.5999984964728355
-    position: {x: 34.099987, y: -87.8985}
+  - time: 5.319997817277908
+    position: {x: 50.153313, y: -24.239832}
     verticalSpeed: 6.658402
     angle: -91.19946
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.61999848857522
-    position: {x: 34.28665, y: -87.79868}
+  - time: 5.339997809380293
+    position: {x: 50.33998, y: -24.140018}
     verticalSpeed: 4.9907026
     angle: -95.99945
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.6399984806776047
-    position: {x: 34.47332, y: -87.73222}
+  - time: 5.3599978014826775
+    position: {x: 50.526646, y: -24.073559}
     verticalSpeed: 3.3230033
     angle: -100.79944
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.6599984727799892
-    position: {x: 34.659985, y: -87.69912}
+  - time: 5.379997793585062
+    position: {x: 50.713314, y: -24.040453}
     verticalSpeed: 1.655304
     angle: -105.59943
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.679998464882374
-    position: {x: 34.846653, y: -87.69936}
+  - time: 5.399997785687447
+    position: {x: 50.89998, y: -24.0407}
     verticalSpeed: -0.012395429
     angle: -110.399414
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.6999984569847584
-    position: {x: 35.033318, y: -87.73296}
+  - time: 5.419997777789831
+    position: {x: 51.086647, y: -24.074303}
     verticalSpeed: -1.6800948
     angle: -115.1994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.719998449087143
-    position: {x: 35.219986, y: -87.79992}
+  - time: 5.439997769892216
+    position: {x: 51.27331, y: -24.141258}
     verticalSpeed: -3.3477943
     angle: -119.99939
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.7399984411895275
-    position: {x: 35.40665, y: -87.90023}
+  - time: 5.4599977619946
+    position: {x: 51.45998, y: -24.241568}
     verticalSpeed: -5.015494
     angle: -124.79938
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.759998433291912
-    position: {x: 35.59332, y: -88.0339}
+  - time: 5.479997754096985
+    position: {x: 51.646645, y: -24.37523}
     verticalSpeed: -6.683193
     angle: -129.59938
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.7799984253942966
-    position: {x: 35.779987, y: -88.20091}
+  - time: 5.499997746199369
+    position: {x: 51.833313, y: -24.542248}
     verticalSpeed: -8.350893
     angle: -134.39938
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.799998417496681
-    position: {x: 35.966652, y: -88.40128}
+  - time: 5.519997738301754
+    position: {x: 52.019978, y: -24.74262}
     verticalSpeed: -10.018593
     angle: -139.19939
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.819998409599066
-    position: {x: 36.15332, y: -88.63501}
+  - time: 5.539997730404139
+    position: {x: 52.206646, y: -24.976347}
     verticalSpeed: -11.686293
     angle: -143.99939
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.8399984017014503
-    position: {x: 36.339985, y: -88.90209}
+  - time: 5.559997722506523
+    position: {x: 52.39331, y: -25.243427}
     verticalSpeed: -13.353992
     angle: -148.7994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.859998393803835
-    position: {x: 36.526653, y: -89.20252}
+  - time: 5.579997714608908
+    position: {x: 52.57998, y: -25.543861}
     verticalSpeed: -15.021692
     angle: -153.5994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.8799983859062195
-    position: {x: 36.713318, y: -89.53631}
+  - time: 5.599997706711292
+    position: {x: 52.766644, y: -25.87765}
     verticalSpeed: -16.689392
     angle: -158.3994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.899998378008604
-    position: {x: 36.899986, y: -89.90345}
+  - time: 5.619997698813677
+    position: {x: 52.953312, y: -26.244791}
     verticalSpeed: -18.357092
     angle: -163.1994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.9199983701109886
-    position: {x: 37.08665, y: -90.30395}
+  - time: 5.639997690916061
+    position: {x: 53.139977, y: -26.645287}
     verticalSpeed: -20.024792
     angle: -167.9994
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.939998362213373
-    position: {x: 37.27332, y: -90.7378}
+  - time: 5.659997683018446
+    position: {x: 53.326645, y: -27.079136}
     verticalSpeed: -21.692492
     angle: -172.79941
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.9599983543157578
-    position: {x: 37.459984, y: -91.205}
+  - time: 5.6799976751208305
+    position: {x: 53.51331, y: -27.546339}
     verticalSpeed: -23.360191
     angle: -177.59941
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.9799983464181423
-    position: {x: 37.646652, y: -91.70556}
+  - time: 5.699997667223215
+    position: {x: 53.69998, y: -28.046896}
     verticalSpeed: -25.027891
     angle: 177.60059
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 3.999998338520527
-    position: {x: 37.83332, y: -92.23947}
+  - time: 5.7199976593256
+    position: {x: 53.886646, y: -28.580807}
     verticalSpeed: -26.695591
     angle: 172.80058
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.0199983306229115
-    position: {x: 38.01999, y: -92.80674}
+  - time: 5.739997651427984
+    position: {x: 54.073315, y: -29.148073}
     verticalSpeed: -28.36329
     angle: 168.00058
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.039998322725296
-    position: {x: 38.206654, y: -93.40736}
+  - time: 5.759997643530369
+    position: {x: 54.25998, y: -29.748693}
     verticalSpeed: -30.03099
     angle: 163.20058
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.059998314827681
-    position: {x: 38.39332, y: -94.04133}
+  - time: 5.779997635632753
+    position: {x: 54.446648, y: -30.382668}
     verticalSpeed: -31.69869
     angle: 158.40057
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.079998306930065
-    position: {x: 38.579987, y: -94.70866}
+  - time: 5.799997627735138
+    position: {x: 54.633312, y: -31.049995}
     verticalSpeed: -33.36639
     angle: 153.60057
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.09999829903245
-    position: {x: 38.766655, y: -95.40934}
+  - time: 5.8199976198375225
+    position: {x: 54.81998, y: -31.750677}
     verticalSpeed: -35.03409
     angle: 148.80057
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.119998291134834
-    position: {x: 38.95332, y: -96.14337}
+  - time: 5.839997611939907
+    position: {x: 55.006645, y: -32.48471}
     verticalSpeed: -36.701786
     angle: 144.00056
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.139998283237219
-    position: {x: 39.139988, y: -96.91076}
+  - time: 5.859997604042292
+    position: {x: 55.193314, y: -33.2521}
     verticalSpeed: -38.369484
     angle: 139.20056
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.159998275339603
-    position: {x: 39.326653, y: -97.7115}
+  - time: 5.879997596144676
+    position: {x: 55.37998, y: -34.052845}
     verticalSpeed: -40.03718
     angle: 134.40056
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.179998267441988
-    position: {x: 39.51332, y: -98.5456}
+  - time: 5.899997588247061
+    position: {x: 55.566647, y: -34.886944}
     verticalSpeed: -41.70488
     angle: 129.60056
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.199998259544373
-    position: {x: 39.699986, y: -99.413055}
+  - time: 5.919997580349445
+    position: {x: 55.75331, y: -35.754395}
     verticalSpeed: -43.372578
     angle: 124.80056
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.219998251646757
-    position: {x: 39.886654, y: -100.31386}
+  - time: 5.93999757245183
+    position: {x: 55.93998, y: -36.6552}
     verticalSpeed: -45.040276
     angle: 120.000565
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.239998243749142
-    position: {x: 40.07332, y: -101.24802}
+  - time: 5.9599975645542145
+    position: {x: 56.126644, y: -37.58936}
     verticalSpeed: -46.707973
     angle: 115.20057
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.259998235851526
-    position: {x: 40.259987, y: -102.21553}
+  - time: 5.979997556656599
+    position: {x: 56.313313, y: -38.556873}
     verticalSpeed: -48.37567
     angle: 110.40057
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
-  - time: 4.279998227953911
-    position: {x: 40.44665, y: -103.2164}
-    verticalSpeed: -50.04337
-    angle: 105.60058
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.299998220056295
-    position: {x: 40.63332, y: -104.25062}
-    verticalSpeed: 20
-    angle: 100.80058
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.31999821215868
-    position: {x: 40.819984, y: -103.88397}
-    verticalSpeed: 18.3323
-    angle: 96.00059
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.3399982042610645
-    position: {x: 41.006653, y: -103.55068}
-    verticalSpeed: 16.6646
-    angle: 91.20059
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.359998196363449
-    position: {x: 41.193317, y: -103.25075}
-    verticalSpeed: 14.996901
-    angle: 86.4006
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.379998188465834
-    position: {x: 41.379986, y: -102.98416}
-    verticalSpeed: 13.329201
-    angle: 81.6006
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.399998180568218
-    position: {x: 41.56665, y: -102.75093}
-    verticalSpeed: 11.661501
-    angle: 76.800606
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.419998172670603
-    position: {x: 41.75332, y: -102.551056}
-    verticalSpeed: 9.993801
-    angle: 72.00061
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.439998164772987
-    position: {x: 41.939983, y: -102.38454}
-    verticalSpeed: 8.326101
-    angle: 67.200615
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.459998156875372
-    position: {x: 42.12665, y: -102.251366}
-    verticalSpeed: 6.658402
-    angle: 62.400616
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.4799981489777565
-    position: {x: 42.313316, y: -102.15155}
-    verticalSpeed: 4.9907026
-    angle: 57.600616
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.499998141080141
-    position: {x: 42.499985, y: -102.08509}
-    verticalSpeed: 3.3230033
-    angle: 52.800617
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.519998133182526
-    position: {x: 42.68665, y: -102.05199}
-    verticalSpeed: 1.655304
-    angle: 48.000618
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.53999812528491
-    position: {x: 42.873318, y: -102.05223}
-    verticalSpeed: -0.012395429
-    angle: 43.20062
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.559998117387295
-    position: {x: 43.059982, y: -102.08583}
-    verticalSpeed: -1.6800948
-    angle: 38.40062
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.579998109489679
-    position: {x: 43.24665, y: -102.15279}
-    verticalSpeed: -3.3477943
-    angle: 33.60062
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.599998101592064
-    position: {x: 43.433315, y: -102.2531}
-    verticalSpeed: -5.015494
-    angle: 28.800623
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.6199980936944485
-    position: {x: 43.619984, y: -102.386765}
-    verticalSpeed: -6.683193
-    angle: 24.000626
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.639998085796833
-    position: {x: 43.80665, y: -102.55378}
-    verticalSpeed: -8.350893
-    angle: 19.200628
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.659998077899218
-    position: {x: 43.993317, y: -102.75415}
-    verticalSpeed: -10.018593
-    angle: 14.40063
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.679998070001602
-    position: {x: 44.17998, y: -102.98788}
-    verticalSpeed: -11.686293
-    angle: 9.600632
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.699998062103987
-    position: {x: 44.36665, y: -103.25496}
-    verticalSpeed: -13.353992
-    angle: 4.8006334
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.719998054206371
-    position: {x: 44.553314, y: -103.55539}
-    verticalSpeed: -15.021692
-    angle: 0.0006353259
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.739998046308756
-    position: {x: 44.739983, y: -103.889175}
-    verticalSpeed: -16.689392
-    angle: -4.7993774
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.75999803841114
-    position: {x: 44.926647, y: -104.25632}
-    verticalSpeed: -18.357092
-    angle: -9.599365
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.779998030513525
-    position: {x: 45.113316, y: -104.656815}
-    verticalSpeed: -20.024792
-    angle: -14.399353
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.79999802261591
-    position: {x: 45.29998, y: -105.09067}
-    verticalSpeed: -21.692492
-    angle: -19.19934
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.819998014718294
-    position: {x: 45.48665, y: -105.55787}
-    verticalSpeed: -23.360191
-    angle: -23.999329
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.839998006820679
-    position: {x: 45.673317, y: -106.058426}
-    verticalSpeed: -25.027891
-    angle: -28.799316
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.859997998923063
-    position: {x: 45.859985, y: -106.59234}
-    verticalSpeed: -26.695591
-    angle: -33.599304
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.879997991025448
-    position: {x: 46.04665, y: -107.15961}
-    verticalSpeed: -28.36329
-    angle: -38.399292
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.899997983127832
-    position: {x: 46.23332, y: -107.76022}
-    verticalSpeed: -30.03099
-    angle: -43.19928
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.919997975230217
-    position: {x: 46.419983, y: -108.394196}
-    verticalSpeed: -31.69869
-    angle: -47.999268
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.9399979673326015
-    position: {x: 46.60665, y: -109.06152}
-    verticalSpeed: -33.36639
-    angle: -52.799255
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.959997959434986
-    position: {x: 46.793316, y: -109.76221}
-    verticalSpeed: -35.03409
-    angle: -57.599243
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.979997951537371
-    position: {x: 46.979984, y: -110.49624}
-    verticalSpeed: -36.701786
-    angle: -62.39923
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 4.999997943639755
-    position: {x: 47.16665, y: -111.263626}
-    verticalSpeed: -38.369484
-    angle: -67.19922
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.01999793574214
-    position: {x: 47.353317, y: -112.06437}
-    verticalSpeed: -40.03718
-    angle: -71.99921
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.039997927844524
-    position: {x: 47.53998, y: -112.89847}
-    verticalSpeed: -41.70488
-    angle: -76.799194
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.059997919946909
-    position: {x: 47.72665, y: -113.76592}
-    verticalSpeed: -43.372578
-    angle: -81.59918
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.0799979120492935
-    position: {x: 47.913315, y: -114.666725}
-    verticalSpeed: -45.040276
-    angle: -86.39917
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.099997904151678
-    position: {x: 48.099983, y: -115.60088}
-    verticalSpeed: -46.707973
-    angle: -91.19916
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.119997896254063
-    position: {x: 48.286648, y: -116.5684}
-    verticalSpeed: -48.37567
-    angle: -95.999146
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.139997888356447
-    position: {x: 48.473316, y: -117.56927}
-    verticalSpeed: -50.04337
-    angle: -100.79913
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.159997880458832
-    position: {x: 48.65998, y: -118.603485}
-    verticalSpeed: 20
-    angle: -105.59912
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.179997872561216
-    position: {x: 48.84665, y: -118.23684}
-    verticalSpeed: 18.3323
-    angle: -110.39911
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.199997864663601
-    position: {x: 49.033314, y: -117.90355}
-    verticalSpeed: 16.6646
-    angle: -115.1991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.2199978567659855
-    position: {x: 49.219982, y: -117.603615}
-    verticalSpeed: 14.996901
-    angle: -119.999084
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.23999784886837
-    position: {x: 49.406647, y: -117.33703}
-    verticalSpeed: 13.329201
-    angle: -124.79907
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.259997840970755
-    position: {x: 49.593315, y: -117.1038}
-    verticalSpeed: 11.661501
-    angle: -129.59908
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.279997833073139
-    position: {x: 49.77998, y: -116.90392}
-    verticalSpeed: 9.993801
-    angle: -134.39908
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.299997825175524
-    position: {x: 49.96665, y: -116.737404}
-    verticalSpeed: 8.326101
-    angle: -139.19908
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.319997817277908
-    position: {x: 50.153313, y: -116.60423}
-    verticalSpeed: 6.658402
-    angle: -143.99908
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.339997809380293
-    position: {x: 50.33998, y: -116.50442}
-    verticalSpeed: 4.9907026
-    angle: -148.79909
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.3599978014826775
-    position: {x: 50.526646, y: -116.43796}
-    verticalSpeed: 3.3230033
-    angle: -153.59909
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.379997793585062
-    position: {x: 50.713314, y: -116.404854}
-    verticalSpeed: 1.655304
-    angle: -158.3991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.399997785687447
-    position: {x: 50.89998, y: -116.4051}
-    verticalSpeed: -0.012395429
-    angle: -163.1991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.419997777789831
-    position: {x: 51.086647, y: -116.4387}
-    verticalSpeed: -1.6800948
-    angle: -167.9991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.439997769892216
-    position: {x: 51.27331, y: -116.50565}
-    verticalSpeed: -3.3477943
-    angle: -172.7991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.4599977619946
-    position: {x: 51.45998, y: -116.605965}
-    verticalSpeed: -5.015494
-    angle: -177.5991
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.479997754096985
-    position: {x: 51.646645, y: -116.73963}
-    verticalSpeed: -6.683193
-    angle: 177.60089
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.499997746199369
-    position: {x: 51.833313, y: -116.90665}
-    verticalSpeed: -8.350893
-    angle: 172.80089
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.519997738301754
-    position: {x: 52.019978, y: -117.10702}
-    verticalSpeed: -10.018593
-    angle: 168.00089
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.539997730404139
-    position: {x: 52.206646, y: -117.340744}
-    verticalSpeed: -11.686293
-    angle: 163.20088
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.559997722506523
-    position: {x: 52.39331, y: -117.60783}
-    verticalSpeed: -13.353992
-    angle: 158.40088
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.579997714608908
-    position: {x: 52.57998, y: -117.90826}
-    verticalSpeed: -15.021692
-    angle: 153.60088
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.599997706711292
-    position: {x: 52.766644, y: -118.24204}
-    verticalSpeed: -16.689392
-    angle: 148.80087
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.619997698813677
-    position: {x: 52.953312, y: -118.609184}
-    verticalSpeed: -18.357092
-    angle: 144.00087
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.639997690916061
-    position: {x: 53.139977, y: -119.00968}
-    verticalSpeed: -20.024792
-    angle: 139.20087
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.659997683018446
-    position: {x: 53.326645, y: -119.443535}
-    verticalSpeed: -21.692492
-    angle: 134.40086
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.6799976751208305
-    position: {x: 53.51331, y: -119.910736}
-    verticalSpeed: -23.360191
-    angle: 129.60086
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.699997667223215
-    position: {x: 53.69998, y: -120.41129}
-    verticalSpeed: -25.027891
-    angle: 124.800865
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.7199976593256
-    position: {x: 53.886646, y: -120.945206}
-    verticalSpeed: -26.695591
-    angle: 120.00087
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.739997651427984
-    position: {x: 54.073315, y: -121.512474}
-    verticalSpeed: -28.36329
-    angle: 115.200874
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.759997643530369
-    position: {x: 54.25998, y: -122.11309}
-    verticalSpeed: -30.03099
-    angle: 110.40088
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.779997635632753
-    position: {x: 54.446648, y: -122.74706}
-    verticalSpeed: -31.69869
-    angle: 105.60088
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.799997627735138
-    position: {x: 54.633312, y: -123.41439}
-    verticalSpeed: -33.36639
-    angle: 100.80089
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.8199976198375225
-    position: {x: 54.81998, y: -124.115074}
-    verticalSpeed: -35.03409
-    angle: 96.00089
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.839997611939907
-    position: {x: 55.006645, y: -124.849106}
-    verticalSpeed: -36.701786
-    angle: 91.2009
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.859997604042292
-    position: {x: 55.193314, y: -125.61649}
-    verticalSpeed: -38.369484
-    angle: 86.4009
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.879997596144676
-    position: {x: 55.37998, y: -126.41724}
-    verticalSpeed: -40.03718
-    angle: 81.60091
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.899997588247061
-    position: {x: 55.566647, y: -127.251335}
-    verticalSpeed: -41.70488
-    angle: 76.80091
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.919997580349445
-    position: {x: 55.75331, y: -128.11879}
-    verticalSpeed: -43.372578
-    angle: 72.000916
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.93999757245183
-    position: {x: 55.93998, y: -129.01959}
-    verticalSpeed: -45.040276
-    angle: 67.20092
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.9599975645542145
-    position: {x: 56.126644, y: -129.95375}
-    verticalSpeed: -46.707973
-    angle: 62.40092
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
-  - time: 5.979997556656599
-    position: {x: 56.313313, y: -130.92126}
-    verticalSpeed: -48.37567
-    angle: 57.60092
-    grounded: 0
-    gravityInverted: 0
-    gravityAccelerationY: -83.385
   - time: 5.999997548758984
-    position: {x: 56.499977, y: -131.92213}
+    position: {x: 56.499977, y: -39.55774}
     verticalSpeed: 0
-    angle: 52.800922
+    angle: 105.60058
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.019997540861368
-    position: {x: 56.686646, y: -131.88878}
+    position: {x: 56.686646, y: -39.524384}
     verticalSpeed: 1.6676993
-    angle: 48.000923
+    angle: 100.80058
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.039997532963753
-    position: {x: 56.87331, y: -131.82207}
+    position: {x: 56.87331, y: -39.457676}
     verticalSpeed: 3.3353987
-    angle: 43.200924
+    angle: 96.00059
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.059997525066137
-    position: {x: 57.05998, y: -131.722}
+    position: {x: 57.05998, y: -39.357613}
     verticalSpeed: 5.003098
-    angle: 38.400925
+    angle: 91.20059
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.079997517168522
-    position: {x: 57.246643, y: -131.58858}
+    position: {x: 57.246643, y: -39.224197}
     verticalSpeed: 6.6707973
-    angle: 33.600925
+    angle: 86.4006
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.0999975092709064
-    position: {x: 57.43331, y: -131.42181}
+    position: {x: 57.43331, y: -39.057426}
     verticalSpeed: 8.338497
-    angle: 28.800928
+    angle: 81.6006
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.119997501373291
-    position: {x: 57.619976, y: -131.2217}
+    position: {x: 57.619976, y: -38.857304}
     verticalSpeed: 10.006197
-    angle: 24.00093
+    angle: 76.800606
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.139997493475676
-    position: {x: 57.806644, y: -130.98822}
+    position: {x: 57.806644, y: -38.623825}
     verticalSpeed: 11.673897
-    angle: 19.200933
+    angle: 72.00061
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.15999748557806
-    position: {x: 57.99331, y: -130.72139}
+    position: {x: 57.99331, y: -38.356995}
     verticalSpeed: 13.341597
-    angle: 14.400935
+    angle: 67.200615
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.179997477680445
-    position: {x: 58.179977, y: -130.4212}
+    position: {x: 58.179977, y: -38.05681}
     verticalSpeed: 15.009296
-    angle: 9.600937
+    angle: 62.400616
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.199997469782829
-    position: {x: 58.366642, y: -130.08766}
+    position: {x: 58.366642, y: -37.72327}
     verticalSpeed: 16.676996
-    angle: 4.8009386
+    angle: 57.600616
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.219997461885214
-    position: {x: 58.55331, y: -129.72076}
+    position: {x: 58.55331, y: -37.356377}
     verticalSpeed: 18.344696
-    angle: 0.0009405017
+    angle: 52.800617
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.239997453987598
-    position: {x: 58.739975, y: -129.32051}
+    position: {x: 58.739975, y: -36.956127}
     verticalSpeed: 20.012396
-    angle: -4.7990723
+    angle: 48.000618
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.259997446089983
-    position: {x: 58.926643, y: -128.8869}
+    position: {x: 58.926643, y: -36.522526}
     verticalSpeed: 21.680096
-    angle: -9.59906
+    angle: 43.20062
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.2799974381923676
-    position: {x: 59.113308, y: -128.41995}
+    position: {x: 59.113308, y: -36.05557}
     verticalSpeed: 23.347795
-    angle: -14.399048
+    angle: 38.40062
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.299997430294752
-    position: {x: 59.299976, y: -127.91964}
+    position: {x: 59.299976, y: -35.55526}
     verticalSpeed: 25.015495
-    angle: -19.199036
+    angle: 33.60062
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.319997422397137
-    position: {x: 59.48664, y: -127.38598}
+    position: {x: 59.48664, y: -35.021595}
     verticalSpeed: 26.683195
-    angle: -23.999023
+    angle: 28.800623
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.339997414499521
-    position: {x: 59.67331, y: -126.81896}
+    position: {x: 59.67331, y: -34.45458}
     verticalSpeed: 28.350895
-    angle: -28.799011
+    angle: 24.000626
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.359997406601906
-    position: {x: 59.859974, y: -126.21859}
+    position: {x: 59.859974, y: -33.854206}
     verticalSpeed: 30.018595
-    angle: -33.599
+    angle: 19.200628
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.37999739870429
-    position: {x: 60.046642, y: -125.58486}
+    position: {x: 60.046642, y: -33.22048}
     verticalSpeed: 31.686295
-    angle: -38.398987
+    angle: 14.40063
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.399997390806675
-    position: {x: 60.233307, y: -124.917786}
+    position: {x: 60.233307, y: -32.553402}
     verticalSpeed: 33.353992
-    angle: -43.198975
+    angle: 9.600632
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.4199973829090595
-    position: {x: 60.419975, y: -124.217354}
+    position: {x: 60.419975, y: -31.852968}
     verticalSpeed: 35.02169
-    angle: -47.998962
+    angle: 4.8006334
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.439997375011444
-    position: {x: 60.60664, y: -123.48357}
+    position: {x: 60.60664, y: -31.11918}
     verticalSpeed: 36.68939
-    angle: -52.79895
+    angle: 0.0006353259
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.459997367113829
-    position: {x: 60.79331, y: -122.71642}
+    position: {x: 60.79331, y: -30.35204}
     verticalSpeed: 38.357086
-    angle: -57.598938
+    angle: -4.7993774
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.479997359216213
-    position: {x: 60.979973, y: -121.915924}
+    position: {x: 60.979973, y: -29.551544}
     verticalSpeed: 40.024784
-    angle: -62.398926
+    angle: -9.599365
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.499997351318598
-    position: {x: 61.16664, y: -121.08208}
+    position: {x: 61.16664, y: -28.717695}
     verticalSpeed: 41.692482
-    angle: -67.19891
+    angle: -14.399353
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.519997343420982
-    position: {x: 61.353306, y: -120.214874}
+    position: {x: 61.353306, y: -27.850492}
     verticalSpeed: 43.36018
-    angle: -71.9989
+    angle: -19.19934
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.539997335523367
-    position: {x: 61.53997, y: -119.314316}
+    position: {x: 61.53997, y: -26.949936}
     verticalSpeed: 45.027878
-    angle: -76.79889
+    angle: -23.999329
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.5599973276257515
-    position: {x: 61.726643, y: -118.3804}
+    position: {x: 61.726643, y: -26.016026}
     verticalSpeed: 46.695576
-    angle: -81.59888
+    angle: -28.799316
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.579997319728136
-    position: {x: 61.91331, y: -117.41314}
+    position: {x: 61.91331, y: -25.048761}
     verticalSpeed: 48.363274
-    angle: -86.398865
+    angle: -33.599304
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.599997311830521
-    position: {x: 62.099976, y: -116.41252}
+    position: {x: 62.099976, y: -24.048141}
     verticalSpeed: 50.03097
-    angle: -91.19885
+    angle: -38.399292
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.619997303932905
-    position: {x: 62.286644, y: -115.37855}
+    position: {x: 62.286644, y: -23.014168}
     verticalSpeed: 51.69867
-    angle: -95.99884
+    angle: -43.19928
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.63999729603529
-    position: {x: 62.47331, y: -114.31122}
+    position: {x: 62.47331, y: -21.94684}
     verticalSpeed: 53.366367
-    angle: -100.79883
+    angle: -47.999268
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.659997288137674
-    position: {x: 62.659977, y: -113.21054}
+    position: {x: 62.659977, y: -20.846159}
     verticalSpeed: 55.034065
-    angle: -105.598816
+    angle: -52.799255
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.679997280240059
-    position: {x: 62.84664, y: -112.07651}
+    position: {x: 62.84664, y: -19.712124}
     verticalSpeed: 56.701763
-    angle: -110.3988
+    angle: -57.599243
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.6999972723424435
-    position: {x: 63.03331, y: -110.90912}
+    position: {x: 63.03331, y: -18.544735}
     verticalSpeed: 58.36946
-    angle: -115.19879
+    angle: -62.39923
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.719997264444828
-    position: {x: 63.219975, y: -109.708374}
+    position: {x: 63.219975, y: -17.343992}
     verticalSpeed: 60.03716
-    angle: -119.99878
+    angle: -67.19922
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.739997256547213
-    position: {x: 63.406643, y: -108.47427}
+    position: {x: 63.406643, y: -16.109896}
     verticalSpeed: 61.704857
-    angle: -124.79877
+    angle: -71.99921
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.759997248649597
-    position: {x: 63.593307, y: -107.206825}
+    position: {x: 63.593307, y: -14.842445}
     verticalSpeed: 63.372555
-    angle: -129.59877
+    angle: -76.799194
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.779997240751982
-    position: {x: 63.779976, y: -105.90602}
+    position: {x: 63.779976, y: -13.541641}
     verticalSpeed: 65.04025
-    angle: -134.39877
+    angle: -81.59918
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.799997232854366
-    position: {x: 63.96664, y: -104.57186}
+    position: {x: 63.96664, y: -12.207482}
     verticalSpeed: 66.707954
-    angle: -139.19878
+    angle: -86.39917
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.819997224956751
-    position: {x: 64.153305, y: -103.204346}
+    position: {x: 64.153305, y: -10.83997}
     verticalSpeed: 68.375656
-    angle: -143.99878
+    angle: -91.19916
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.839997217059135
-    position: {x: 64.33997, y: -101.80348}
+    position: {x: 64.33997, y: -9.439103}
     verticalSpeed: 70.04336
-    angle: -148.79878
+    angle: -95.999146
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.85999720916152
-    position: {x: 64.52664, y: -100.36926}
+    position: {x: 64.52664, y: -8.004883}
     verticalSpeed: 71.71106
-    angle: -153.59879
+    angle: -100.79913
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.879997201263905
-    position: {x: 64.71331, y: -98.90169}
+    position: {x: 64.71331, y: -6.537308}
     verticalSpeed: 73.37876
-    angle: -158.39879
+    angle: -105.59912
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.899997193366289
-    position: {x: 64.89997, y: -97.40076}
+    position: {x: 64.89997, y: -5.03638}
     verticalSpeed: 75.04646
-    angle: -163.19879
+    angle: -110.39911
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.919997185468674
-    position: {x: 65.08664, y: -95.86647}
+    position: {x: 65.08664, y: -3.5020971}
     verticalSpeed: 76.714165
-    angle: -167.9988
+    angle: -115.1991
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.939997177571058
-    position: {x: 65.27331, y: -94.298836}
+    position: {x: 65.27331, y: -1.9344604}
     verticalSpeed: 78.38187
-    angle: -172.7988
+    angle: -119.999084
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.959997169673443
-    position: {x: 65.45998, y: -92.697845}
+    position: {x: 65.45998, y: -0.33346963}
     verticalSpeed: 80.04957
-    angle: -177.5988
+    angle: -124.79907
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.979997161775827
-    position: {x: 65.64664, y: -91.0635}
+    position: {x: 65.64664, y: 1.3008751}
     verticalSpeed: 81.71727
-    angle: 177.6012
+    angle: -129.59908
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 6.999997153878212
-    position: {x: 65.833305, y: -89.3958}
+    position: {x: 65.833305, y: 2.9685738}
     verticalSpeed: 83.38497
-    angle: 172.8012
+    angle: -134.39908
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.0199971459805965
-    position: {x: 66.01997, y: -87.69475}
+    position: {x: 66.01997, y: 4.6696267}
     verticalSpeed: 85.05267
-    angle: 168.00119
+    angle: -139.19908
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.039997138082981
-    position: {x: 66.20664, y: -85.96034}
+    position: {x: 66.20664, y: 6.4040337}
     verticalSpeed: 86.720375
-    angle: 163.20119
+    angle: -143.99908
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.059997130185366
-    position: {x: 66.3933, y: -84.19258}
+    position: {x: 66.3933, y: 8.171795}
     verticalSpeed: 88.38808
-    angle: 158.40118
+    angle: -148.79909
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.07999712228775
-    position: {x: 66.57997, y: -82.391464}
-    verticalSpeed: 90.05578
-    angle: 153.60118
-    grounded: 0
+    position: {x: 66.57997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.099997114390135
-    position: {x: 66.76664, y: -80.55699}
-    verticalSpeed: 91.72348
-    angle: 148.80118
-    grounded: 0
+    position: {x: 66.76664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.119997106492519
-    position: {x: 66.95331, y: -78.68917}
-    verticalSpeed: 93.39118
-    angle: 144.00117
-    grounded: 0
+    position: {x: 66.95331, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.139997098594904
-    position: {x: 67.13997, y: -76.787994}
-    verticalSpeed: 95.05888
-    angle: 139.20117
-    grounded: 0
+    position: {x: 67.13997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.1599970906972885
-    position: {x: 67.32664, y: -74.85346}
-    verticalSpeed: 96.726585
-    angle: 134.40117
-    grounded: 0
+    position: {x: 67.32664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.179997082799673
-    position: {x: 67.513306, y: -72.885574}
-    verticalSpeed: 98.39429
-    angle: 129.60117
-    grounded: 0
+    position: {x: 67.513306, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.199997074902058
-    position: {x: 67.69997, y: -70.88434}
-    verticalSpeed: 100.06199
-    angle: 124.80117
-    grounded: 0
+    position: {x: 67.69997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.219997067004442
-    position: {x: 67.886635, y: -68.84975}
-    verticalSpeed: 101.72969
-    angle: 120.001175
-    grounded: 0
+    position: {x: 67.886635, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.239997059106827
-    position: {x: 68.0733, y: -66.7818}
-    verticalSpeed: 103.39739
-    angle: 115.20118
-    grounded: 0
+    position: {x: 68.0733, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.259997051209211
-    position: {x: 68.25997, y: -64.6805}
-    verticalSpeed: 105.065094
-    angle: 110.401184
-    grounded: 0
+    position: {x: 68.25997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.279997043311596
-    position: {x: 68.44664, y: -62.54584}
-    verticalSpeed: 106.732796
-    angle: 105.60119
-    grounded: 0
+    position: {x: 68.44664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.2999970354139805
-    position: {x: 68.6333, y: -60.37783}
-    verticalSpeed: 108.4005
-    angle: 100.80119
-    grounded: 0
+    position: {x: 68.6333, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.319997027516365
-    position: {x: 68.81997, y: -58.176468}
-    verticalSpeed: 110.0682
-    angle: 96.0012
-    grounded: 0
+    position: {x: 68.81997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.33999701961875
-    position: {x: 69.00664, y: -55.94175}
-    verticalSpeed: 111.7359
-    angle: 91.2012
-    grounded: 0
+    position: {x: 69.00664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.359997011721134
-    position: {x: 69.1933, y: -53.67368}
-    verticalSpeed: 113.4036
-    angle: 86.40121
-    grounded: 0
+    position: {x: 69.1933, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.379997003823519
-    position: {x: 69.37997, y: -51.372253}
-    verticalSpeed: 115.071304
-    angle: 81.60121
-    grounded: 0
+    position: {x: 69.37997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.399996995925903
-    position: {x: 69.566635, y: -49.037476}
-    verticalSpeed: 116.739006
-    angle: 76.801216
-    grounded: 0
+    position: {x: 69.566635, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.419996988028288
-    position: {x: 69.7533, y: -46.669342}
-    verticalSpeed: 118.40671
-    angle: 72.00122
-    grounded: 0
+    position: {x: 69.7533, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.4399969801306725
-    position: {x: 69.93997, y: -44.267853}
-    verticalSpeed: 120.07441
-    angle: 67.201225
-    grounded: 0
+    position: {x: 69.93997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.459996972233057
-    position: {x: 70.12664, y: -41.83301}
-    verticalSpeed: 121.74211
-    angle: 62.401226
-    grounded: 0
+    position: {x: 70.12664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.479996964335442
-    position: {x: 70.31331, y: -39.364815}
-    verticalSpeed: 123.40981
-    angle: 57.601227
-    grounded: 0
+    position: {x: 70.31331, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.499996956437826
-    position: {x: 70.49997, y: -36.863266}
-    verticalSpeed: 125.077515
-    angle: 52.801228
-    grounded: 0
+    position: {x: 70.49997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.519996948540211
-    position: {x: 70.68664, y: -34.32836}
-    verticalSpeed: 126.74522
-    angle: 48.00123
-    grounded: 0
+    position: {x: 70.68664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.539996940642595
-    position: {x: 70.87331, y: -31.760105}
-    verticalSpeed: 128.41292
-    angle: 43.20123
-    grounded: 0
+    position: {x: 70.87331, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.55999693274498
-    position: {x: 71.059975, y: -29.158493}
-    verticalSpeed: 130.08061
-    angle: 38.40123
-    grounded: 0
+    position: {x: 71.059975, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.579996924847364
-    position: {x: 71.246635, y: -26.523527}
-    verticalSpeed: 131.7483
-    angle: 33.60123
-    grounded: 0
+    position: {x: 71.246635, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.599996916949749
-    position: {x: 71.433304, y: -23.855207}
-    verticalSpeed: 133.416
-    angle: 28.801233
-    grounded: 0
+    position: {x: 71.433304, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.619996909052134
-    position: {x: 71.61997, y: -21.153534}
-    verticalSpeed: 135.0837
-    angle: 24.001236
-    grounded: 0
+    position: {x: 71.61997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.639996901154518
-    position: {x: 71.80664, y: -18.418507}
-    verticalSpeed: 136.75139
-    angle: 19.201239
-    grounded: 0
+    position: {x: 71.80664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.659996893256903
-    position: {x: 71.9933, y: -15.6501255}
-    verticalSpeed: 138.41908
-    angle: 14.40124
-    grounded: 0
+    position: {x: 71.9933, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.679996885359287
-    position: {x: 72.17997, y: -12.848391}
-    verticalSpeed: 140.08678
-    angle: 9.601242
-    grounded: 0
+    position: {x: 72.17997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.699996877461672
-    position: {x: 72.36664, y: -10.013302}
-    verticalSpeed: 141.75447
-    angle: 4.801244
-    grounded: 0
+    position: {x: 72.36664, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.719996869564056
-    position: {x: 72.55331, y: -7.14486}
-    verticalSpeed: 143.42216
-    angle: 0.0012456775
-    grounded: 0
+    position: {x: 72.55331, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.739996861666441
-    position: {x: 72.73997, y: -4.243064}
-    verticalSpeed: 145.08986
-    angle: -4.798767
-    grounded: 0
+    position: {x: 72.73997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.7599968537688255
-    position: {x: 72.926636, y: -1.307914}
-    verticalSpeed: 146.75755
-    angle: -9.598755
-    grounded: 0
+    position: {x: 72.926636, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.77999684587121
-    position: {x: 73.113304, y: 1.6605897}
-    verticalSpeed: 148.42525
-    angle: -14.398743
-    grounded: 0
+    position: {x: 73.113304, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.799996837973595
-    position: {x: 73.29997, y: 4.6624475}
-    verticalSpeed: 150.09294
-    angle: -19.19873
-    grounded: 0
+    position: {x: 73.29997, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.819996830075979
-    position: {x: 73.48663, y: 7.697659}
-    verticalSpeed: 151.76064
-    angle: -23.998718
-    grounded: 0
+    position: {x: 73.48663, y: 9.520499}
+    verticalSpeed: 0
+    angle: 0
+    grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.839996822178364
-    position: {x: 73.6733, y: 9.5205}
+    position: {x: 73.6733, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.859996814280748
-    position: {x: 73.85997, y: 9.5205}
+    position: {x: 73.85997, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.879996806383133
-    position: {x: 74.04664, y: 9.5205}
+    position: {x: 74.04664, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.8999967984855175
-    position: {x: 74.2333, y: 9.5205}
+    position: {x: 74.2333, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.919996790587902
-    position: {x: 74.41997, y: 9.5205}
+    position: {x: 74.41997, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.939996782690287
-    position: {x: 74.606636, y: 9.5205}
+    position: {x: 74.606636, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.959996774792671
-    position: {x: 74.793304, y: 9.5205}
+    position: {x: 74.793304, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.979996766895056
-    position: {x: 74.979965, y: 9.5205}
+    position: {x: 74.979965, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 7.99999675899744
-    position: {x: 75.16663, y: 9.5205}
+    position: {x: 75.16663, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.019996751099825
-    position: {x: 75.3533, y: 9.5205}
+    position: {x: 75.3533, y: 9.520499}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.03999674320221
-    position: {x: 75.53997, y: 9.553854}
+    position: {x: 75.53997, y: 9.553853}
     verticalSpeed: 1.6676993
     angle: -4.799988
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.059996735304594
-    position: {x: 75.72664, y: 9.620562}
+    position: {x: 75.72664, y: 9.620561}
     verticalSpeed: 3.3353987
     angle: -9.599976
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.079996727406979
-    position: {x: 75.91331, y: 9.720624}
+    position: {x: 75.91331, y: 9.720623}
     verticalSpeed: 5.003098
     angle: -14.399963
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.099996719509363
-    position: {x: 76.09997, y: 9.85404}
+    position: {x: 76.09997, y: 9.854039}
     verticalSpeed: 6.6707973
     angle: -19.199951
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.119996711611748
-    position: {x: 76.28664, y: 10.02081}
+    position: {x: 76.28664, y: 10.020809}
     verticalSpeed: 8.338497
     angle: -23.999939
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.139996703714132
-    position: {x: 76.473305, y: 10.220934}
+    position: {x: 76.473305, y: 10.220933}
     verticalSpeed: 10.006197
     angle: -28.799927
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.159996695816517
-    position: {x: 76.65997, y: 10.4544115}
+    position: {x: 76.65997, y: 10.454411}
     verticalSpeed: 11.673897
     angle: -33.599915
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.179996687918901
-    position: {x: 76.846634, y: 10.721243}
+    position: {x: 76.846634, y: 10.721242}
     verticalSpeed: 13.341597
     angle: -38.399902
     grounded: 0
     gravityInverted: 1
     gravityAccelerationY: 83.385
   - time: 8.199996680021286
-    position: {x: 77.0333, y: 11.021429}
+    position: {x: 77.0333, y: 11.021428}
     verticalSpeed: 15.009296
     angle: -43.19989
     grounded: 0
@@ -17479,1777 +17710,1777 @@ MonoBehaviour:
     gravityAccelerationY: 83.385
   - time: 42.219983246177435
     position: {x: 394.55316, y: 18.753119}
-    verticalSpeed: 20
-    angle: -100.79974
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.23998323827982
-    position: {x: 394.73984, y: 19.119764}
-    verticalSpeed: 18.3323
-    angle: -105.59973
+    position: {x: 394.73984, y: 18.949213}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.259983230382204
-    position: {x: 394.9265, y: 19.453056}
-    verticalSpeed: 16.6646
-    angle: -110.39972
+    position: {x: 394.9265, y: 19.145308}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.27998322248459
-    position: {x: 395.11316, y: 19.752995}
-    verticalSpeed: 14.996901
-    angle: -115.19971
+    position: {x: 395.11316, y: 19.34137}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.29998321458697
-    position: {x: 395.29984, y: 20.019579}
-    verticalSpeed: 13.329201
-    angle: -119.999695
+    position: {x: 395.29984, y: 19.537464}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.31998320668936
-    position: {x: 395.4865, y: 20.25281}
-    verticalSpeed: 11.661501
-    angle: -124.79968
+    position: {x: 395.4865, y: 19.733559}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.33998319879174
-    position: {x: 395.6732, y: 20.452686}
-    verticalSpeed: 9.993801
-    angle: -129.59969
+    position: {x: 395.6732, y: 19.929655}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.35998319089413
-    position: {x: 395.85983, y: 20.619207}
-    verticalSpeed: 8.326101
-    angle: -134.39969
+    position: {x: 395.85983, y: 20.125717}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.37998318299651
-    position: {x: 396.04648, y: 20.752375}
-    verticalSpeed: 6.658402
-    angle: -139.19969
+    position: {x: 396.04648, y: 20.32178}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.399983175098896
-    position: {x: 396.23315, y: 20.852188}
-    verticalSpeed: 4.9907026
-    angle: -143.9997
+    position: {x: 396.23315, y: 20.517874}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.41998316720128
-    position: {x: 396.41983, y: 20.918648}
-    verticalSpeed: 3.3230033
-    angle: -148.7997
+    position: {x: 396.41983, y: 20.713968}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.439983159303665
-    position: {x: 396.6065, y: 20.951754}
-    verticalSpeed: 1.655304
-    angle: -153.5997
+    position: {x: 396.6065, y: 20.910063}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.45998315140605
-    position: {x: 396.79318, y: 20.951506}
-    verticalSpeed: -0.012395429
-    angle: -158.3997
+    position: {x: 396.79318, y: 21.106157}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.479983143508434
-    position: {x: 396.97986, y: 20.917904}
-    verticalSpeed: -1.6800948
-    angle: -163.1997
+    position: {x: 396.97986, y: 21.302252}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.49998313561082
-    position: {x: 397.1665, y: 20.850948}
-    verticalSpeed: -3.3477943
-    angle: -167.99971
+    position: {x: 397.1665, y: 21.498316}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.5199831277132
-    position: {x: 397.35315, y: 20.750639}
-    verticalSpeed: -5.015494
-    angle: -172.79971
+    position: {x: 397.35315, y: 21.694378}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.53998311981559
-    position: {x: 397.53983, y: 20.616976}
-    verticalSpeed: -6.683193
-    angle: -177.59972
+    position: {x: 397.53983, y: 21.890472}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.55998311191797
-    position: {x: 397.7265, y: 20.449959}
-    verticalSpeed: -8.350893
-    angle: 177.60028
+    position: {x: 397.7265, y: 22.086567}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.57998310402036
-    position: {x: 397.91318, y: 20.249586}
-    verticalSpeed: -10.018593
-    angle: 172.80028
+    position: {x: 397.91318, y: 22.282661}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.59998309612274
-    position: {x: 398.09982, y: 20.01586}
-    verticalSpeed: -11.686293
-    angle: 168.00027
+    position: {x: 398.09982, y: 22.478724}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.619983088225126
-    position: {x: 398.2865, y: 19.74878}
-    verticalSpeed: -13.353992
-    angle: 163.20027
+    position: {x: 398.2865, y: 22.674818}
+    verticalSpeed: 0
+    angle: 0
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.63998308032751
-    position: {x: 398.47318, y: 19.4795}
+    position: {x: 398.47318, y: 22.870913}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.659983072429895
-    position: {x: 398.65985, y: 19.4795}
+    position: {x: 398.65985, y: 23.067007}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.67998306453228
-    position: {x: 398.8465, y: 19.4795}
+    position: {x: 398.8465, y: 23.263071}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.699983056634665
-    position: {x: 399.03314, y: 19.4795}
+    position: {x: 399.03314, y: 23.459133}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.71998304873705
-    position: {x: 399.21982, y: 19.4795}
+    position: {x: 399.21982, y: 23.655228}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.739983040839434
-    position: {x: 399.4065, y: 19.4795}
+    position: {x: 399.4065, y: 23.851322}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.75998303294182
-    position: {x: 399.59317, y: 19.4795}
+    position: {x: 399.59317, y: 24.047417}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.7799830250442
-    position: {x: 399.77985, y: 19.4795}
+    position: {x: 399.77985, y: 24.243511}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.79998301714659
-    position: {x: 399.96652, y: 19.4795}
+    position: {x: 399.96652, y: 24.439606}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.81998300924897
-    position: {x: 400.15317, y: 19.4795}
+    position: {x: 400.15317, y: 24.635668}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.83998300135136
-    position: {x: 400.33984, y: 19.4795}
+    position: {x: 400.33984, y: 24.831762}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.85998299345374
-    position: {x: 400.5265, y: 19.4795}
+    position: {x: 400.5265, y: 25}
     verticalSpeed: 0
     angle: 0
-    grounded: 1
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.879982985556126
-    position: {x: 400.71317, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 400.71317, y: 24.966646}
+    verticalSpeed: -1.6676993
+    angle: -4.799988
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.89998297765851
-    position: {x: 400.89984, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 400.89984, y: 24.899939}
+    verticalSpeed: -3.3353987
+    angle: -9.599976
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.919982969760895
-    position: {x: 401.0865, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 401.08652, y: 24.799877}
+    verticalSpeed: -5.003098
+    angle: -14.399963
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.93998296186328
-    position: {x: 401.27316, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 401.27316, y: 24.666462}
+    verticalSpeed: -6.6707973
+    angle: -19.199951
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.959982953965664
-    position: {x: 401.45984, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 401.45984, y: 24.499693}
+    verticalSpeed: -8.338497
+    angle: -23.999939
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.97998294606805
-    position: {x: 401.6465, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 401.6465, y: 24.299568}
+    verticalSpeed: -10.006197
+    angle: -28.799927
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 42.99998293817043
-    position: {x: 401.8332, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 401.8332, y: 24.06609}
+    verticalSpeed: -11.673897
+    angle: -33.599915
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.01998293027282
-    position: {x: 402.0198, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.01984, y: 23.799257}
+    verticalSpeed: -13.341597
+    angle: -38.399902
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.0399829223752
-    position: {x: 402.20648, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.20648, y: 23.499071}
+    verticalSpeed: -15.009296
+    angle: -43.19989
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.05998291447759
-    position: {x: 402.39316, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.39316, y: 23.165531}
+    verticalSpeed: -16.676996
+    angle: -47.999878
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.07998290657997
-    position: {x: 402.57983, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.57983, y: 22.798637}
+    verticalSpeed: -18.344696
+    angle: -52.799866
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.099982898682356
-    position: {x: 402.7665, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.7665, y: 22.39839}
+    verticalSpeed: -20.012396
+    angle: -57.599854
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.11998289078474
-    position: {x: 402.9532, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 402.9532, y: 21.964788}
+    verticalSpeed: -21.680096
+    angle: -62.39984
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.139982882887125
-    position: {x: 403.13983, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 403.13986, y: 21.497833}
+    verticalSpeed: -23.347795
+    angle: -67.19983
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.15998287498951
-    position: {x: 403.3265, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 403.3265, y: 20.997524}
+    verticalSpeed: -25.015495
+    angle: -71.99982
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.179982867091894
-    position: {x: 403.51315, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 403.51315, y: 20.463861}
+    verticalSpeed: -26.683195
+    angle: -76.799805
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.19998285919428
-    position: {x: 403.69983, y: 19.4795}
-    verticalSpeed: 0
-    angle: 0
-    grounded: 1
+    position: {x: 403.69983, y: 19.896843}
+    verticalSpeed: -28.350895
+    angle: -81.59979
+    grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.21998285129666
-    position: {x: 403.8865, y: 19.4795}
+    position: {x: 403.8865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.23998284339905
-    position: {x: 404.07315, y: 19.4795}
+    position: {x: 404.07318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.25998283550143
-    position: {x: 404.25983, y: 19.4795}
+    position: {x: 404.25983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.27998282760382
-    position: {x: 404.4465, y: 19.4795}
+    position: {x: 404.4465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.2999828197062
-    position: {x: 404.63318, y: 19.4795}
+    position: {x: 404.63318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.319982811808586
-    position: {x: 404.81985, y: 19.4795}
+    position: {x: 404.81985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.33998280391097
-    position: {x: 405.00647, y: 19.4795}
+    position: {x: 405.0065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.359982796013355
-    position: {x: 405.19315, y: 19.4795}
+    position: {x: 405.19315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.37998278811574
-    position: {x: 405.37982, y: 19.4795}
+    position: {x: 405.37982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.399982780218124
-    position: {x: 405.5665, y: 19.4795}
+    position: {x: 405.5665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.41998277232051
-    position: {x: 405.75317, y: 19.4795}
+    position: {x: 405.75317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.43998276442289
-    position: {x: 405.93985, y: 19.4795}
+    position: {x: 405.93985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.45998275652528
-    position: {x: 406.1265, y: 19.4795}
+    position: {x: 406.12653, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.47998274862766
-    position: {x: 406.31317, y: 19.4795}
+    position: {x: 406.31317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.49998274073005
-    position: {x: 406.49982, y: 19.4795}
+    position: {x: 406.49982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.51998273283243
-    position: {x: 406.6865, y: 19.4795}
+    position: {x: 406.6865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.539982724934816
-    position: {x: 406.87317, y: 19.4795}
+    position: {x: 406.87317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.5599827170372
-    position: {x: 407.0598, y: 19.4795}
+    position: {x: 407.05984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.579982709139585
-    position: {x: 407.2465, y: 19.4795}
+    position: {x: 407.2465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.59998270124197
-    position: {x: 407.43317, y: 19.4795}
+    position: {x: 407.43317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.619982693344355
-    position: {x: 407.61984, y: 19.4795}
+    position: {x: 407.61984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.63998268544674
-    position: {x: 407.80652, y: 19.4795}
+    position: {x: 407.80652, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.659982677549124
-    position: {x: 407.99313, y: 19.4795}
+    position: {x: 407.99316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.67998266965151
-    position: {x: 408.1798, y: 19.4795}
+    position: {x: 408.1798, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.69998266175389
-    position: {x: 408.3665, y: 19.4795}
+    position: {x: 408.3665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.71998265385628
-    position: {x: 408.55316, y: 19.4795}
+    position: {x: 408.55316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.73998264595866
-    position: {x: 408.73984, y: 19.4795}
+    position: {x: 408.73984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.75998263806105
-    position: {x: 408.9265, y: 19.4795}
+    position: {x: 408.9265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.77998263016343
-    position: {x: 409.1132, y: 19.4795}
+    position: {x: 409.1132, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.799982622265816
-    position: {x: 409.29984, y: 19.4795}
+    position: {x: 409.29984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.8199826143682
-    position: {x: 409.4865, y: 19.4795}
+    position: {x: 409.4865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.839982606470585
-    position: {x: 409.67316, y: 19.4795}
+    position: {x: 409.67316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.85998259857297
-    position: {x: 409.85983, y: 19.4795}
+    position: {x: 409.85983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.879982590675354
-    position: {x: 410.04648, y: 19.4795}
+    position: {x: 410.0465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.89998258277774
-    position: {x: 410.23315, y: 19.4795}
+    position: {x: 410.23315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.91998257488012
-    position: {x: 410.41983, y: 19.4795}
+    position: {x: 410.41983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.93998256698251
-    position: {x: 410.6065, y: 19.4795}
+    position: {x: 410.6065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.95998255908489
-    position: {x: 410.79318, y: 19.4795}
+    position: {x: 410.79318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.97998255118728
-    position: {x: 410.97986, y: 19.4795}
+    position: {x: 410.97986, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 43.99998254328966
-    position: {x: 411.16647, y: 19.4795}
+    position: {x: 411.16647, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.019982535392046
-    position: {x: 411.35315, y: 19.4795}
+    position: {x: 411.35315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.03998252749443
-    position: {x: 411.53983, y: 19.4795}
+    position: {x: 411.53983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.059982519596815
-    position: {x: 411.7265, y: 19.4795}
+    position: {x: 411.7265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.0799825116992
-    position: {x: 411.91318, y: 19.4795}
+    position: {x: 411.91318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.099982503801584
-    position: {x: 412.09985, y: 19.4795}
+    position: {x: 412.09985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.11998249590397
-    position: {x: 412.2865, y: 19.4795}
+    position: {x: 412.2865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.13998248800635
-    position: {x: 412.47318, y: 19.4795}
+    position: {x: 412.47318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.15998248010874
-    position: {x: 412.65982, y: 19.4795}
+    position: {x: 412.65982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.17998247221112
-    position: {x: 412.8465, y: 19.4795}
+    position: {x: 412.8465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.19998246431351
-    position: {x: 413.03317, y: 19.4795}
+    position: {x: 413.03317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.21998245641589
-    position: {x: 413.21982, y: 19.4795}
+    position: {x: 413.21982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.239982448518276
-    position: {x: 413.4065, y: 19.4795}
+    position: {x: 413.4065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.25998244062066
-    position: {x: 413.59317, y: 19.4795}
+    position: {x: 413.59317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.279982432723045
-    position: {x: 413.77985, y: 19.4795}
+    position: {x: 413.77985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.29998242482543
-    position: {x: 413.96652, y: 19.4795}
+    position: {x: 413.96652, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.319982416927814
-    position: {x: 414.15314, y: 19.4795}
+    position: {x: 414.15314, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.3399824090302
-    position: {x: 414.3398, y: 19.4795}
+    position: {x: 414.3398, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.359982401132584
-    position: {x: 414.5265, y: 19.4795}
+    position: {x: 414.5265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.37998239323497
-    position: {x: 414.71317, y: 19.4795}
+    position: {x: 414.71317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.39998238533735
-    position: {x: 414.89984, y: 19.4795}
+    position: {x: 414.89984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.41998237743974
-    position: {x: 415.08652, y: 19.4795}
+    position: {x: 415.08652, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.43998236954212
-    position: {x: 415.27316, y: 19.4795}
+    position: {x: 415.27316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.45998236164451
-    position: {x: 415.45984, y: 19.4795}
+    position: {x: 415.45984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.47998235374689
-    position: {x: 415.64648, y: 19.4795}
+    position: {x: 415.64648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.499982345849276
-    position: {x: 415.83316, y: 19.4795}
+    position: {x: 415.83316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.51998233795166
-    position: {x: 416.01984, y: 19.4795}
+    position: {x: 416.01984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.539982330054045
-    position: {x: 416.20648, y: 19.4795}
+    position: {x: 416.20648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.55998232215643
-    position: {x: 416.39316, y: 19.4795}
+    position: {x: 416.39316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.579982314258814
-    position: {x: 416.57983, y: 19.4795}
+    position: {x: 416.57983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.5999823063612
-    position: {x: 416.7665, y: 19.4795}
+    position: {x: 416.7665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.61998229846358
-    position: {x: 416.9532, y: 19.4795}
+    position: {x: 416.9532, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.63998229056597
-    position: {x: 417.13986, y: 19.4795}
+    position: {x: 417.13986, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.65998228266835
-    position: {x: 417.32648, y: 19.4795}
+    position: {x: 417.32648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.67998227477074
-    position: {x: 417.51315, y: 19.4795}
+    position: {x: 417.51315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.69998226687312
-    position: {x: 417.69983, y: 19.4795}
+    position: {x: 417.69983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.719982258975506
-    position: {x: 417.8865, y: 19.4795}
+    position: {x: 417.8865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.73998225107789
-    position: {x: 418.07318, y: 19.4795}
+    position: {x: 418.07318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.759982243180275
-    position: {x: 418.25983, y: 19.4795}
+    position: {x: 418.25983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.77998223528266
-    position: {x: 418.4465, y: 19.4795}
+    position: {x: 418.4465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.799982227385044
-    position: {x: 418.63318, y: 19.4795}
+    position: {x: 418.63318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.81998221948743
-    position: {x: 418.81982, y: 19.4795}
+    position: {x: 418.81982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.83998221158981
-    position: {x: 419.0065, y: 19.4795}
+    position: {x: 419.0065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.8599822036922
-    position: {x: 419.19315, y: 19.4795}
+    position: {x: 419.19318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.87998219579458
-    position: {x: 419.37982, y: 19.4795}
+    position: {x: 419.37982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.89998218789697
-    position: {x: 419.5665, y: 19.4795}
+    position: {x: 419.5665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.91998217999935
-    position: {x: 419.75317, y: 19.4795}
+    position: {x: 419.75317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.939982172101736
-    position: {x: 419.93985, y: 19.4795}
+    position: {x: 419.93985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.95998216420412
-    position: {x: 420.12653, y: 19.4795}
+    position: {x: 420.12653, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.979982156306505
-    position: {x: 420.31314, y: 19.4795}
+    position: {x: 420.31314, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 44.99998214840889
-    position: {x: 420.49982, y: 19.4795}
+    position: {x: 420.49982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.019982140511274
-    position: {x: 420.6865, y: 19.4795}
+    position: {x: 420.6865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.03998213261366
-    position: {x: 420.87317, y: 19.4795}
+    position: {x: 420.87317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.05998212471604
-    position: {x: 421.05984, y: 19.4795}
+    position: {x: 421.05984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.07998211681843
-    position: {x: 421.2465, y: 19.4795}
+    position: {x: 421.2465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.09998210892081
-    position: {x: 421.43317, y: 19.4795}
+    position: {x: 421.43317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.1199821010232
-    position: {x: 421.61984, y: 19.4795}
+    position: {x: 421.61984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.13998209312558
-    position: {x: 421.8065, y: 19.4795}
+    position: {x: 421.8065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.159982085227966
-    position: {x: 421.99316, y: 19.4795}
+    position: {x: 421.99316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.17998207733035
-    position: {x: 422.1798, y: 19.4795}
+    position: {x: 422.17984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.199982069432735
-    position: {x: 422.3665, y: 19.4795}
+    position: {x: 422.3665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.21998206153512
-    position: {x: 422.55316, y: 19.4795}
+    position: {x: 422.55316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.239982053637505
-    position: {x: 422.73984, y: 19.4795}
+    position: {x: 422.73984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.25998204573989
-    position: {x: 422.9265, y: 19.4795}
+    position: {x: 422.9265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.279982037842274
-    position: {x: 423.1132, y: 19.4795}
+    position: {x: 423.1132, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.29998202994466
-    position: {x: 423.2998, y: 19.4795}
+    position: {x: 423.2998, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.31998202204704
-    position: {x: 423.48648, y: 19.4795}
+    position: {x: 423.48648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.33998201414943
-    position: {x: 423.67316, y: 19.4795}
+    position: {x: 423.67316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.35998200625181
-    position: {x: 423.85983, y: 19.4795}
+    position: {x: 423.85983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.3799819983542
-    position: {x: 424.0465, y: 19.4795}
+    position: {x: 424.0465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.39998199045658
-    position: {x: 424.2332, y: 19.4795}
+    position: {x: 424.2332, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.419981982558966
-    position: {x: 424.41983, y: 19.4795}
+    position: {x: 424.41983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.43998197466135
-    position: {x: 424.6065, y: 19.4795}
+    position: {x: 424.6065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.459981966763735
-    position: {x: 424.79318, y: 19.4795}
+    position: {x: 424.79318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.47998195886612
-    position: {x: 424.97983, y: 19.4795}
+    position: {x: 424.97983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.499981950968504
-    position: {x: 425.1665, y: 19.4795}
+    position: {x: 425.1665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.51998194307089
-    position: {x: 425.35315, y: 19.4795}
+    position: {x: 425.35315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.53998193517327
-    position: {x: 425.53983, y: 19.4795}
+    position: {x: 425.53983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.55998192727566
-    position: {x: 425.7265, y: 19.4795}
+    position: {x: 425.7265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.57998191937804
-    position: {x: 425.91318, y: 19.4795}
+    position: {x: 425.91318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.59998191148043
-    position: {x: 426.09985, y: 19.4795}
+    position: {x: 426.09985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.61998190358281
-    position: {x: 426.28653, y: 19.4795}
+    position: {x: 426.28653, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.639981895685196
-    position: {x: 426.47314, y: 19.4795}
+    position: {x: 426.47314, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.65998188778758
-    position: {x: 426.65982, y: 19.4795}
+    position: {x: 426.65982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.679981879889965
-    position: {x: 426.8465, y: 19.4795}
+    position: {x: 426.8465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.69998187199235
-    position: {x: 427.03317, y: 19.4795}
+    position: {x: 427.03317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.719981864094734
-    position: {x: 427.21985, y: 19.4795}
+    position: {x: 427.21985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.73998185619712
-    position: {x: 427.4065, y: 19.4795}
+    position: {x: 427.4065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.7599818482995
-    position: {x: 427.59317, y: 19.4795}
+    position: {x: 427.59317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.77998184040189
-    position: {x: 427.77985, y: 19.4795}
+    position: {x: 427.77985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.79998183250427
-    position: {x: 427.9665, y: 19.4795}
+    position: {x: 427.9665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.81998182460666
-    position: {x: 428.15314, y: 19.4795}
+    position: {x: 428.15317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.83998181670904
-    position: {x: 428.3398, y: 19.4795}
+    position: {x: 428.3398, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.859981808811426
-    position: {x: 428.5265, y: 19.4795}
+    position: {x: 428.5265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.87998180091381
-    position: {x: 428.71317, y: 19.4795}
+    position: {x: 428.71317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.899981793016195
-    position: {x: 428.89984, y: 19.4795}
+    position: {x: 428.89984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.91998178511858
-    position: {x: 429.08652, y: 19.4795}
+    position: {x: 429.08652, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.939981777220964
-    position: {x: 429.2732, y: 19.4795}
+    position: {x: 429.2732, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.95998176932335
-    position: {x: 429.4598, y: 19.4795}
+    position: {x: 429.4598, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.979981761425734
-    position: {x: 429.64648, y: 19.4795}
+    position: {x: 429.64648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 45.99998175352812
-    position: {x: 429.83316, y: 19.4795}
+    position: {x: 429.83316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.0199817456305
-    position: {x: 430.01984, y: 19.4795}
+    position: {x: 430.01984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.03998173773289
-    position: {x: 430.2065, y: 19.4795}
+    position: {x: 430.2065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.05998172983527
-    position: {x: 430.39316, y: 19.4795}
+    position: {x: 430.39316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.079981721937656
-    position: {x: 430.57983, y: 19.4795}
+    position: {x: 430.57983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.09998171404004
-    position: {x: 430.7665, y: 19.4795}
+    position: {x: 430.7665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.119981706142426
-    position: {x: 430.95316, y: 19.4795}
+    position: {x: 430.95316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.13998169824481
-    position: {x: 431.13983, y: 19.4795}
+    position: {x: 431.13983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.159981690347195
-    position: {x: 431.32648, y: 19.4795}
+    position: {x: 431.32648, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.17998168244958
-    position: {x: 431.51315, y: 19.4795}
+    position: {x: 431.51315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.199981674551964
-    position: {x: 431.69983, y: 19.4795}
+    position: {x: 431.69983, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.21998166665435
-    position: {x: 431.8865, y: 19.4795}
+    position: {x: 431.8865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.23998165875673
-    position: {x: 432.07318, y: 19.4795}
+    position: {x: 432.07318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.25998165085912
-    position: {x: 432.25986, y: 19.4795}
+    position: {x: 432.25986, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.2799816429615
-    position: {x: 432.4465, y: 19.4795}
+    position: {x: 432.4465, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.29998163506389
-    position: {x: 432.63315, y: 19.4795}
+    position: {x: 432.63315, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.31998162716627
-    position: {x: 432.81982, y: 19.4795}
+    position: {x: 432.81982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.339981619268656
-    position: {x: 433.0065, y: 19.4795}
+    position: {x: 433.0065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.35998161137104
-    position: {x: 433.19318, y: 19.4795}
+    position: {x: 433.19318, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.379981603473425
-    position: {x: 433.37982, y: 19.4795}
+    position: {x: 433.37982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.39998159557581
-    position: {x: 433.5665, y: 19.4795}
+    position: {x: 433.5665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.419981587678194
-    position: {x: 433.75317, y: 19.4795}
+    position: {x: 433.75317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.43998157978058
-    position: {x: 433.93985, y: 19.4795}
+    position: {x: 433.93985, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.45998157188296
-    position: {x: 434.1265, y: 19.4795}
+    position: {x: 434.1265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.47998156398535
-    position: {x: 434.31314, y: 19.4795}
+    position: {x: 434.31314, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.49998155608773
-    position: {x: 434.49982, y: 19.4795}
+    position: {x: 434.49982, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.51998154819012
-    position: {x: 434.6865, y: 19.4795}
+    position: {x: 434.6865, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.5399815402925
-    position: {x: 434.87317, y: 19.4795}
+    position: {x: 434.87317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.559981532394886
-    position: {x: 435.05984, y: 19.4795}
+    position: {x: 435.05984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.57998152449727
-    position: {x: 435.24652, y: 19.4795}
+    position: {x: 435.24652, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.599981516599655
-    position: {x: 435.43317, y: 19.4795}
+    position: {x: 435.43317, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.61998150870204
-    position: {x: 435.6198, y: 19.4795}
+    position: {x: 435.6198, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.639981500804424
-    position: {x: 435.8065, y: 19.4795}
+    position: {x: 435.8065, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.65998149290681
-    position: {x: 435.99316, y: 19.4795}
+    position: {x: 435.99316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.67998148500919
-    position: {x: 436.17984, y: 19.4795}
+    position: {x: 436.17984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.69998147711158
-    position: {x: 436.3665, y: 19.4795}
+    position: {x: 436.3665, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.71998146921396
-    position: {x: 436.55316, y: 19.4795}
+    position: {x: 436.55316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.73998146131635
-    position: {x: 436.73984, y: 19.4795}
+    position: {x: 436.73984, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.75998145341873
-    position: {x: 436.9265, y: 19.4795}
+    position: {x: 436.9265, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.779981445521116
-    position: {x: 437.11316, y: 19.4795}
+    position: {x: 437.11316, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.7999814376235
-    position: {x: 437.2998, y: 19.4795}
+    position: {x: 437.2998, y: 19.479498}
     verticalSpeed: 0
     angle: 0
     grounded: 1
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.819981429725885
-    position: {x: 437.48648, y: 19.446146}
+    position: {x: 437.48648, y: 19.446144}
     verticalSpeed: -1.6676993
     angle: -4.799988
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.83998142182827
-    position: {x: 437.67316, y: 19.379438}
+    position: {x: 437.67316, y: 19.379436}
     verticalSpeed: -3.3353987
     angle: -9.599976
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.859981413930655
-    position: {x: 437.85983, y: 19.279377}
+    position: {x: 437.85983, y: 19.279375}
     verticalSpeed: -5.003098
     angle: -14.399963
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.87998140603304
-    position: {x: 438.0465, y: 19.145962}
+    position: {x: 438.0465, y: 19.14596}
     verticalSpeed: -6.6707973
     angle: -19.199951
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.899981398135424
-    position: {x: 438.2332, y: 18.979193}
+    position: {x: 438.2332, y: 18.97919}
     verticalSpeed: -8.338497
     angle: -23.999939
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.91998139023781
-    position: {x: 438.41983, y: 18.779068}
+    position: {x: 438.41986, y: 18.779066}
     verticalSpeed: -10.006197
     angle: -28.799927
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.93998138234019
-    position: {x: 438.60648, y: 18.54559}
+    position: {x: 438.60648, y: 18.545588}
     verticalSpeed: -11.673897
     angle: -33.599915
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.95998137444258
-    position: {x: 438.79315, y: 18.278757}
+    position: {x: 438.79315, y: 18.278755}
     verticalSpeed: -13.341597
     angle: -38.399902
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.97998136654496
-    position: {x: 438.97983, y: 17.97857}
+    position: {x: 438.97983, y: 17.978569}
     verticalSpeed: -15.009296
     angle: -43.19989
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 46.99998135864735
-    position: {x: 439.1665, y: 17.645031}
+    position: {x: 439.1665, y: 17.64503}
     verticalSpeed: -16.676996
     angle: -47.999878
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.01998135074973
-    position: {x: 439.35318, y: 17.278137}
+    position: {x: 439.35315, y: 17.278135}
     verticalSpeed: -18.344696
     angle: -52.799866
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.039981342852116
-    position: {x: 439.53983, y: 16.87789}
+    position: {x: 439.53983, y: 16.877888}
     verticalSpeed: -20.012396
     angle: -57.599854
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.0599813349545
-    position: {x: 439.7265, y: 16.444288}
+    position: {x: 439.7265, y: 16.444286}
     verticalSpeed: -21.680096
     angle: -62.39984
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.079981327056885
-    position: {x: 439.91318, y: 15.977332}
+    position: {x: 439.91318, y: 15.97733}
     verticalSpeed: -23.347795
     angle: -67.19983
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.09998131915927
-    position: {x: 440.09985, y: 15.477022}
+    position: {x: 440.09985, y: 15.47702}
     verticalSpeed: -25.015495
     angle: -71.99982
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.119981311261654
-    position: {x: 440.2865, y: 14.943358}
+    position: {x: 440.2865, y: 14.9433565}
     verticalSpeed: -26.683195
     angle: -76.799805
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.13998130336404
-    position: {x: 440.47314, y: 14.376341}
+    position: {x: 440.47314, y: 14.376339}
     verticalSpeed: -28.350895
     angle: -81.59979
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.15998129546642
-    position: {x: 440.65982, y: 13.7759695}
+    position: {x: 440.65982, y: 13.775968}
     verticalSpeed: -30.018595
     angle: -86.39978
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.17998128756881
-    position: {x: 440.8465, y: 13.142244}
+    position: {x: 440.8465, y: 13.142242}
     verticalSpeed: -31.686295
     angle: -91.19977
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.19998127967119
-    position: {x: 441.03317, y: 12.475164}
+    position: {x: 441.03317, y: 12.4751625}
     verticalSpeed: -33.353992
     angle: -95.999756
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.21998127177358
-    position: {x: 441.21985, y: 11.774731}
+    position: {x: 441.21985, y: 11.774729}
     verticalSpeed: -35.02169
     angle: -100.79974
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.23998126387596
-    position: {x: 441.4065, y: 11.040943}
+    position: {x: 441.4065, y: 11.040941}
     verticalSpeed: -36.68939
     angle: -105.59973
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.259981255978346
-    position: {x: 441.59317, y: 10.273802}
+    position: {x: 441.59317, y: 10.2738}
     verticalSpeed: -38.357086
     angle: -110.39972
     grounded: 0
     gravityInverted: 0
     gravityAccelerationY: -83.385
   - time: 47.27998124808073
-    position: {x: 441.77982, y: 9.473307}
+    position: {x: 441.77982, y: 9.473305}
     verticalSpeed: -40.024784
     angle: -115.19971
     grounded: 0
