@@ -308,6 +308,9 @@ public partial class ChartTimelineWindow
         marker.visible = inheritPreviousType && previous != null
             ? previous.visible
             : nodePrefab.visible;
+        marker.tapMode = inheritPreviousType && previous != null
+            ? previous.tapMode
+            : nodePrefab.tapMode;
         marker.strength = inheritPreviousType && previous != null
             ? previous.strength
             : nodePrefab.strength;
@@ -395,6 +398,7 @@ public partial class ChartTimelineWindow
                 gravity = marker.gravity,
                 auto = marker.auto,
                 visible = marker.visible,
+                tapMode = marker.tapMode,
                 strength = marker.strength,
                 positionY = marker.transform.position.y
             });
@@ -472,6 +476,7 @@ public partial class ChartTimelineWindow
             marker.gravity = entry.gravity;
             marker.auto = entry.auto;
             marker.visible = entry.visible;
+            marker.tapMode = entry.tapMode;
             marker.strength = entry.strength;
             marker.ApplyAppearance(appearanceSet);
             marker.ApplyVisibility();

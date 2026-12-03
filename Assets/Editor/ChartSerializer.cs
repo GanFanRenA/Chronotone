@@ -157,6 +157,7 @@ public static class ChartSerializer
                 gravity = marker.gravity,
                 auto = marker.auto,
                 visible = marker.visible,
+                tapMode = marker.tapMode,
                 strength = marker.strength,
                 positionY = marker.transform.position.y
             });
@@ -294,6 +295,7 @@ public static class ChartSerializer
             marker.gravity = node.gravity;
             marker.auto = node.auto;
             marker.visible = node.visible;
+            marker.tapMode = node.tapMode;
             marker.strength = node.strength;
 
             Vector3 position = root.position;

@@ -266,6 +266,19 @@ public partial class ChartTimelineWindow
             SceneView.RepaintAll();
         }
 
+        bool newShowTrackLine = GUILayout.Toggle(
+            showTrackLine,
+            new GUIContent(
+                "轨道线",
+                "在 Scene 视图常显节点之间的完美轨道曲线（仅编辑模式）。"),
+            EditorStyles.toolbarButton,
+            GUILayout.Width(60));
+        if (newShowTrackLine != showTrackLine)
+        {
+            showTrackLine = newShowTrackLine;
+            SceneView.RepaintAll();
+        }
+
         bool newShowCameraFraming = GUILayout.Toggle(
             showCameraFraming,
             new GUIContent(

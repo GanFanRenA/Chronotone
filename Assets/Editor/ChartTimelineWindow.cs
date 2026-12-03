@@ -11,6 +11,7 @@ public struct NodeClipboardEntry
     public NodeGravity gravity;
     public bool auto;
     public bool visible;
+    public NodeTapMode tapMode;
     public float strength;
     public float positionY;
 }
@@ -50,6 +51,7 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private bool showCameraFraming;
     [SerializeField] private bool singleNoteMode;
     [SerializeField] private bool nodePlayJudgementSound = true;
+    [SerializeField] private bool showTrackLine = true;
 
     private const float ToolbarHeight = 54f;
     private const float RulerHeight = 32f;
@@ -155,6 +157,8 @@ public partial class ChartTimelineWindow : EditorWindow
         EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
         SceneView.duringSceneGui += DrawTrajectoryPreview;
+        SceneView.duringSceneGui -= DrawTrackLine;
+        SceneView.duringSceneGui += DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
         SceneView.duringSceneGui += DrawCameraFraming;
         windowVisible = true;
@@ -175,6 +179,7 @@ public partial class ChartTimelineWindow : EditorWindow
         Undo.postprocessModifications -= OnPostprocessModifications;
         EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
+        SceneView.duringSceneGui -= DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
         StopPlayback();
         DisposeAnimationMoveTargets();

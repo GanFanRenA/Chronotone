@@ -11,6 +11,8 @@ public partial class ChartTimelineWindow
         new Color(1f, 0.72f, 0.16f, 0.95f);
     private static readonly Color BlockedPreviewColor =
         new Color(1f, 0.22f, 0.18f, 1f);
+    private static readonly Color TrackLineColor =
+        new Color(0.55f, 0.85f, 1f, 0.5f);
 
     private PerfectRoute cachedEditorPerfectRoute;
     private Player cachedRoutePlayer;
@@ -108,6 +110,82 @@ public partial class ChartTimelineWindow
                 OutgoingPreviewColor,
                 targetPlayer.BpmTimeline);
         }
+    }
+
+    /// <summary>常显完整完美轨道曲线（编辑模式），供长按等轨道可读性使用。</summary>
+    private void DrawTrackLine(SceneView sceneView)
+    {
+        if (Event.current == null ||
+            Event.current.type != EventType.Repaint ||
+            !showTrackLine ||
+            Application.isPlaying ||
+            targetPlayer == null ||
+            targetPlayer.BpmTimeline == null)
+        {
+            return;
+        }
+
+        NodeMarker[] markers = GetMarkers();
+        if (markers == null || markers.Length == 0)
+            return;
+
+        Player player = targetPlayer.ResolvePlayer();
+        PhysicsActionMode physicsMode = player != null
+            ? player.GetComponent<PhysicsActionMode>()
+            : null;
+        BoxCollider2D bodyCollider = player != null
+            ? player.GetComponent<BoxCollider2D>()
+            : null;
+        Rigidbody2D body = player != null
+            ? player.GetComponent<Rigidbody2D>()
+            : null;
+        if (player == null || physicsMode == null || bodyCollider == null)
+            return;
+
+        PerfectRoute route = BuildEditorPerfectRoute(
+            player,
+            physicsMode,
+            bodyCollider,
+            body,
+            markers);
+        if (route == null || route.Count == 0)
+            return;
+
+        float z = markers[0].transform.position.z;
+        const int MaxPoints = 2048;
+        int stride = Mathf.Max(1, route.Count / MaxPoints);
+        var points = new List<Vector3>(
+            Mathf.Min(route.Count, MaxPoints) + 2);
+        for (int i = 0; i < route.Count; i += stride)
+        {
+            PerfectRouteSample sample = route.Samples[i];
+            points.Add(new Vector3(
+                sample.Position.x,
+                sample.Position.y,
+                z));
+        }
+
+        PerfectRouteSample last = route.Samples[route.Count - 1];
+        points.Add(new Vector3(last.Position.x, last.Position.y, z));
+
+        DrawTrackLine(points, TrackLineColor, 3f);
+    }
+
+    private static void DrawTrackLine(
+        List<Vector3> points,
+        Color color,
+        float width)
+    {
+        if (points == null || points.Count < 2)
+            return;
+
+        CompareFunction previousZTest = Handles.zTest;
+        Color previousColor = Handles.color;
+        Handles.zTest = CompareFunction.Always;
+        Handles.color = color;
+        Handles.DrawAAPolyLine(width, points.ToArray());
+        Handles.color = previousColor;
+        Handles.zTest = previousZTest;
     }
 
     private void AdjustSelectedNodesToPerfectPath()
@@ -304,6 +382,7 @@ public partial class ChartTimelineWindow
                 gravity = marker.gravity,
                 auto = marker.auto,
                 visible = marker.visible,
+                tapMode = marker.tapMode,
                 strength = marker.strength,
                 position = marker.transform.position,
                 deltaX = marker.deltaX
