@@ -410,6 +410,8 @@ public partial class ChartTimelineWindow
             ? targetPlayer.ResolveNodeAppearanceSet()
             : NodeAppearanceSet.LoadDefault();
 
+        DrawHoldConnections(rect, markers, appearanceSet);
+
         foreach (NodeMarker m in markers)
         {
             float x = (m.beat - scrollBeat) * pixelsPerBeat;
@@ -435,6 +437,48 @@ public partial class ChartTimelineWindow
 
             if (IsSelected(m))
                 DrawSelectionOutline(markerRect);
+        }
+    }
+
+    /// <summary>
+    /// 在节点轨道里用半透明横向色带连接长按节点和它的下一个节点，
+    /// 直观表示长按从头部持续到下一个节点的时长。
+    /// </summary>
+    private void DrawHoldConnections(
+        Rect rect,
+        NodeMarker[] markers,
+        NodeAppearanceSet appearanceSet)
+    {
+        if (markers == null || markers.Length < 2)
+            return;
+
+        float bandHeight = Mathf.Clamp(rect.height * 0.12f, 6f, 12f);
+        float bandY = rect.y + (rect.height - bandHeight) * 0.5f;
+
+        for (int i = 0; i + 1 < markers.Length; i++)
+        {
+            NodeMarker hold = markers[i];
+            NodeMarker tail = markers[i + 1];
+            if (hold == null || tail == null || !hold.IsHold)
+                continue;
+
+            float startX = (hold.beat - scrollBeat) * pixelsPerBeat;
+            float endX = (tail.beat - scrollBeat) * pixelsPerBeat;
+            if (endX <= startX)
+                continue;
+            if (endX < 0f || startX > rect.width)
+                continue;
+
+            Color color = appearanceSet != null &&
+                          appearanceSet.TryGetTimelineColor(
+                              hold.action,
+                              out Color actionColor)
+                ? actionColor
+                : Color.white;
+            color.a = 0.32f;
+            EditorGUI.DrawRect(
+                new Rect(startX, bandY, endX - startX, bandHeight),
+                color);
         }
     }
 

@@ -169,6 +169,95 @@ public partial class ChartTimelineWindow
         points.Add(new Vector3(last.Position.x, last.Position.y, z));
 
         DrawTrackLine(points, TrackLineColor, 3f);
+
+        DrawHoldTrackSegments(
+            route,
+            markers,
+            targetPlayer.ResolveNodeAppearanceSet(),
+            targetPlayer.BpmTimeline);
+    }
+
+    /// <summary>
+    /// 在 Scene 视图里把长按头 → 下一个节点的完美轨道段加粗、按节点配色半透明显示。
+    /// 和常显轨道线一起绘制，方便在编辑器里直接看清长按期间角色会怎么走。
+    /// </summary>
+    private static void DrawHoldTrackSegments(
+        PerfectRoute route,
+        NodeMarker[] markers,
+        NodeAppearanceSet appearanceSet,
+        BpmTimeline bpmTimeline)
+    {
+        if (route == null ||
+            markers == null ||
+            markers.Length < 2 ||
+            bpmTimeline == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i + 1 < markers.Length; i++)
+        {
+            NodeMarker hold = markers[i];
+            NodeMarker tail = markers[i + 1];
+            if (hold == null || tail == null || !hold.IsHold)
+                continue;
+
+            Color color = appearanceSet != null &&
+                          appearanceSet.TryGetTimelineColor(
+                              hold.action,
+                              out Color actionColor)
+                ? actionColor
+                : Color.white;
+            color.a = 0.5f;
+
+            DrawTrackSegment(
+                route,
+                hold,
+                tail,
+                hold.transform.position.z,
+                color,
+                6f,
+                bpmTimeline);
+        }
+    }
+
+    private static void DrawTrackSegment(
+        PerfectRoute route,
+        NodeMarker from,
+        NodeMarker to,
+        float z,
+        Color color,
+        float width,
+        BpmTimeline bpmTimeline)
+    {
+        double fromTime = bpmTimeline.BeatToSeconds(from.beat);
+        double toTime = bpmTimeline.BeatToSeconds(to.beat);
+        if (toTime < fromTime)
+        {
+            double swap = fromTime;
+            fromTime = toTime;
+            toTime = swap;
+        }
+
+        var points = new List<Vector3>();
+        if (route.TrySampleAt(fromTime, out PerfectRouteSample first))
+            points.Add(new Vector3(first.Position.x, first.Position.y, z));
+
+        foreach (PerfectRouteSample sample in route.Samples)
+        {
+            if (sample.Time <= fromTime || sample.Time >= toTime)
+                continue;
+
+            points.Add(new Vector3(
+                sample.Position.x,
+                sample.Position.y,
+                z));
+        }
+
+        if (route.TrySampleAt(toTime, out PerfectRouteSample last))
+            points.Add(new Vector3(last.Position.x, last.Position.y, z));
+
+        DrawTrackLine(points, color, width);
     }
 
     private static void DrawTrackLine(

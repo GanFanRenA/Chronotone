@@ -227,6 +227,11 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         RefreshNodeAppearances();
     }
 
+    private void Start()
+    {
+        HoldRouteVisuals.Create(this, CreateBakedRoute());
+    }
+
     /// <summary>
     /// 把旧 NodeType/NodeTrigger 数据一次性转换成动作 + 重力 + 自动 + 显示，
     /// 再为旧节点补齐显式的力度值。版本号放在 ChartPlayer 上，避免 Prefab 实例继承迁移标记导致漏转。
