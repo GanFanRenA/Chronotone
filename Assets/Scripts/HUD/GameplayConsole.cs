@@ -404,8 +404,10 @@ public sealed class GameplayConsole : MonoBehaviour
             }
         }
 
-        TMP_Settings settings = TMP_Settings.instance;
-        return settings != null ? settings.defaultFontAsset : null;
+        if (TMP_Settings.instance == null)
+            return null;
+
+        return TMP_Settings.defaultFontAsset;
     }
 
     private void HideLegacyMockup()
