@@ -49,6 +49,7 @@
 │   └─ CinemachineCamera（锁定 / 旋转 / 缩放）
 │
 ├─ GameplayConsole（Canvas 上，滚动日志）
+├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
 └─ PerfectRouteLine（可选，运行时画整条轨道）
 ```
 
@@ -91,6 +92,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | 解析时间源；记录原始 `localPosition` / 目标与基础颜色 | 无 |
 | `StageVfxDriver` | 解析 `chartPlayer` / `player` | 无 |
 | `GameplayConsole` | 记录容器（默认自身 `RectTransform`） | Start 里再校验 |
+| `GameplayStatPanel` | 记录容器（默认自身 `RectTransform`） | Start 里再校验 |
 
 ### 2.3 Start
 
@@ -102,6 +104,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
 | `PerfectRouteLine` | 沿烘焙轨道生成整条线（受 `maxPoints` 抽稀） |
 | `GameplayConsole` | 找 `Player` / `BasicJudgement`；`TMP_Settings.LoadDefaultSettings()`；预热字体与对象池；订阅事件 |
+| `GameplayStatPanel` | 找 `Player`；`TMP_Settings.LoadDefaultSettings()`；解析字体；创建/复用 `Revive` `Time` 文本；自动禁用同物体上的 `GameplayConsole` |
 
 > `Player.Start` 与 `ChartPlayer.Start` 的先后不确定：`Player.Start` 只读 `bakedData`，不依赖 `HoldRouteVisuals`，所以安全。
 
@@ -114,6 +117,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageVfxDriver` | 震动 / 镜头锁定 / 镜头旋转 / 镜头缩放，全部按 `SongTime` 求值（幂等，可回跳） |
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
 | `GameplayConsole` | 日志条目上浮、淡出、回收 |
+| `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
 | `PlayerGroundTrail`（LateUpdate） | 着地移动时溅出方块拖尾 |
@@ -188,6 +192,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `Chart.cs` | **遗留**：旧 Chart 组件 |
 | | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 |
+| | `GameplayStatPanel.cs` | 状态面板：复活次数 + 当前歌曲时间 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -408,6 +413,15 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 新条目从底部升起、超过 `maxVisibleEntries` 自动淡出、对象池复用。
 - 字体解析顺序：Inspector 指定 → `Resources/Fonts & Materials/LiberationSans SDF` → 任意 TMP 字体 → `TMP_Settings.defaultFontAsset`。
 - 会隐藏容器下名为 `Message` 的旧占位物体（见 H-22）。
+
+#### `GameplayStatPanel`
+
+- 挂在 `Canvas` 的 StatPanel（必须 `RectTransform`）；如果同一物体误挂了 `GameplayConsole`，会警告并禁用它，避免与状态文本重叠。
+- 运行时在容器下创建/复用 `Revive`、`Time` 两个 `TextMeshProUGUI` 子物体（左 / 右对齐）。
+- `Revive` 读 `Player.ReviveCount`（每次死亡回溯重生 +1，见 `CompleteDeathRewind`）；
+  `Time` 读 `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
+- 字体解析顺序与 `GameplayConsole` 相同。
+- 每次 `Update` 刷新文本；`Start` 里找不到 `Player` 时只警告一次、不更新。
 
 ---
 

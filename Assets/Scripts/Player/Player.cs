@@ -71,6 +71,9 @@ public class Player : MonoBehaviour
     public bool IsRunning => songClock.IsRunning;
     public bool AudioHasStarted => songClock.AudioHasStarted;
     public double SongTime => songClock.SongTime;
+
+    /// <summary>死亡回溯后复活的次数（每次重生 +1）。</summary>
+    public int ReviveCount { get; private set; }
     public Vector2 OriginalPosition { get; private set; }
     public Quaternion OriginalRotation { get; private set; }
     public int PlaybackStartNodeIndex => playbackStartNodeIndex;
@@ -604,6 +607,7 @@ public class Player : MonoBehaviour
         if (rewindState == RewindState.None)
             return;
 
+        ReviveCount++;
         RestoreRendererColor();
         RespawnToLatestCheckpoint();
         currentActionMode?.SetControlLocked(false);
