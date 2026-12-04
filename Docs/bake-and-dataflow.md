@@ -197,6 +197,21 @@ Chart Timeline（试听/红轴）
 
 没有检查点 → 回退到 `playbackStartPosition` / `playbackStartSongTime`（红线起点）。
 
+**西西弗斯模式**（`GameSettings.sisyphusMode`，默认关）：上面两条都**失效**，不再保存 `Respawn` 检查点。
+死亡时改为「时间回溯」：
+
+```text
+cutoff = 死亡时刻 - 4 秒
+检查点 = 最后一个 nodeTime <= cutoff 的节点（节点按 beat 升序）
+       → 若它早于本次播放起点，则夹到播放起点
+       → 若它越过「下一个未判定节点」，则夹到该节点之前（防止漏判被白送）
+       → 若它是长按头，再往前退一个节点（避免尾判退化成普通点击）
+位置 = 该时刻的完美轨道采样（取不到才退回 NodeData.position）
+该节点视为已判定：ResetFromCheckpoint(index) 会把 i <= index 全部标成已判
+```
+
+死亡时不足 4 秒（cutoff 早于第一个节点）→ 回退到播放起点。
+
 ### 5.2 回溯时序
 
 ```text
@@ -204,7 +219,7 @@ TriggerDeath(reason)
  ├─ Debug.Log("[死亡] ...")
  ├─ DeathOccurred?.Invoke(reason)          // HUD
  └─ BeginDeathRewind()
-      ├─ TryBuildCheckpoint：节点位置 = NodeData.position；时间 = BeatToSeconds(beat)
+      ├─ TryBuildCheckpoint：节点位置 = NodeData.position（西西弗斯模式用轨道采样）；时间 = BeatToSeconds(beat)
       ├─ rewindStartSongTime = 当前 SongTime
       ├─ audioSource.Pause()（如果正在播）
       ├─ BasicJudgement.Pause()  → blocked = true，清空输入队列/长按

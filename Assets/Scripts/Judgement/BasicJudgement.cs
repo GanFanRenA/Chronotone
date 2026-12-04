@@ -61,6 +61,9 @@ public class BasicJudgement : MonoBehaviour
     public event Action InputPressed;
     public event Action<int> EmptyPressed;
 
+    /// <summary>下一个待判定节点的索引；没有待判节点（已全部消费）时为 -1。</summary>
+    public int NextPendingNodeIndex => nextPendingNodeIndex;
+
     void Awake()
     {
         player = GetComponent<Player>();

@@ -68,6 +68,9 @@ public class Player : MonoBehaviour
     [System.NonSerialized] private GameSettingsSO gameSettings;
     [System.NonSerialized] private bool judgementClipMissingReported;
 
+    /// <summary>西西弗斯模式：死亡后回溯到「死亡时刻 - 4 秒」之前的最后一个节点。</summary>
+    private const float SisyphusRewindSeconds = 4f;
+
     public bool IsRunning => songClock.IsRunning;
     public bool AudioHasStarted => songClock.AudioHasStarted;
     public double SongTime => songClock.SongTime;
@@ -473,8 +476,11 @@ public class Player : MonoBehaviour
             basicJudgementFeedback?.ShowTimingSuccess(result);
             PlayJudgementSuccessSound();
             AttachTrack();
-            if (nodes[result.NoteIndex].action == NodeAction.Respawn)
+            if (!GameSettings.SisyphusMode &&
+                nodes[result.NoteIndex].action == NodeAction.Respawn)
+            {
                 latestRespawnNodeIndex = result.NoteIndex;
+            }
             return;
         }
 
@@ -549,7 +555,9 @@ public class Player : MonoBehaviour
 
     private void BeginDeathRewind()
     {
+        double deathSongTime = SongTime;
         if (!TryBuildCheckpoint(
+            deathSongTime,
             out int checkpointNodeIndex,
             out Vector2 checkpointPosition,
             out double checkpointSongTime))
@@ -559,7 +567,7 @@ public class Player : MonoBehaviour
         rewindCheckpointPosition = checkpointPosition;
         rewindCheckpointRotation = OriginalRotation;
         rewindCheckpointSongTime = checkpointSongTime;
-        rewindStartSongTime = SongTime;
+        rewindStartSongTime = deathSongTime;
         respawnDelayRemaining = Mathf.Max(0f, RespawnDelaySeconds);
         rewindElapsed = 0f;
         rewindState = RewindState.Waiting;
@@ -720,10 +728,20 @@ public class Player : MonoBehaviour
     }
 
     private bool TryBuildCheckpoint(
+        double deathSongTime,
         out int checkpointNodeIndex,
         out Vector2 checkpointPosition,
         out double checkpointSongTime)
     {
+        if (GameSettings.SisyphusMode)
+        {
+            return TryBuildSisyphusCheckpoint(
+                deathSongTime,
+                out checkpointNodeIndex,
+                out checkpointPosition,
+                out checkpointSongTime);
+        }
+
         bool hasCheckpoint =
             nodes != null &&
             latestRespawnNodeIndex >= 0 &&
@@ -743,6 +761,97 @@ public class Player : MonoBehaviour
                     nodes[checkpointNodeIndex].beat)
                 : playbackStartSongTime;
         return playbackStarted;
+    }
+
+    /// <summary>
+    /// 西西弗斯模式：忽略所有 Respawn 节点，回溯到「死亡时刻 - 4 秒」之前的最后一个节点。
+    /// 该节点视为已判定（由 <see cref="BasicJudgement.ResetFromCheckpoint"/> 保证不重复判定）；
+    /// 位置优先取完美轨道采样，避免节点 Y 与轨道不一致导致重生偏离。
+    /// 若死亡时还不足 4 秒，则回退到本次播放起点。
+    /// </summary>
+    private bool TryBuildSisyphusCheckpoint(
+        double deathSongTime,
+        out int checkpointNodeIndex,
+        out Vector2 checkpointPosition,
+        out double checkpointSongTime)
+    {
+        checkpointNodeIndex = -1;
+        checkpointPosition = playbackStartPosition;
+        checkpointSongTime = playbackStartSongTime;
+
+        if (!playbackStarted ||
+            nodes == null ||
+            nodes.Count == 0 ||
+            chartPlayer == null ||
+            chartPlayer.BpmTimeline == null)
+        {
+            return playbackStarted;
+        }
+
+        BpmTimeline timeline = chartPlayer.BpmTimeline;
+        double cutoff = deathSongTime - SisyphusRewindSeconds;
+
+        // 取「不晚于 4 秒前」的最后一个节点（节点按 beat 升序）。
+        int index = -1;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData node = nodes[i];
+            if (node == null)
+                continue;
+
+            double nodeSongTime = timeline.BeatToSeconds(node.beat);
+            if (nodeSongTime > cutoff)
+                break;
+
+            index = i;
+        }
+
+        // 不要回退到本次播放起点之前。
+        if (index < playbackStartNodeIndex)
+            index = playbackStartNodeIndex;
+
+        // 不要越过「下一个未判定节点」：否则脱轨后拖很久再死，
+        // 会把漏掉的音符直接标成已判（白送判定）。
+        int pendingIndex = basicJudgement != null
+            ? basicJudgement.NextPendingNodeIndex
+            : -1;
+        if (pendingIndex >= 0)
+            index = Mathf.Min(index, pendingIndex - 1);
+
+        if (index < playbackStartNodeIndex)
+            index = playbackStartNodeIndex;
+
+        if (index < 0 || index >= nodes.Count || nodes[index] == null)
+            return playbackStarted;
+
+        // 不要停在长按头上：否则尾判会退化成普通点击；往前退一个节点，让长按完整重来。
+        int minIndex = Mathf.Max(0, playbackStartNodeIndex);
+        while (index > minIndex)
+        {
+            NodeData candidate = nodes[index];
+            if (candidate != null && !candidate.IsHold)
+                break;
+            index--;
+        }
+
+        NodeData checkpointNode = nodes[index];
+        if (checkpointNode == null)
+            return playbackStarted;
+
+        checkpointNodeIndex = index;
+        checkpointSongTime = timeline.BeatToSeconds(checkpointNode.beat);
+        checkpointPosition = checkpointNode.position;
+
+        PerfectRoute route = chartPlayer.CreateBakedRoute();
+        if (route != null &&
+            route.TrySampleAt(
+                checkpointSongTime,
+                out PerfectRouteSample sample))
+        {
+            checkpointPosition = sample.Position;
+        }
+
+        return true;
     }
 
     private void ResolvePlaybackStartBeat()
@@ -809,9 +918,12 @@ public class Player : MonoBehaviour
 
         for (int i = 0; i < nextDueNodeIndex; i++)
         {
-            if (nodes[i] != null &&
+            if (!GameSettings.SisyphusMode &&
+                nodes[i] != null &&
                 nodes[i].action == NodeAction.Respawn)
+            {
                 latestRespawnNodeIndex = i;
+            }
         }
     }
 
@@ -860,8 +972,12 @@ public class Player : MonoBehaviour
 
             int nodeIndex = nextDueNodeIndex;
 
-            if (node.action == NodeAction.Respawn && node.auto)
+            if (!GameSettings.SisyphusMode &&
+                node.action == NodeAction.Respawn &&
+                node.auto)
+            {
                 latestRespawnNodeIndex = nodeIndex;
+            }
 
             nextDueNodeIndex++;
             if (IsControlLocked)

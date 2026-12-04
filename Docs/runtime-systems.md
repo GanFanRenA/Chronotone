@@ -1,6 +1,6 @@
 # Chronotone 运行时系统手册
 
-> 覆盖 `Assets/Scripts` 全部 35 个脚本（基准 `b220acd`，2026-12-04 审计）。
+> 覆盖 `Assets/Scripts` 全部 36 个脚本（基准 `3e6deb3` + 西西弗斯模式，2026-12-04 审计）。
 >
 > 与 [`implementation-summary.md`](implementation-summary.md) 的分工：那份是「已实现功能清单 + 横向对比建议」，
 > 这份是「按调用路径的工程手册」——改了代码该看哪里、运行时谁先谁后、哪些规则不能破。
@@ -192,7 +192,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `Chart.cs` | **遗留**：旧 Chart 组件 |
 | | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 |
-| | `GameplayStatPanel.cs` | 状态面板：复活次数 + 当前歌曲时间 |
+| | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -325,6 +325,12 @@ PerfectRoute { Samples, Count, Blocked, IsComplete, TrySampleAt(time, out sample
 
 播放起点：`ResolvePlaybackStartBeat()` 读编辑器红线（`SessionState`），夹到音频可播放范围，
 再**吸附到不晚于它的最后一个节点**（`playbackStartNodeIndex`），因此红线落在两节点之间时实际从**前一个节点**开始。
+
+检查点：默认来自 `Respawn` 节点（`auto` 经过即存；手动需 Perfect/Great）。
+开启 `GameSettings.sisyphusMode` 后所有 `Respawn` 节点失效，死亡时改为回溯到
+「死亡时刻 - 4 秒」之前的最后一个节点（不会越过 `BasicJudgement.NextPendingNodeIndex` 之前，
+避免漏判被白送；位置取完美轨道采样；若落在长按头会再往前退一个节点），
+该节点视为已判定、不需要重复判定。详见 [`bake-and-dataflow.md`](bake-and-dataflow.md) §5。
 
 #### `PlayerActionMode`
 
@@ -474,6 +480,7 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 | --- | --- | --- |
 | Judgement | `perfectWindowSeconds` 0.06 / `greatWindowSeconds` 0.14 / `badWindowSeconds` 0.24 | 判定窗；`Validate()` 强制递增 |
 | Auto Play | `autoModeEnabled` false / `autoPlayOffsetMilliseconds` 0（限制在 Great 窗内） | 自动模式 |
+| Difficulty | `sisyphusMode` false | 西西弗斯模式：忽略所有 `Respawn` 检查点，死亡回溯到「死亡时刻 - 4 秒」之前的最近节点，该节点不重复判定 |
 | Playback | `scheduleLeadSeconds` 0.15 | 音频预调度提前量 |
 | Offset | `deviceOffsetMilliseconds` 0（-300~500） | **所有谱面**的偏移；叠加到烘焙锚点 |
 | Death Rewind | `respawnDelaySeconds` 0.35 / `rewindDurationSeconds` 0.65 / `motionSamplesPerSecond` 30 / `motionHistorySeconds` 30 / `rewindTint` / `rewindPulseFrequency` 18 | 回溯 |

@@ -26,6 +26,11 @@ public sealed class GameSettingsSO : ScriptableObject
     [SerializeField, Range(-300, 300)]
     private int autoPlayOffsetMilliseconds;
 
+    [Header("Difficulty")]
+    [Tooltip("西西弗斯模式：所有 Respawn 节点不再保存检查点；死亡后回溯到「死亡时刻 - 4 秒」之前的最后一个节点，" +
+             "该节点视为已判定、不需要重复判定。")]
+    [SerializeField] private bool sisyphusMode;
+
     [Header("Playback")]
     [SerializeField, Min(0f)] private float scheduleLeadSeconds = 0.15f;
 
@@ -92,6 +97,12 @@ public sealed class GameSettingsSO : ScriptableObject
             autoPlayOffsetMilliseconds =
                 Mathf.Clamp(value, -limit, limit);
         }
+    }
+
+    public bool SisyphusMode
+    {
+        get => sisyphusMode;
+        set => sisyphusMode = value;
     }
 
     public float ScheduleLeadSeconds => scheduleLeadSeconds;

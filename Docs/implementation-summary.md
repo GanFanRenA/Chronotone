@@ -3,7 +3,7 @@
 > 本文档是**已实现功能的汇总**（区别于 `GAME_DESIGN.md` 的「设计/架构」视角与
 > `Docs/chart-authoring-design.md` 的「制谱/存档设计」视角），并附一份结合其它音游 / 2D 横板游戏的**优化建议**。
 >
-> 检查时间：**2026-12-04**（基准 `b220acd`）。检查范围：`Assets/Scripts`（35 个脚本）、`Assets/Editor`（23 个脚本）、
+> 检查时间：**2026-12-04**（基准 `3e6deb3` 及后续 HUD/西西弗斯改动）。检查范围：`Assets/Scripts`（36 个脚本）、`Assets/Editor`（23 个脚本）、
 > `Assets/ChartJson` 与 `Assets/Scenes/Music` 的资产清单。**未通读场景文件**。
 >
 > 按项目规范，本文档只描述现状与建议，**不代改场景 / 不生成临时物体**；需要你在编辑器里手工做的步骤会明确列出。
@@ -149,6 +149,9 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 - **烘焙一次、运行只读**：`ChartPlayer.Bake()` 扫描 NodeMarker → 生成 `NodeData[]` → `PerfectRouteBuilder.Build()` 模拟 → 写 `BakedStageData`；
   运行阶段只反序列化，未烘焙则报错，绝不自动重烘焙。
 - **免烘焙试玩**：`noBakePlaytest` 进入 Play 时内存重建轨道，便于边改边测。
+- **西西弗斯模式**：`GameSettings.sisyphusMode` 开启后**所有 `Respawn` 节点不再保存检查点**；
+  死亡时回溯到「死亡时刻 - 4 秒」之前的最后一个节点（位置取完美轨道采样，长按头再退一格），
+  该节点视为已判定、不重复判定；不足 4 秒则回播放起点。
 - **烘焙签名与过期提示**：`Bake` 把节点 / BPM / 物理参数的签名写进 `BakedStageData`；
   打开 Chart Timeline 后每 0.5 秒比对，过期时在工具栏下方显示「当前铺面烘焙过期：…」（不在 Console 报错）。
 - **偏移**：`DeviceOffsetMilliseconds`（全局）+ `ChartOffsetMilliseconds`（单谱面）。

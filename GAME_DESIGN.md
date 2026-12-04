@@ -172,6 +172,7 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 | Judgement | `badWindowSeconds` | `0.24` | Bad 判定窗（也是 Miss 越界） |
 | Auto Play | `autoModeEnabled` | `false` | 自动模式开关 |
 | Auto Play | `autoPlayOffsetMilliseconds` | `0` | 自动输入偏移（限制在 Great 窗内） |
+| Difficulty | `sisyphusMode` | `false` | 西西弗斯模式：忽略所有 `Respawn` 检查点；死亡回溯到「死亡时刻 - 4 秒」之前的最后一个节点，该节点不重复判定 |
 | Playback | `scheduleLeadSeconds` | `0.15` | 音频预调度提前量 |
 | Offset | `deviceOffsetMilliseconds` | `0` | 设备偏移（毫秒，-300~500），对**所有谱面**生效；与 `ChartPlayer.ChartOffsetMilliseconds` 叠加 |
 | Death Rewind | `respawnDelaySeconds` | `0.35` | 死亡后等待回溯的延迟 |
@@ -221,6 +222,8 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 
 - 死亡后记录运动历史，等待 `respawnDelaySeconds`，再按 `rewindDurationSeconds` 播回溯动画，
   回到最近 `Respawn` 检查点（无检查点则回起点），并 `Seek` 音频与时钟。
+- **西西弗斯模式**（`GameSettings.sisyphusMode`）：`Respawn` 检查点全部失效，改为回溯到「死亡时刻 - 4 秒」
+  之前的最后一个节点；该节点视为已判定、不重复判定。位置取完美轨道采样。
 
 ---
 
