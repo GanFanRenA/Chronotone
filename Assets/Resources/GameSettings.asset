@@ -17,6 +17,7 @@ MonoBehaviour:
   badWindowSeconds: 0.24
   autoModeEnabled: 0
   autoPlayOffsetMilliseconds: 0
+  sisyphusMode: 1
   scheduleLeadSeconds: 0.15
   deviceOffsetMilliseconds: 0
   respawnDelaySeconds: 0.35
