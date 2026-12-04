@@ -323,8 +323,8 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 
 ### 8.4 未烘焙 / 过期
 
-- 编辑器：Inspector 只区分「已烘焙 / 尚未烘焙」；**没有「数据已过期」检测**——改完节点/BPM/物理参数必须手动重烘焙，
-  否则运行时会静默使用旧产物（`ChartPlayer.dirty` 目前没有读取方，见 `Docs/hazards-and-bugs.md` H-02）。
+- 编辑器：Chart Timeline 打开后会在工具栏下方提示「当前铺面烘焙过期：节点 / BPM / 物理参数已修改」，
+  旧版产物提示「无签名」。提示只用于提醒，**不会**在 `Awake` 报错或阻止运行。
 - 运行时：给出明确错误并停止（`enabled=false`），**绝不自动重烘焙**。
 
 ---
@@ -410,6 +410,6 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 - 当前工程提交版本沿用 `1.0.0`（见 git 提交历史）。
 - 本文档为设计基线；实现时字段/命名调整需同步更新本文档。
 - 后续待办（视需求确认）：
-  - 烘焙「过期检测」与偏移快照（`Docs/hazards-and-bugs.md` H-01 / H-02）。
+  - 谱面结束态（`Docs/hazards-and-bugs.md` H-04）与存档治理（H-11 / H-12 / H-13）。
   - 是否需要支持「平台层也随演出开关碰撞」（`StageFlyAnimation.collideDuringFly` 已能按拍点门控）。
   - 是否需要更多过渡（`StageDisplayAnimation` 已支持淡入淡出；可扩展位移/缩放类）。

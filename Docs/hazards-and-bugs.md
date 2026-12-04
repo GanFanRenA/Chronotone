@@ -27,8 +27,8 @@
 
 | 编号 | 隐患 | 严重度 | 状态 |
 | --- | --- | --- | --- |
-| H-01 | 改偏移后已烘焙轨道锚点失效 / 错位 | 高 | 未修复 |
-| H-02 | 烘焙过期无任何检测（节点 / BPM / 物理参数） | 高 | 未修复 |
+| H-01 | 改偏移后误报「需要重新烘焙」 | 高 | ✅ 已修复 |
+| H-02 | 烘焙过期无检测（节点 / BPM / 物理参数） | 高 | ✅ 已修复（Chart Timeline 提示） |
 | H-03 | 检查点位置取自 `NodeData.position`，与轨道/场景可能不一致 | 中 | 未修复（设计假设） |
 | H-04 | 谱面结束后无收尾：角色停在末点、按键算空按致死 | 中 | 未修复 |
 | H-05 | 初始关闭的碰撞体被烘焙视为「全程不在场」 | 中 | 未修复 |
@@ -56,42 +56,47 @@
 
 ## A. 烘焙与数据一致性
 
-### H-01 改偏移后已烘焙轨道锚点失效 / 错位 · **高**
+### H-01 改偏移后误报「需要重新烘焙」 · **高**（已修复）
 
-- **位置**：`Assets/Scripts/Charts/ChartPlayer.cs:689`（`startSongTime = -TotalOffsetSeconds`）、
-  `Assets/Scripts/Player/PhysicsActionMode.cs:830-845`（首点校验）、`Assets/Scripts/Player/Player.cs:272-279`。
-- **现象**：
-  - 改 `GameSettings.DeviceOffsetMilliseconds` 或 `ChartPlayer.ChartOffsetMilliseconds` 后进入 Play，
-    报「烘焙轨道首点必须对应角色起点和音乐起始时刻，请重新烘焙 Stage」，角色无法跟轨；
-  - 若偏移差异极小（仍通过 1e-5 容差），轨道采样相对音乐整体平移，表现为「判定准了但角色提前/滞后」。
-- **原因**：烘焙把当时的 `-TotalOffsetSeconds` 写进首样本时间；运行时的锚点校验用的是**当前**偏移。
-  偏移是「运行时配置」，却被固化进了「烘焙产物」。
-- **复现**：任意关卡 `Bake Stage` → 把 Device Offset 从 0 改成 100 → Play。
-- **建议**：
-  1. 在 `BakedStageData` 里记录 `bakeOffsetSeconds`，运行时用烘焙值校验，并在当前值不一致时给出「偏移已变更，请重烘焙」的明确提示；
-  2. 或改数据模型：采样只存「相对拍的时间」，偏移在采样时施加（改动较大）。
-- **状态**：未修复（2026-12-04 代码审计）。
+- **位置**：`Assets/Scripts/Player/PhysicsActionMode.cs`（`EnsurePerfectRoute` 的首点校验）。
+- **现象（修复前）**：改 `GameSettings.DeviceOffsetMilliseconds` 或 `ChartPlayer.ChartOffsetMilliseconds` 后进入 Play，
+  报「烘焙轨道首点必须对应角色起点和音乐起始时刻，请重新烘焙 Stage」，`perfectRoute` 被置空，角色无法跟轨。
+- **原因**：校验拿**当前** `TotalOffsetSeconds` 去比对烘焙时写入的首样本时间
+  （`Samples[0].Time = -烘焙偏移`）。
+  但 `SongTime` 同时驱动判定（`BasicJudgement`）与轨道采样（`PhysicsActionMode`），
+  偏移改变会让两者**一起平移**——偏移本来就只表示「谱面相对音乐」的延迟，**不需要重新烘焙**。
+  这是校验写错，不是数据模型问题。
+- **修复**（2026-12-04）：
+  - 锚点校验只比较**位置**（`Samples[0].Position` 与角色起点），时间不再参与；
+  - 改偏移后轨道随 `SongTime` 一起平移，判定与画面保持一致；
+  - 只有「角色被移动 / 产物不属于本场景」才会报错，且错误文案改成了对应说明。
+- **验证建议**：`Bake Stage` → 改 Device Offset → Play，应正常游玩且不报错。
+- **状态**：✅ 已修复。
 
 ---
 
-### H-02 烘焙过期无任何检测（节点 / BPM / 物理参数） · **高**
+### H-02 烘焙过期无检测（节点 / BPM / 物理参数） · **高**（已修复）
 
-- **位置**：`ChartPlayer.cs:912`（`public bool dirty`）、`ChartPlayer.cs:1105-1112`（`MarkDirty` 只用于去重）、
-  `Assets/Scripts/Charts/ChartPlayerEditor.cs:47`（只判断 `HasBakedTrack`）、`ChartPlayer.cs:712-726`（烘焙时读取物理配置）。
-- **现象**：
+- **位置**：`Assets/Scripts/Charts/ChartPlayer.cs`（`InspectBakedData` / 签名计算）、
+  `Assets/Scripts/Charts/BakedStageData.cs`（签名字段）、`Assets/Editor/ChartTimelineWindow*.cs`（工具栏提示）。
+- **现象（修复前）**：
   - 改完节点 / 动作 / 力度 / BPM 后直接 Play：运行时**完全看不到改动**——`Player.Nodes` 取自 `bakedData.Nodes`，
     `BasicJudgement.noteTimes` 也随之来自旧数据。没有警告、没有红字，容易误判为「改了没生效」。
-    （临时绕过：勾选 `noBakePlaytest` 会在进 Play 时用场景节点重建。）
   - 改 `GameSettings` 物理参数（跳跃/重力/角速度）后：跟轨段仍按旧参数生成的轨道走，
-    脱轨后的自由物理却用新参数——**同一次游玩里两套物理**，受阻/坠落判定与轨道预测不一致。
-- **原因**：`dirty` 只在 `MarkDirty()` 内部做去重（`if (dirty) return;`），没有任何读取方；
-  编辑器与运行时都没有「产物是否仍对应当前场景/配置」的判据。
-- **复现**：`Bake` → 把某节点的 beat 从 8 改到 10 → Play（不点 Bake）→ 轨道与判定仍停在旧 beat 8。
-- **建议**：
-  1. `ChartPlayer` 在 `MarkDirty` 后把「未烘焙修改」暴露给 Inspector（例如 `[NonSerialized] dirty` 画警告条）；
-  2. `BakedStageData` 记录烘焙时的节点数量/beat 哈希 + BPM 哈希 + 物理参数快照，Play 前比对并报错；
-  3. 至少给 `Bake` 加「已烘焙但场景有未保存修改」的确认框。
-- **状态**：未修复。**这是本次审计里最值得先处理的一条**：它让所有「改了没效果」的困惑都变成静默失败。
+    脱轨后的自由物理却用新参数——**同一次游玩里两套物理**。
+- **原因**：`dirty` 只在 `MarkDirty()` 内部做去重，没有任何读取方；编辑器与运行时都没有「产物是否仍对应当前谱面」的判据。
+- **修复**（2026-12-04）：
+  1. `Bake` 时把 **节点签名 / BPM 签名 / 物理签名** 写进 `BakedStageData`（FNV-1a，跨进程稳定）；
+  2. `ChartTimelineWindow` 每 0.5 秒比对一次（节流，不打断布局），在工具栏下方显示一行提示：
+     - 「当前铺面烘焙过期：节点已修改、BPM 已修改、物理参数已修改（运行时仍使用旧产物，请重新 Bake Stage）」
+     - 「当前铺面尚未烘焙：进入 Play 前请点击 Bake Stage」
+     - 「旧版产物（无签名）：建议重新 Bake Stage 以启用过期校验」
+  3. 按你的要求**不在 `Awake` 里加任何报错/禁用**，运行时行为不变，只把提示统一放在 Chart Timeline。
+- **边界**：
+  - 旧版 `Baked.asset` 没有签名 → 显示「旧版产物」，不误报；
+  - 场景里没有 `Player` → 物理部分跳过校验，不误报；
+  - 需要先打开 Chart Timeline 才能看到提示（Inspector 未改动）。
+- **状态**：✅ 已修复。
 
 ---
 
@@ -372,7 +377,7 @@
 | 现象 | 为什么不是问题 |
 | --- | --- |
 | `SongTime` 在调度等待期为负数 | `SongClock` 的设计：`-TotalOffset + t`，`t<0` 时本来就是负的；`Player.Update` 会直接返回 |
-| 首样本时间 = `-TotalOffsetSeconds` | 烘焙锚点的定义（H-01 是「改偏移后不同步」，不是首点定义错） |
+| 首样本时间 = `-TotalOffsetSeconds` | 烘焙锚点的定义；偏移变化不需要重烘焙（H-01 已修复） |
 | `Bake` 用 `GetComponentsInChildren<NodeMarker>(false)` | 有意只烘焙启用节点；与 H-12 的「导入」场景不同 |
 | `BasicJudgement` 没有 `Update` | 由 `Player.Update` 调 `CaptureInput`、`FixedUpdate` 调 `Tick`，保证单一路径 |
 | 跟轨时 `body.simulated = false` | 轨道是唯一权威，物理不推进是设计 |
@@ -380,33 +385,34 @@
 | `PerfectRoute.TrySampleAt` 末样本之后返回 `false` | 语义正确；缺少收尾逻辑是 H-04 |
 | `StageDisplayAnimation` 对节点 `Apperance` 的额外识别 | 历史兼容（节点预制体把本体放在 `Sprite/Apperance`），不是冗余代码 |
 | `CameraController.cs` 存在但关卡用 Cinemachine | 遗留脚本；只要场景里没挂就不参与运行（挂了且 `target` 为空会 NRE，属于「别用」而非 bug） |
-| `ChartPlayer.dirty` 没用上 | 这是 H-02 的证据，不是「已实现过期检测」 |
+| `ChartPlayer.dirty` 没用上 | 这是 H-02 的证据，不是「已实现过期检测」（现已由签名 + Chart Timeline 替代） |
+| 「改偏移必须重烘焙」 | 错误认知（随 H-01 修正）：SongTime 同时驱动判定与轨道采样，偏移变化只是让两者一起平移 |
 | 回溯期间不采集输入 | 预期：回溯锁控制（`IsControlLocked`） |
 
 ---
 
 ## G. 修复优先级建议
 
+> **已修复（2026-12-04）**：H-01（偏移误报）、H-02（烘焙过期提示）。
+> 下面只剩未修复项。
+
 | 顺序 | 编号 | 理由 |
 | --- | --- | --- |
-| 1 | **H-02** | 静默使用旧谱面/旧轨道，是「改了没效果」的总根源；修它收益最大、风险最低（只加提示/校验） |
-| 2 | **H-01** | 与 H-02 同源；把偏移记进产物，否则每次调偏移都要重烘焙且容易忘 |
-| 3 | **H-12 / H-13 / H-11** | 存档正确性与目录治理；JSON 是长期资产，越晚迁移越痛 |
-| 4 | **H-04** | 结束态缺失会让玩家在曲末莫名回溯，属于可感知的玩法缺陷 |
-| 5 | **H-07 / H-09** | 判定体验；改动小（自动模式尾判、空按分级） |
-| 6 | **H-19 / H-20 / H-24** | 性能；在长关卡/低端机上体感明显 |
-| 7 | 其余 | 体验与工具打磨，可按需排期 |
+| 1 | **H-12 / H-13 / H-11** | 存档正确性与目录治理；JSON 是长期资产，越晚迁移越痛 |
+| 2 | **H-04** | 结束态缺失会让玩家在曲末莫名回溯，属于可感知的玩法缺陷 |
+| 3 | **H-07 / H-09** | 判定体验；改动小（自动模式尾判、空按分级） |
+| 4 | **H-19 / H-20 / H-24** | 性能；在长关卡/低端机上体感明显 |
+| 5 | 其余 | 体验与工具打磨，可按需排期 |
 
 ### 建议加一个「编辑器自检」菜单
 
 把以下检查收进一个 `Window/Rhythm/自检` 菜单，能在不开 Play 的情况下暴露大部分 A/C 类隐患：
 
-1. 场景里 `ChartPlayer` 数量、`bakedData` 是否存在、是否与当前节点/BPM 一致（H-02）；
-2. 记录/比对烘焙偏移（H-01）；
-3. 长按/Linear 邻接、重复 beat、首段 BPM（H-06 / H-15）；
-4. `enabled == false` 的碰撞体清单（H-05）；
-5. 未激活 `NodeMarker` 清单（H-12）；
-6. 场景是否缺 `StageAnimationDriver` / `CinemachineBasicMultiChannelPerlin`（H-19 / 配置问题）。
+1. 场景里 `ChartPlayer` 数量、`bakedData` 是否存在、签名是否与当前节点/BPM/物理参数一致（H-02）；
+2. 长按/Linear 邻接、重复 beat、首段 BPM（H-06 / H-15）；
+3. `enabled == false` 的碰撞体清单（H-05）；
+4. 未激活 `NodeMarker` 清单（H-12）；
+5. 场景是否缺 `StageAnimationDriver` / `CinemachineBasicMultiChannelPerlin`（H-19 / 配置问题）。
 
 ---
 

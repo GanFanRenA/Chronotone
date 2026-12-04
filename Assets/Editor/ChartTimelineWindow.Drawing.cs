@@ -128,6 +128,7 @@ public partial class ChartTimelineWindow
             ClearVfxSelection();
             SyncSelectionToUnity();
             InvalidateMarkerCache();
+            InvalidateBakeStatus();
             SceneView.RepaintAll();
         }
         PreparePreviewClip();
@@ -337,6 +338,9 @@ public partial class ChartTimelineWindow
         EditorGUI.EndDisabledGroup();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
+
+        DrawBakeBanner();
+
         GUILayout.EndArea();
     }
 

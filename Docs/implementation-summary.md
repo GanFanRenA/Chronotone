@@ -148,8 +148,10 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 - **烘焙一次、运行只读**：`ChartPlayer.Bake()` 扫描 NodeMarker → 生成 `NodeData[]` → `PerfectRouteBuilder.Build()` 模拟 → 写 `BakedStageData`；
   运行阶段只反序列化，未烘焙则报错，绝不自动重烘焙。
 - **免烘焙试玩**：`noBakePlaytest` 进入 Play 时内存重建轨道，便于边改边测。
-- **偏移**：`DeviceOffsetMilliseconds`（全局）+ `ChartOffsetMilliseconds`（单谱面）；烘焙把 `-TotalOffset` 写进首样本时间，
-  **改偏移后必须重烘焙**（隐患 H-01）。
+- **烘焙签名与过期提示**：`Bake` 把节点 / BPM / 物理参数的签名写进 `BakedStageData`；
+  打开 Chart Timeline 后每 0.5 秒比对，过期时在工具栏下方显示「当前铺面烘焙过期：…」（不在 Console 报错）。
+- **偏移**：`DeviceOffsetMilliseconds`（全局）+ `ChartOffsetMilliseconds`（单谱面）。
+  **改偏移不需要重烘焙**：`SongTime` 同时驱动判定与轨道采样，偏移变化只会让两者一起平移（H-01 已修复）。
 - **JSON 现状**：只有 `Assets/ChartJson/HotAbnormal(Remix).json`，且为旧格式（含已删除的 `rhythmSegments`、无 `tapMode`）；
   导出默认目录是 `Assets/Charts/`（当前不存在），与仓库约定不一致（隐患 H-11）。
 - **JSON 范围**：节点 + BPM + 视效 + 谱面偏移；舞台动画事件与 Tilemap 几何留在场景。
@@ -192,12 +194,15 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 
 ### P0 —— 立即可做、收益大
 
-1. **给烘焙加「过期检测」**（隐患 H-02，建议优先于任何新功能）。
-   现在改节点/BPM 后直接 Play 会静默使用旧烘焙，是「改了没效果」的总根源。
-   最小改动：`ChartPlayer` 记录节点/BPM 哈希，`Awake` 与 Inspector 比对并报错；不需要改数据格式。
+> 2026-12-04：原 P0-1（烘焙过期检测）与 P0-2（偏移误报）已完成 —— 见下方「已完成」。
+> 现在只剩结束态。
 
-2. **把偏移写进烘焙产物**（H-01）。
-   `BakedStageData` 加 `bakeOffsetSeconds`，运行时用它校验并提示「偏移已变更，请重烘焙」。
+**已完成**
+
+1. ~~给烘焙加「过期检测」~~ ✅：签名写入 `BakedStageData`，Chart Timeline 工具栏显示「当前铺面烘焙过期」。
+2. ~~把偏移写进烘焙产物~~ ✅（改为更小的修法）：锚点校验只比较位置，改偏移不再报错、也不需要重烘焙。
+
+**待做**
 
 3. **补「谱面结束」状态**（H-04）。
    `Player` 在最后一颗节点消费 + 歌曲结束后停时钟、锁输入、发事件；`BasicJudgement` 在无待判节点时忽略空按。
@@ -227,7 +232,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Chart.cs` / `Node.cs` | 旧的「单 Chart 组件」体系，与 `ChartPlayer`/`NodeMarker` 并存但互不引用 | 确认无引用后退役 |
 | `CameraController.cs` | 简单跟随脚本；`target` 为空时 `Update` 会 NRE | 确认无引用后退役 |
 | `ChartPlayer.bakedNodes`/`bakedTrackSamples`（内联旧字段） | 仅为迁移保留，新烘焙只写 `bakedData` | 所有场景迁移完成后可移除 |
-| `ChartPlayer.dirty` | 只用于 `MarkDirty()` 去重，没有读取方（H-02） | 接入过期检测，或删掉 |
+| `ChartPlayer.dirty` | 只用于 `MarkDirty()` 去重，没有读取方 | 过期检测已改用烘焙签名，可删掉该字段 |
 | `PerfectRouteLine` 与 `HoldRouteVisuals` | 运行时两套轨道线（H-21） | 明确二选一 |
 | `Assets/ChartJson/HotAbnormal(Remix).json` | 旧格式，缺 `tapMode`、含 `rhythmSegments` | 重导一次，统一格式 |
 | `Assets/Charts/` 导出目录 | 代码默认导出目录，仓库未使用 | 统一到 `Assets/ChartJson` |

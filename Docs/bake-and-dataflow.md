@@ -72,7 +72,7 @@ Bake()
  │     └─ 校验首点：时间 = -TotalOffset、位置 = 玩家起点，否则报错中止
  ├─ 4. GetOrCreateBakedDataAsset()
  │     └─ 路径 = 场景同级的 "<场景名> Baked.asset"；场景未保存则报错
- ├─ 5. data.SetData(nodes, samples, blocked, complete) + SaveAssets
+ ├─ 5. data.SetData(nodes, samples, blocked, complete, 节点签名, BPM 签名, 物理签名) + SaveAssets
  ├─ 6. bakedData = data；清空旧内联数组；NotifyBakedDataChanged()（标记场景/预制体脏）
  └─ 7. 日志：节点数 / 样本数 / 资产路径
 ```
@@ -84,13 +84,15 @@ Bake()
 | 写入值 | 来源 | 改动后果 |
 | --- | --- | --- |
 | 每个节点的 X | `BpmTimeline.DistanceAtBeat` | 改 BPM/speed 后轨道与场景节点 X 不一致（节点会被 `UpdatePos` 重排，但轨道采样不变） |
-| 首样本时间 | `-TotalOffsetSeconds`（设备偏移 + 谱面偏移） | 改偏移后运行时锚点校验失败（H-01） |
-| 跳跃高度/重力/角速度/受阻窗口等 | `GameSettings` + `PhysicsActionMode` | 改物理参数后轨道不变，自由物理变了（H-02） |
+| 首样本时间 | `-TotalOffsetSeconds`（设备偏移 + 谱面偏移） | **不需要重烘焙**：运行时偏移改变会让判定与轨道一起随 `SongTime` 平移（H-01 已修复） |
+| 跳跃高度/重力/角速度/受阻窗口等 | `GameSettings` + `PhysicsActionMode` | 改物理参数后轨道不变，自由物理变了；Chart Timeline 会提示「物理参数已修改」（H-02 已修复） |
 | 平台在场窗口 | 场景里 `StageFlyAnimation` 的拍点与 `collideDuringFly` | 改动画拍点后必须重烘焙，否则轨道会穿过/绕开平台 |
 | 采样密度 | `Time.fixedDeltaTime` | 改 Fixed Timestep 后建议重烘焙（运行时跟轨读采样，不受影响；自由物理步长会变） |
+| 签名 | 烘焙时的节点 / BPM / 物理参数 | 用于 Chart Timeline 判断「烘焙过期」；旧版产物没有签名 |
 
-> **没有「烘焙过期」检测**：`ChartPlayer.dirty` 只被 `MarkDirty()` 自己用于去重，编辑器只检查 `HasBakedTrack`。
-> 改了节点却不重烘焙，运行时会静默使用旧轨道（H-02）。
+> **烘焙过期提示**：`Bake` 会把节点 / BPM / 物理参数的签名写进 `BakedStageData`；
+> 打开 Chart Timeline 后，工具栏下方每 0.5 秒比对一次并显示「当前铺面烘焙过期：…」。
+> 运行时**不会**因为过期而报错或停止（按项目要求，提示统一放在 Chart Timeline）。
 
 ### 2.4 免烘焙试玩（`noBakePlaytest`）
 
@@ -129,19 +131,27 @@ SongTime  = -TotalOffsetSeconds + t
 - `TotalOffsetSeconds > 0` → 谱面（节点、轨道、判定）整体**晚于**音乐（与工具提示一致）；
 - 调度等待期 `t < 0` → `SongTime` 为负，此时 `Player.Update` 直接返回（不采输入、不记运动）。
 
-### 3.3 烘焙与偏移的耦合（重要）
+### 3.3 偏移与烘焙：不需要重烘焙
 
-`PerfectRouteBuilder.Build` 的 `startSongTime = -TotalOffsetSeconds`，于是**首样本时间就是 `-TotalOffset`**。
-运行时 `PhysicsActionMode.EnsurePerfectRoute` 又用当前 `TotalOffsetSeconds` 反推：
+`PerfectRouteBuilder.Build` 的 `startSongTime = -TotalOffsetSeconds`，所以首样本时间就是「烘焙时的 `-TotalOffset`」。
+运行时的锚点校验**只比较位置**：
 
 ```text
-|Samples[0].Time + TotalOffsetSeconds| <= 0.00001
-且 |Samples[0].Position - Player.OriginalPosition|² <= 0.000001
+|Samples[0].Position - Player.OriginalPosition|² <= 0.000001
 ```
 
-→ 烘焙后改任何一层偏移，都会让这条断言失败，报
-「烘焙轨道首点必须对应角色起点和音乐起始时刻，请重新烘焙 Stage」。
-处理方式只有：**改偏移后重烘焙**（或改代码把烘焙时的偏移记进 `BakedStageData`）。详见 H-01。
+时间不参与校验。原因：`SongTime` 同时驱动判定与轨道采样，
+
+```text
+判定：SongTime == BeatToSeconds(beat) 时结算
+轨道：TrySampleAt(SongTime)
+```
+
+偏移改变 → 两者一起平移 → 判定与画面始终自洽；偏移本来就是「谱面相对音乐」的延迟。
+**因此调设备偏移 / 谱面偏移都不需要重新烘焙**（H-01 以前报错是校验写错）。
+
+> 唯一需要注意的边角：偏移变大时，轨道最后会先于音频结束（角色在曲尾停住），
+> 偏移变小时会略微跳过轨道开头；这属于偏移语义本身，不影响判定对齐。
 
 ---
 
@@ -273,13 +283,13 @@ ApplyDocument
 | `构建轨道需要 Player、PhysicsActionMode 和 BoxCollider2D。` | 场景里没有 Player 或缺组件 | 补 Player 实例 |
 | `轨道构建失败…移动受阻（横向被挡，或直线运动被平台挡住）` | 平台挡路 / Blocking Layers 配错 | 按日志里的物体名与法线调整平台或层 |
 | `轨道首点必须等于角色起点和歌曲起始时刻。`（Bake 时） | 玩家起点/偏移与模拟起点不一致 | 检查 Player 初始位置；确认偏移 |
-| `烘焙轨道首点必须对应角色起点和音乐起始时刻，请重新烘焙 Stage`（运行时） | 烘焙后改了偏移/移动了 Player 起点 | 重烘焙（H-01） |
+| `烘焙轨道首点位置与角色起点不一致…`（运行时） | 角色被移动过，或产物来自别的场景 | 把角色放回原位，或重烘焙 |
 | `Player 没有绑定 ChartPlayer，或关卡未配置 / 未烘焙` | `chartPlayer` 为空或未烘焙 | 绑定并 Bake |
 | `Player 缺少 AudioSource 组件` / `Player 缺少 BasicJudgement 组件` | 预制体缺组件 | 补组件 |
 | `场景缺少 StageAnimationDriver…`（警告） | 场景没有调度器 | 在常驻物体上挂 `StageAnimationDriver` |
 | `StageVfxDriver 找不到 CinemachineBasicMultiChannelPerlin` | 相机上没有噪声组件 | 在 CinemachineCamera 上加并赋 NoiseProfile |
 | 节点 X 与时间轴对不上 | BPM/speed 改了但没刷新位置 | 时间轴里改 BPM 会自动 `QueueUpdatePos`；否则右键 `Bake`/重开窗口 |
-| 改完偏移后判定整体偏 | 没重烘焙 / 没对齐设备偏移 | 见 §3.3 |
+| 改完偏移后判定仍偏 | 偏移值本身没对齐（设备延迟 / 谱面延迟） | 微调 `deviceOffsetMilliseconds` 或 `ChartOffsetMilliseconds`，不需要重烘焙（§3.3） |
 
 ---
 

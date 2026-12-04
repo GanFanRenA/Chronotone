@@ -135,6 +135,8 @@ public sealed class PhysicsActionMode : PlayerActionMode
 
     private void Awake()
     {
+        // 关闭 Domain Reload 时，编辑器里的缓存可能残留到 Play；进 Play 必须重读一次。
+        settingsApplied = false;
         EnsureSettings();
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<BoxCollider2D>();
@@ -180,6 +182,18 @@ public sealed class PhysicsActionMode : PlayerActionMode
         groundProbeDistance = settings.GroundProbeDistance;
         settingsApplied = true;
     }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// 编辑器里 GameSettings 可能刚被改过，而组件缓存的是旧值。
+    /// 烘焙与 Chart Timeline 的过期校验前调用，保证读到的就是当前设置。
+    /// </summary>
+    public void RefreshSettingsForInspection()
+    {
+        settingsApplied = false;
+        EnsureSettings();
+    }
+#endif
 
     protected override void OnModeEnter()
     {
@@ -827,18 +841,18 @@ public sealed class PhysicsActionMode : PlayerActionMode
                 this);
         }
 
+        // 只校验空间锚点。时间锚点由烘焙时的偏移决定；运行时改设备/谱面偏移
+        // 只会让轨道与判定一起随 SongTime 平移，不需要重新烘焙。
         PerfectRouteSample first = perfectRoute.Samples[0];
         bool anchorMatches =
-            System.Math.Abs(
-                first.Time + Player.chartPlayer.TotalOffsetSeconds) <=
-            0.00001d &&
             Vector2.SqrMagnitude(
                 first.Position - Player.OriginalPosition) <=
             0.000001f;
         if (!anchorMatches)
         {
             Debug.LogError(
-                "烘焙轨道首点必须对应角色起点和音乐起始时刻，请重新烘焙 Stage",
+                "烘焙轨道首点位置与角色起点不一致：角色被移动过，" +
+                "或这份产物不属于当前场景。请把角色放回原位，或重新烘焙 Stage。",
                 this);
             perfectRoute = null;
             return;

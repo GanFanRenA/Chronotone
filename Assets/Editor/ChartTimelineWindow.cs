@@ -53,8 +53,14 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private bool nodePlayJudgementSound = true;
     [SerializeField] private bool showTrackLine = true;
 
-    private const float ToolbarHeight = 54f;
+    private const float BaseToolbarHeight = 54f;
     private const float RulerHeight = 32f;
+    private const float BakeBannerHeight = 22f;
+    private const double BakeStatusRefreshSeconds = 0.5;
+
+    /// <summary>工具栏高度：需要显示烘焙提示时多一行。</summary>
+    private float ToolbarHeight =>
+        BaseToolbarHeight + (ShowBakeBanner ? BakeBannerHeight : 0f);
     private const float ScrollbarHeight = 16f;
     private const float MinPixelsPerBeat = 4f;
     private const float MaxPixelsPerBeat = 400f;
@@ -116,6 +122,37 @@ public partial class ChartTimelineWindow : EditorWindow
     private float MinScrollBeat =>
         -RedAxisLeftInsetPixels / pixelsPerBeat;
 
+    // 烘焙状态：只用于在工具栏显示「当前铺面烘焙过期」，不做运行时校验。
+    private BakedDataStatus bakeStatus;
+    private ChartPlayer bakeStatusOwner;
+    private double bakeStatusCheckedAt = double.NegativeInfinity;
+    private static GUIStyle bakeWarningStyle;
+
+    private bool ShowBakeBanner =>
+        targetPlayer != null &&
+        bakeStatus.NeedsAttention &&
+        !EditorApplication.isPlayingOrWillChangePlaymode;
+
+    private static GUIStyle BakeWarningStyle
+    {
+        get
+        {
+            if (bakeWarningStyle == null)
+            {
+                bakeWarningStyle = new GUIStyle(EditorStyles.miniLabel)
+                {
+                    fontStyle = FontStyle.Bold,
+                    wordWrap = false,
+                    clipping = TextClipping.Clip
+                };
+                bakeWarningStyle.normal.textColor =
+                    new Color(1f, 0.72f, 0.25f);
+            }
+
+            return bakeWarningStyle;
+        }
+    }
+
     /// <summary>吸附的分母 N：每个 beat 分成 N 份，步长 = 1/N；范围 1..32。</summary>
     private int SnapDivisions
     {
@@ -145,6 +182,8 @@ public partial class ChartTimelineWindow : EditorWindow
         StageFlyAnimation.EditorChanged += InvalidateAnimationEvents;
         StageDisplayAnimation.EditorChanged -= InvalidateAnimationEvents;
         StageDisplayAnimation.EditorChanged += InvalidateAnimationEvents;
+        ChartPlayer.BakedDataChanged -= OnBakedDataChanged;
+        ChartPlayer.BakedDataChanged += OnBakedDataChanged;
         if (nodePrefab == null)
             nodePrefab = AssetDatabase.LoadAssetAtPath<NodeMarker>(NodePrefabPath);
         EditorApplication.hierarchyChanged -= OnHierarchyChanged;
@@ -174,6 +213,7 @@ public partial class ChartTimelineWindow : EditorWindow
         NodeMarker.EditorChanged -= OnNodeMarkerChanged;
         StageFlyAnimation.EditorChanged -= InvalidateAnimationEvents;
         StageDisplayAnimation.EditorChanged -= InvalidateAnimationEvents;
+        ChartPlayer.BakedDataChanged -= OnBakedDataChanged;
         EditorApplication.hierarchyChanged -= OnHierarchyChanged;
         Undo.undoRedoPerformed -= OnUndoRedoPerformed;
         Undo.postprocessModifications -= OnPostprocessModifications;
@@ -206,12 +246,14 @@ public partial class ChartTimelineWindow : EditorWindow
             return;
 
         InvalidateMarkers();
+        InvalidateBakeStatus();
     }
 
     private void OnBecameVisible()
     {
         windowVisible = true;
         InvalidateMarkerCache();
+        InvalidateBakeStatus();
     }
 
     private void OnBecameInvisible()
@@ -230,11 +272,89 @@ public partial class ChartTimelineWindow : EditorWindow
         vfxBoxBase.Clear();
     }
 
+    /// <summary>
+    /// 节流刷新烘焙状态：编辑节点 / BPM / 物理参数后，最多 0.5 秒反映到工具栏。
+    /// 这里只做比对与提示，不做运行时校验、不写日志。
+    /// </summary>
+    private void RefreshBakeStatus()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            // Play 模式下不做校验，也不显示提示；退出 Play 时由状态回调重新计算。
+            bakeStatus = default;
+            bakeStatusOwner = targetPlayer;
+            bakeStatusCheckedAt = double.PositiveInfinity;
+            return;
+        }
+
+        double now = EditorApplication.timeSinceStartup;
+        if (bakeStatusOwner == targetPlayer &&
+            now - bakeStatusCheckedAt < BakeStatusRefreshSeconds)
+        {
+            return;
+        }
+
+        bakeStatusOwner = targetPlayer;
+        bakeStatusCheckedAt = now;
+        bakeStatus = targetPlayer != null
+            ? targetPlayer.InspectBakedData()
+            : default;
+    }
+
+    private void InvalidateBakeStatus()
+    {
+        bakeStatusCheckedAt = double.NegativeInfinity;
+    }
+
+    /// <summary>Bake / 清空 / 迁移烘焙数据后立即重算，不用等 0.5 秒的节流。</summary>
+    private void OnBakedDataChanged(ChartPlayer player)
+    {
+        InvalidateBakeStatus();
+        Repaint();
+    }
+
+    private string BuildBakeBannerText()
+    {
+        if (bakeStatus.Has(BakedDataIssue.MissingData))
+        {
+            if (targetPlayer != null && targetPlayer.BakedData != null)
+            {
+                return "当前铺面烘焙产物不可用（被阻挡或模拟未完成）：请重新 Bake Stage";
+            }
+
+            bool playtest = targetPlayer != null && targetPlayer.NoBakePlaytest;
+            return playtest
+                ? "当前铺面尚未烘焙（已勾选免烘焙试玩，可先试玩；正式运行前请 Bake Stage）"
+                : "当前铺面尚未烘焙：进入 Play 前请点击 Bake Stage";
+        }
+
+        if (bakeStatus.Has(BakedDataIssue.LegacySignature))
+        {
+            return "当前铺面烘焙产物为旧版（无签名）：建议重新 Bake Stage 以启用过期校验";
+        }
+
+        return $"当前铺面烘焙过期：{bakeStatus.Describe()}" +
+               "（运行时仍使用旧产物，请重新 Bake Stage）";
+    }
+
+    private void DrawBakeBanner()
+    {
+        if (!ShowBakeBanner)
+            return;
+
+        GUILayout.BeginHorizontal(EditorStyles.toolbar);
+        GUILayout.Label(
+            new GUIContent("\u25B2 " + BuildBakeBannerText()),
+            BakeWarningStyle);
+        GUILayout.EndHorizontal();
+    }
+
     private void OnGUI()
     {
         if (HandleKeyboardShortcuts(Event.current))
             return;
 
+        RefreshBakeStatus();
         DrawToolbar();
 
         if (targetPlayer == null)

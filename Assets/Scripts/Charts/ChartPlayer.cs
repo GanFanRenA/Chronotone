@@ -1,9 +1,87 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
+
+/// <summary>烘焙产物与当前谱面 / 物理配置的差异类型。</summary>
+[System.Flags]
+public enum BakedDataIssue
+{
+    None = 0,
+
+    /// <summary>没有 bakedData，或产物不可用（被阻挡 / 未完成）。</summary>
+    MissingData = 1 << 0,
+
+    /// <summary>旧版产物（没有签名），无法校验。</summary>
+    LegacySignature = 1 << 1,
+
+    /// <summary>场景节点与烘焙时不一致。</summary>
+    NodesChanged = 1 << 2,
+
+    /// <summary>BPM / speed 与烘焙时不一致。</summary>
+    BpmChanged = 1 << 3,
+
+    /// <summary>物理参数（GameSettings / 项目重力 / 固定步长）与烘焙时不一致。</summary>
+    PhysicsChanged = 1 << 4,
+
+    /// <summary>节点还没做旧数据迁移，暂时无法校验。</summary>
+    NodeMigrationPending = 1 << 5,
+
+    /// <summary>场景里找不到 Player / PhysicsActionMode，物理参数未校验。</summary>
+    PhysicsUnavailable = 1 << 6
+}
+
+/// <summary>一次烘焙过期检查的结果，供 Chart Timeline 展示。</summary>
+public readonly struct BakedDataStatus
+{
+    public BakedDataStatus(BakedDataIssue issue)
+    {
+        Issue = issue;
+    }
+
+    public BakedDataIssue Issue { get; }
+
+    public bool Has(BakedDataIssue flag) => (Issue & flag) != 0;
+
+    /// <summary>产物与当前节点 / BPM / 物理参数不一致，需要重新烘焙。</summary>
+    public bool IsStale =>
+        Has(BakedDataIssue.NodesChanged) ||
+        Has(BakedDataIssue.BpmChanged) ||
+        Has(BakedDataIssue.PhysicsChanged);
+
+    /// <summary>需要在界面上提醒用户（过期、未烘焙、旧版产物）。</summary>
+    public bool NeedsAttention =>
+        IsStale ||
+        Has(BakedDataIssue.MissingData) ||
+        Has(BakedDataIssue.LegacySignature);
+
+    public string Describe()
+    {
+        if (Issue == BakedDataIssue.None)
+            return "已烘焙，与当前谱面一致";
+
+        var parts = new List<string>();
+        if (Has(BakedDataIssue.NodesChanged))
+            parts.Add("节点已修改");
+        if (Has(BakedDataIssue.BpmChanged))
+            parts.Add("BPM 已修改");
+        if (Has(BakedDataIssue.PhysicsChanged))
+            parts.Add("物理参数已修改");
+        if (Has(BakedDataIssue.MissingData))
+            parts.Add("没有可用的烘焙产物");
+        if (Has(BakedDataIssue.LegacySignature))
+            parts.Add("旧版产物（无签名）");
+        if (Has(BakedDataIssue.NodeMigrationPending))
+            parts.Add("节点待迁移，暂无法校验");
+        if (Has(BakedDataIssue.PhysicsUnavailable))
+            parts.Add("缺少 Player，物理参数未校验");
+
+        return string.Join("、", parts);
+    }
+}
 
 public class ChartPlayer : MonoBehaviour, IBeatMappable
 {
@@ -117,6 +195,233 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
                 bakedData != null ? bakedData.Complete : bakedTrackComplete)
             : null;
     }
+
+    /// <summary>
+    /// 检查烘焙产物是否仍对应当前场景节点、BPM 与物理参数。
+    /// 只做比对、不改任何东西；供 Chart Timeline 显示「烘焙过期」提示。
+    /// 旧版产物（没有签名）返回 <see cref="BakedDataIssue.LegacySignature"/>。
+    /// </summary>
+    public BakedDataStatus InspectBakedData(Player scenePlayer = null)
+    {
+        if (bakedData == null || !HasBakedTrack)
+            return new BakedDataStatus(BakedDataIssue.MissingData);
+
+        if (!bakedData.HasSignature)
+            return new BakedDataStatus(BakedDataIssue.LegacySignature);
+
+        BakedDataIssue issue = BakedDataIssue.None;
+
+        if (nodeDataVersion < CurrentNodeDataVersion)
+        {
+            issue |= BakedDataIssue.NodeMigrationPending;
+        }
+        else if (!string.Equals(
+                     bakedData.NodeDigest,
+                     ComputeNodeDigest(CollectNodeDataForDigest()),
+                     System.StringComparison.Ordinal))
+        {
+            issue |= BakedDataIssue.NodesChanged;
+        }
+
+        if (!string.Equals(
+                bakedData.BpmDigest,
+                ComputeBpmDigest(bpmTimeline),
+                System.StringComparison.Ordinal))
+        {
+            issue |= BakedDataIssue.BpmChanged;
+        }
+
+        Player player = scenePlayer != null ? scenePlayer : ResolvePlayer();
+        PhysicsActionMode physicsMode = player != null
+            ? player.GetComponent<PhysicsActionMode>()
+            : null;
+        if (physicsMode == null)
+        {
+            issue |= BakedDataIssue.PhysicsUnavailable;
+        }
+        else
+        {
+#if UNITY_EDITOR
+            // 编辑器里 GameSettings 刚改过时，组件缓存还是旧值；先刷新再比对。
+            if (!Application.isPlaying)
+                physicsMode.RefreshSettingsForInspection();
+#endif
+            if (!string.Equals(
+                    bakedData.PhysicsDigest,
+                    ComputePhysicsDigest(physicsMode),
+                    System.StringComparison.Ordinal))
+            {
+                issue |= BakedDataIssue.PhysicsChanged;
+            }
+        }
+
+        return new BakedDataStatus(issue);
+    }
+
+    /// <summary>把场景节点按烘焙时的顺序与字段整理成 NodeData，用于签名比对。</summary>
+    private NodeData[] CollectNodeDataForDigest()
+    {
+        Transform root = scanRoot != null ? scanRoot : transform;
+        NodeMarker[] markers = root.GetComponentsInChildren<NodeMarker>(false);
+        System.Array.Sort(markers, (a, b) =>
+        {
+            int byBeat = a.beat.CompareTo(b.beat);
+            return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
+        });
+
+        var data = new NodeData[markers.Length];
+        for (int i = 0; i < markers.Length; i++)
+        {
+            NodeMarker marker = markers[i];
+            data[i] = new NodeData
+            {
+                beat = marker.beat,
+                order = marker.order,
+                action = marker.action,
+                gravity = marker.gravity,
+                auto = marker.auto,
+                visible = marker.visible,
+                tapMode = marker.tapMode,
+                strength = marker.strength,
+                position = marker.transform.position
+            };
+        }
+
+        return data;
+    }
+
+    /// <summary>
+    /// 节点签名：只包含作者可编辑的字段（不含 X，X 是 beat 的派生值），
+    /// 按 (beat, order) 排序后逐字段哈希。
+    /// </summary>
+    public static string ComputeNodeDigest(IReadOnlyList<NodeData> nodes)
+    {
+        ulong hash = FnvOffsetBasis;
+        if (nodes != null)
+        {
+            var sorted = new List<NodeData>(nodes.Count);
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i] != null)
+                    sorted.Add(nodes[i]);
+            }
+
+            sorted.Sort((a, b) =>
+            {
+                int byBeat = a.beat.CompareTo(b.beat);
+                return byBeat != 0 ? byBeat : a.order.CompareTo(b.order);
+            });
+
+            foreach (NodeData node in sorted)
+                hash = AppendNodeHash(hash, node);
+        }
+
+        return ToDigestString(hash);
+    }
+
+    /// <summary>BPM 签名：每段的 beat / bpm / speed。</summary>
+    public static string ComputeBpmDigest(BpmTimeline timeline)
+    {
+        ulong hash = FnvOffsetBasis;
+        IReadOnlyList<BpmSegment> segments =
+            timeline != null ? timeline.segments : null;
+        if (segments != null)
+        {
+            for (int i = 0; i < segments.Count; i++)
+            {
+                BpmSegment segment = segments[i];
+                if (segment == null)
+                {
+                    AppendString(ref hash, "null");
+                    continue;
+                }
+
+                AppendFloat(ref hash, segment.beat);
+                AppendFloat(ref hash, segment.bpm);
+                AppendFloat(ref hash, segment.speed);
+            }
+        }
+
+        return ToDigestString(hash);
+    }
+
+    /// <summary>
+    /// 物理签名：所有会影响离线轨道模拟的参数，加上项目重力和固定步长。
+    /// 只改运行时表现（如坠落死亡距离）的字段不参与，避免无意义地报「过期」。
+    /// </summary>
+    public static string ComputePhysicsDigest(PhysicsActionMode mode)
+    {
+        ulong hash = FnvOffsetBasis;
+        if (mode != null)
+        {
+            AppendFloat(ref hash, mode.JumpVelocity);
+            AppendFloat(ref hash, mode.GravityScale);
+            AppendFloat(ref hash, mode.AngularSpeed);
+            AppendFloat(ref hash, mode.FastFallImpulse);
+            AppendInt(ref hash, mode.GroundLayers.value);
+            AppendInt(ref hash, mode.BlockingLayers.value);
+            AppendFloat(ref hash, mode.BlockedCheckWindow);
+            AppendFloat(ref hash, mode.MinMoveDistance);
+            AppendFloat(ref hash, mode.CollisionSkin);
+            AppendFloat(ref hash, mode.GroundProbeDistance);
+        }
+
+        AppendFloat(ref hash, Physics2D.gravity.y);
+        AppendFloat(ref hash, Time.fixedDeltaTime);
+        return ToDigestString(hash);
+    }
+
+    // FNV-1a：字符串哈希在不同进程/平台间稳定，不用 string.GetHashCode。
+    private const ulong FnvOffsetBasis = 14695981039346656037UL;
+    private const ulong FnvPrime = 1099511628211UL;
+
+    private static ulong AppendNodeHash(ulong hash, NodeData node)
+    {
+        AppendFloat(ref hash, node.beat);
+        AppendInt(ref hash, node.order);
+        AppendInt(ref hash, (int)node.action);
+        AppendInt(ref hash, (int)node.gravity);
+        AppendBool(ref hash, node.auto);
+        AppendBool(ref hash, node.visible);
+        AppendInt(ref hash, (int)node.tapMode);
+        AppendFloat(ref hash, node.strength);
+        AppendFloat(ref hash, node.position.y);
+        return hash;
+    }
+
+    private static void AppendString(ref ulong hash, string value)
+    {
+        // 字段分隔符，避免 "1"+"23" 与 "12"+"3" 撞哈希。
+        hash ^= 0x2Cu;
+        hash *= FnvPrime;
+
+        if (value == null)
+        {
+            hash ^= 0x2Du;
+            hash *= FnvPrime;
+            return;
+        }
+
+        foreach (char c in value)
+        {
+            hash ^= (byte)(c & 0xFF);
+            hash *= FnvPrime;
+            hash ^= (byte)((c >> 8) & 0xFF);
+            hash *= FnvPrime;
+        }
+    }
+
+    private static void AppendInt(ref ulong hash, int value) =>
+        AppendString(ref hash, value.ToString(CultureInfo.InvariantCulture));
+
+    private static void AppendFloat(ref ulong hash, float value) =>
+        AppendString(ref hash, value.ToString("R", CultureInfo.InvariantCulture));
+
+    private static void AppendBool(ref ulong hash, bool value) =>
+        AppendString(ref hash, value ? "1" : "0");
+
+    private static string ToDigestString(ulong hash) =>
+        hash.ToString("x16", CultureInfo.InvariantCulture);
 
     public GameSettingsSO GameSettings
     {
@@ -451,6 +756,16 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         if (!TryCollectNodes(out NodeData[] nodes))
             return;
 
+#if UNITY_EDITOR
+        // 烘焙前重读一次物理设置，避免用编辑器会话里缓存的旧值去模拟。
+        Player bakePlayer = ResolvePlayer();
+        if (bakePlayer != null &&
+            bakePlayer.TryGetComponent(out PhysicsActionMode bakePhysics))
+        {
+            bakePhysics.RefreshSettingsForInspection();
+        }
+#endif
+
         if (!TrySimulateRoute(nodes, out PerfectRoute route))
             return;
 
@@ -463,7 +778,19 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
         if (data == null)
             return;
 
-        data.SetData(nodes, samples, route.Blocked, route.IsComplete);
+        Player scenePlayer = ResolvePlayer();
+        PhysicsActionMode physicsMode = scenePlayer != null
+            ? scenePlayer.GetComponent<PhysicsActionMode>()
+            : null;
+
+        data.SetData(
+            nodes,
+            samples,
+            route.Blocked,
+            route.IsComplete,
+            ComputeNodeDigest(nodes),
+            ComputeBpmDigest(bpmTimeline),
+            ComputePhysicsDigest(physicsMode));
         EditorUtility.SetDirty(data);
         AssetDatabase.SaveAssets();
 
@@ -914,6 +1241,9 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     [System.NonSerialized] private float queuedUpdateBeat;
     [System.NonSerialized] private int positionUpdateBatchDepth;
 
+    /// <summary>烘焙产物变化（Bake / 清空 / 迁移）后触发，供 Chart Timeline 立即刷新过期提示。</summary>
+    public static event System.Action<ChartPlayer> BakedDataChanged;
+
     public static void SetEditorPlayStartBeat(
         ChartPlayer player,
         float startBeat)
@@ -1013,6 +1343,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     private void NotifyBakedDataChanged()
     {
         EditorUtility.SetDirty(this);
+        BakedDataChanged?.Invoke(this);
 
         if (PrefabUtility.IsPartOfPrefabAsset(this))
         {

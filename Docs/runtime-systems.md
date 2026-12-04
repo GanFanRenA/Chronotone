@@ -467,7 +467,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 | Physics | `jumpVelocity` 8 / `gravityScale` 3 / `angularSpeed` 220 / `fastFallImpulse` 60 / `fallDeathDistance` 12 / `groundLayers ~0` / `blockingLayers 1<<6` / `blockedCheckWindow` 0.12 / `minMoveDistance` 0.001 / `collisionSkin` 0.002 / `groundProbeDistance` 0.03 | 同时供烘焙模拟与运行时自由物理 |
 | Judgement Feedback | `sizeMultiplier` 1 / `worldUnitsPerReferencePixel` 0.01 / 菱形与碎片尺寸 / `crossSize` / `judgementSuccessClip` | 判定弹字与音效 |
 
-> 物理参数同时被「烘焙」和「运行时自由物理」读取。烘焙产物不会随参数更新 → 见 H-02。
+> 物理参数同时被「烘焙」和「运行时自由物理」读取。烘焙产物不会随参数更新；
+> 改过参数后 Chart Timeline 会显示「物理参数已修改」（见 H-02），需重新 Bake。
 
 ---
 
@@ -475,9 +476,14 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 
 #### `BakedStageData`
 
-`ScriptableObject`：`NodeData[] nodes`、`PerfectRouteSample[] samples`、`blocked`、`complete`。
+`ScriptableObject`：`NodeData[] nodes`、`PerfectRouteSample[] samples`、`blocked`、`complete`，
+以及烘焙签名 `signatureVersion / nodeDigest / bpmDigest / physicsDigest`。
 
 - `HasRoute = samples.Length > 0 && complete && !blocked`（运行可用的判据）。
+- `HasSignature`：是否为新版产物；旧资产为 false（只提示、不校验）。
+- `ChartPlayer.InspectBakedData()`：比对场景节点 / BPM / 物理参数与签名，返回 `BakedDataStatus`
+  （`MissingData` / `LegacySignature` / `NodesChanged` / `BpmChanged` / `PhysicsChanged` / …）。
+  **只被 Chart Timeline 调用**，运行时不报错、不阻断。
 - 单独成资产的原因写在类注释里：把上万条采样内联在场景/预制体上，Unity 会写成逐元素覆盖，场景膨胀、打开极慢。
 
 #### `ChartDocument` / `ChartJson`
@@ -523,7 +529,7 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 5. **长按必须「长按头 → 手动节点（尾判）或 Auto 节点（自动完成）」**，不能相邻长按、不能是最后一个节点。
 6. **Linear 必须有下一节点且不同拍**，否则烘焙前报错。
 7. **重力转换先于同节点动作**（Jump/FastFall 基于新重力方向执行）。
-8. **烘焙首点 =（`-TotalOffsetSeconds`, 玩家起点）**；运行时 `PhysicsActionMode` 会再次校验。
+8. **烘焙首点的位置 = 玩家起点**；时间锚点由烘焙偏移决定，运行时偏移变化会让判定与轨道一起平移（不需要重烘焙）。
 9. **运行时只读烘焙数据**：`Awake` 不重烘焙，`Bake()` 只在编辑器执行。
 10. **判定只有一个「下一个待判节点」**；输入只对它结算，越窗即空按。
 11. **舞台动画 / 视效按 `SongTime` 幂等求值**：任何状态下都能从当前时间重算，因此回溯安全。
@@ -541,6 +547,7 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 | `Player.DeathOccurred` | 死亡原因 | `GameplayConsole` |
 | `Player.ActionModeChanged` | 行动模式切换 | 目前无订阅者 |
 | `NodeAppearanceSet.Changed` | 配色改动 | Chart Timeline |
+| `ChartPlayer.BakedDataChanged` | 烘焙产物变化（Bake / 清空 / 迁移） | Chart Timeline（立即重算过期提示） |
 | `NodeMarker.EditorChanged` / `StageFlyAnimation.EditorChanged` / `StageDisplayAnimation.EditorChanged` | 编辑器字段变化 | Chart Timeline（失效预览） |
 | `StageAnimationDriver.RegisterDiscrete/RegisterWindow/Unregister` | 动画注册 | 舞台动画组件 |
 

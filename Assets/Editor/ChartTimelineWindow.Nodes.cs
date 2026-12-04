@@ -124,13 +124,22 @@ public partial class ChartTimelineWindow
             if (marker != null) selectionLookup.Add(marker);
     }
 
-    private void OnHierarchyChanged() => InvalidateMarkerCache();
+    private void OnHierarchyChanged()
+    {
+        InvalidateMarkerCache();
+        InvalidateBakeStatus();
+    }
 
-    private void OnUndoRedoPerformed() => InvalidateMarkerCache();
+    private void OnUndoRedoPerformed()
+    {
+        InvalidateMarkerCache();
+        InvalidateBakeStatus();
+    }
 
     private void OnPlayModeStateChanged(PlayModeStateChange state)
     {
         InvalidateMarkerCache();
+        InvalidateBakeStatus();
 
         if (state == PlayModeStateChange.ExitingEditMode)
         {
