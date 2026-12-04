@@ -2,7 +2,12 @@
 
 > 目标：在不推翻现有代码骨架的前提下，确定「谱面如何保存」的长期方案，简化 BPM 时间轴的使用，并改善 **Tilemap 创作 / NodeMarker 放置 / 听卡点** 三条工作流。
 >
-> 本文档只做设计，不含已实现代码。字段名尽量与现有类型（`NodeData` / `BpmSegment` / `StageVfxEvent` / `RhythmSegment` / `SegmentTemplate`）保持一致，方便后续直接落地。
+> 本文档只做设计，不含已实现代码。字段名尽量与现有类型（`NodeData` / `BpmSegment` / `StageVfxEvent`）保持一致，方便后续直接落地。
+>
+> **状态（2026-12-04 校订）**：§5–§8 中的 M1–M5 大部分已落地——BPM lane、波形 lane、CSV 预览节拍、JSON 导入导出、
+> 单音试听、舞台动画时间轴均已实现；`StageSceneController`（图层式）路线**已废弃并删除**，改为物体式动画组件。
+> 本文保留为「设计意图与数据契约」参考；**实际行为以 [`bake-and-dataflow.md`](bake-and-dataflow.md) 与
+> [`editor-tooling.md`](editor-tooling.md) 为准**。JSON 目前只是「辅助导出」，并非唯一真源（见 §3 的说明）。
 
 ---
 
@@ -17,12 +22,12 @@
 
 ## 2. 现状与问题（简）
 
-| 问题 | 现状 | 影响 |
+| 问题 | 现状（2026-12-01 记录） | 现状（2026-12-04） |
 |---|---|---|
-| 无文本真源 | 节点是 `scanRoot` 下的 `NodeMarker` GameObject，BPM/视效/节奏段序列化在 `ChartPlayer` 上 | 难 diff、难分享、难外部生成 |
-| BPM 编辑弱 | `BpmTimeline` 是 plain `[Serializable]` class，只能在 Inspector 填数字 | 变速关卡难调、无视觉反馈 |
-| 听卡点低效 | 靠「循环播放 + K 打拍标记 + 事后 J 落节点」 | 逐颗摆拍，耗时长 |
-| Tilemap 登记繁琐 | `StageSceneController` 的 layer def / binding / 显隐事件手工填 | 图层登记与时机绑定割裂 |
+| 无文本真源 | 节点是 `scanRoot` 下的 `NodeMarker` GameObject，BPM/视效序列化在 `ChartPlayer` 上 | ⚠️ 部分解决：`ChartSerializer` 已能导入导出，但只有 1 份旧格式 JSON；场景仍是主数据 |
+| BPM 编辑弱 | `BpmTimeline` 是 plain `[Serializable]` class，只能在 Inspector 填数字 | ✅ 已解决：`ChartTimelineWindow.Bpm.cs`（箭头拖动/插入/删除/详情面板） |
+| 听卡点低效 | 靠「循环播放 + K 打拍标记 + 事后 J 落节点」 | ✅ 改善：波形 lane、CSV 预览节拍、单音模式（K）、判定音 |
+| Tilemap 登记繁琐 | `StageSceneController` 的 layer def / binding / 显隐事件手工填 | ✅ 路线变更：图层式已删除，改为物体式 `StageFlyAnimation`/`StageDisplayAnimation` + `StageAnimationDriver` |
 
 ---
 
@@ -37,6 +42,10 @@
 | **C. BakedStageData** | `<场景名> Baked.asset` | 节点缓存 + 完美轨道采样 | ❌ 否 | ✅ 可重烘焙 |
 
 **关键结论**：JSON（A 层）是唯一真源；场景（B 层）从 JSON 导入重建，编辑后再导出回 JSON；烘焙（C 层）随时重算。
+
+> **2026-12-04 现状**：这是**目标**，不是现状。当前实际是「场景为主、JSON 为辅助」：
+> 4 个关卡场景都有 `Baked.asset`，但只有 `Assets/ChartJson/HotAbnormal(Remix).json` 一份 JSON（且是旧格式）。
+> 在把 JSON 补齐为真源之前，别按「JSON 是真源」的假设去删场景或批量重导（见 [`hazards-and-bugs.md`](hazards-and-bugs.md) H-11）。
 
 ### 建议的日常流程
 
@@ -58,7 +67,7 @@
   "song": {
     "id": "DemoSong",
     "clip": "Assets/Audio/demo.ogg",        // 引用路径，不内嵌音频
-    "globalOffsetSeconds": 0.0               // 对应 GameSettingsSO.globalOffsetSeconds
+    "chartOffsetMilliseconds": 0             // 单谱面偏移（对应 ChartPlayer.ChartOffsetMilliseconds）
   },
   "bpm": [ /* BpmSegment[]，见 4.2 */ ],
   "nodes": [ /* 扁平化节点列表，见 4.3 */ ],
@@ -92,7 +101,8 @@
 {
   "beat": 4, "order": 0,
   "action": "Jump", "gravity": "None",
-  "auto": false, "visible": true, "strength": 0,   // strength=0 → 用 GameSettings 默认
+  "auto": false, "visible": true, "tapMode": "Tap",
+  "strength": 0,   // strength=0 → 用 GameSettings 默认
   "positionY": 0.8
 }
 ```
@@ -105,10 +115,12 @@
 | `gravity` | string 枚举 | 是 | `NodeGravity`：`None`/`Normal`/`Reset` |
 | `auto` | bool | 是 | `NodeData.auto` |
 | `visible` | bool | 是 | `NodeData.visible` |
+| `tapMode` | string 枚举 | 是 | `NodeTapMode`：`Tap`/`Hold`（长按必须后接手动或 Auto 节点） |
 | `strength` | number | 是 | `NodeData.strength`（`0`=默认力度；`Linear` 时为目标 Y，0/负数有效） |
 | `positionY` | number | 是 | `transform.position.y` |
 
-> 原 `segmentTemplateId` / `segmentInstanceId` / `segmentTemplateNodeIndex`（节奏段标记）已随节奏段功能于 2026-12-02 删除。
+> 原 `segmentTemplateId` / `segmentInstanceId` / `segmentTemplateNodeIndex`（节奏段标记）已随节奏段功能于 2026-12-02 删除；
+> `tapMode` 于长按功能落地时新增（现有 `Assets/ChartJson/HotAbnormal(Remix).json` 早于该字段，见隐患 H-11）。
 
 **关键决策**：
 - **不存 X**：X = `XAtBeat(beat)`，存了会与 BpmTimeline 漂移，是双源。
@@ -156,7 +168,7 @@
 | 内容 | 原因 |
 |---|---|
 | 烘焙轨道采样（`BakedStageData`） | 可重烘焙，写进去会膨胀到上万条 |
-| 舞台动画事件（`StageSceneController` 显隐 / 飞入飞出 / 淡入淡出） | 第一阶段散在场景组件上，纳入会让复杂度翻倍；后续单独设计「舞台演出 JSON」 |
+| 舞台动画事件（`StageFlyAnimation` 飞入飞出 / `StageDisplayAnimation` 淡入淡出） | 散在各平台物体上，纳入会让复杂度翻倍；后续单独设计「舞台演出 JSON」 |
 | 音频二进制 | 只存引用路径 |
 | Tilemap 几何/精灵 | 属表现层，留在场景 |
 
@@ -165,6 +177,8 @@
 ## 5. BpmTimeline 的处理（保持简单）
 
 **不重写数据结构**，`BpmSegment {beat, bpm, speed}` 形状不动，只补三个「输入入口」：
+
+> 状态：三个入口均已实现（BPM lane 箭头/拖动/右键插删、`B` 键在播放头插入、波形 lane 辅助定位；tap-tempo 未实现）。
 
 1. **BPM lane（可视化）**：在 Chart Timeline 加一条 lane，每段一条色带，拖边界改 `beat`、双击/详情面板改 `bpm`/`speed`（仿现有 Vfx lane 的交互）。改完 `targetPlayer.UpdatePos(受影响起始拍)` 重算后续节点 X，并 `MarkDirty` + 失效预览。
 2. **播放头插 BPM 变化**：快捷键（如 `B`）在当前 `playheadBeat` 处插入/分割一段，默认继承上一段的 bpm/speed，再微调数值。
@@ -181,12 +195,15 @@
 **原则：几何在 Tilemap 画，时机在时间轴标，两者解耦。**
 
 - **画图**：继续用 Unity Tile Palette（已是最优，不另造轮子）。
-- **图层登记简化**：提供「从选中的 Tilemap 一键生成/补全 `StageSceneController` 的 layer def + binding」工具，按命名约定或父物体约定自动填 `id`/`category`/`hasCollision`，减少手填。
-- **时机绑定**：在 Chart Timeline 里选中某层后，播放头右键一键添加「该层 显示/隐藏 / 飞入飞出 / 淡入淡出」事件（显隐已有，补齐飞入飞出/淡入淡出的快捷入口）。
+- **图层登记**：⚠️ 原「`StageSceneController` 的 layer def + binding」路线**已废弃**——该组件已删除。
+  现在每个平台就是一个物体，挂 `StageFlyAnimation`（飞入/飞出）或 `StageDisplayAnimation`（淡入/淡出）即可，
+  不需要登记图层；`Ctrl+Shift+E`（`StagePlatformFactory`）可在鼠标处直接生成带碰撞体的 `Platform (N)` Tilemap。
+- **时机绑定**：动画拍点直接在组件上填（或右键「按自身 X 坐标对齐拍点」），Chart Timeline 的动画 lane 会读取并可拖动改拍。
 
 ### 6.2 NodeMarker 放置
 
-- **tap-to-place（实时打拍落节点）**：播放中每按一次键就在当前播放头落一颗节点（复用 `CreateNodeAtBeat`），去抖 + 判重。
+- **tap-to-place（实时打拍落节点）**：目前是「`J` 键在播放头落节点」（含吸附与重复拍拒绝），
+  播放中按键**不会**自动落点；真正实时打拍落点仍待做。
 - **波形对齐**：波形 lane 让节点直接对齐瞬态，减少盲听。
 - **JSON 导入导出**：支持批量/AI/外部工具生成后再导入重建。
 - ~~**节奏段模板库**：在现有 Rhythm Segment 上加预设 pattern 面板（拖拽常见跳跃/重力套路）。~~（节奏段功能已于 2026-12-02 删除）
@@ -202,14 +219,15 @@
 
 ## 7. 编辑器实现落点（对应现有文件）
 
-| 新增能力 | 建议新增/改动文件 |
-|---|---|
-| JSON 导入导出 | 新增 `Assets/Editor/ChartSerializer.cs`（`ChartDocument` ↔ 场景）+ `ChartTimelineWindow.ImportExport.cs`（菜单/工具栏） |
-| BPM lane + tap-tempo | 新增 `ChartTimelineWindow.Bpm.cs`；在 `ChartTimelineWindow.cs` 的 `ResolveLaneHeights`/rect 计算处插一条 lane |
-| 波形 lane | 新增 `ChartTimelineWindow.Waveform.cs` |
-| tap-to-place | 新增 `ChartTimelineWindow.TapRecord.cs`（复用 `Playback.cs` 播放状态 + `Nodes.cs` 的 `CreateNodeAtBeat`） |
-| Tilemap 登记工具 | 新增 `Assets/Editor/StageSceneControllerEditor.cs` 或自定义 Inspector/菜单 |
-| ~~预设 pattern 面板~~ | ~~扩展现有 `ChartTimelineWindow.Segments.cs`~~（节奏段功能已删除，本项作废） |
+| 能力 | 实际落点（`Assets/Editor`） | 状态 |
+| --- | --- | --- |
+| JSON 导入导出 | `ChartSerializer.cs`（`ChartDocument` ↔ 场景；菜单在 `Window/Rhythm` 与组件右键） | ✅ 已实现 |
+| BPM lane | `ChartTimelineWindow.Bpm.cs`（lane 高度在 `ChartTimelineWindow.cs` 的 `ResolveLaneHeights`） | ✅ 已实现 |
+| BPM tap-tempo | —（当前用 `B` 键插入 + 手改 bpm） | ❌ 未实现 |
+| 波形 lane | `ChartTimelineWindow.Waveform.cs` | ✅ 已实现（需音频 Decompress On Load） |
+| tap-to-place | `ChartTimelineWindow.Nodes.cs` 的 `CreateNodeAtPlayhead`（`J` 键，按播放头而非实时按键） | ⚠️ 部分实现 |
+| Tilemap 登记工具 | —（`StageSceneController` 已删除；改为 `StagePlatformFactory.cs` 生成平台 + 物体式动画组件） | ✅ 路线变更 |
+| 预设 pattern 面板 | —（节奏段功能已删除） | ❌ 作废 |
 
 > 所有 lane 都遵循现有模式：在 `OnGUI` 里算 rect → `DrawXxxLane` → `HandleXxxInput` → `HandleTimelineWheel` 复用；新增 lane 不破坏既有代码。
 
@@ -217,14 +235,14 @@
 
 ## 8. 分阶段实施（按风险从低到高）
 
-| 阶段 | 内容 | 难度 | 收益 |
-|---|---|---|---|
-| **M1** | tap-to-place（实时落节点） | ★ | 立刻改善「听卡点→落节点」 |
-| **M2** | BPM lane + tap-tempo + 播放头插 BPM | ★★★ | 解决变速关卡的可视编辑 |
-| **M3** | 波形 lane（先只做峰值包络，不做检测） | ★★★ | 改善对拍精确度 |
-| **M4** | `ChartSerializer`（JSON 覆盖式导入导出，范围=节点+BPM+视效） | ★★★★ | 落地「可拓展存档」这个核心目标 |
-| **M5** | Tilemap 登记工具 + 舞台动画快捷入口 | ★★ | 改善 Tilemap 创作 |
-| **M6（可选）** | onset/BPM 检测、offset 校准、预设 pattern 面板 | ★★★★ | 打磨 |
+| 阶段 | 内容 | 难度 | 收益 | 状态（2026-12-04） |
+|---|---|---|---|---|
+| **M1** | tap-to-place（实时落节点） | ★ | 立刻改善「听卡点→落节点」 | ⚠️ 仅 `J` 键按播放头落点 |
+| **M2** | BPM lane + tap-tempo + 播放头插 BPM | ★★★ | 解决变速关卡的可视编辑 | ✅ lane 与插段完成；tap-tempo 未做 |
+| **M3** | 波形 lane（先只做峰值包络，不做检测） | ★★★ | 改善对拍精确度 | ✅ 完成 |
+| **M4** | `ChartSerializer`（JSON 覆盖式导入导出，范围=节点+BPM+视效） | ★★★★ | 落地「可拓展存档」这个核心目标 | ✅ 完成（存量 JSON 待重导） |
+| **M5** | Tilemap 登记工具 + 舞台动画快捷入口 | ★★ | 改善 Tilemap 创作 | ✅ 改走物体式 + `Ctrl+Shift+E` 生成平台 |
+| **M6（可选）** | onset/BPM 检测、offset 校准、预设 pattern 面板 | ★★★★ | 打磨 | ❌ 未做（pattern 面板随节奏段作废） |
 
 > 建议顺序 M1 → M2 → M4 → M3/M5 → M6：先把「存档真源（M4）」的**数据契约**定下来（本文件第 4 节），再依次补工作流，避免波形/打拍等工具与存档格式返工。
 
@@ -241,7 +259,7 @@
 ## 10. 风险与边界
 
 - **真源单向（覆盖式）**：第一阶段 JSON↔场景只做「导入重建 / 导出快照」，不做实时双向同步；多端同时改需人工对齐。
-- **舞台动画不入 JSON（第一阶段）**：显隐/飞入飞出/淡入淡出仍只存在于场景，需单独设计「舞台演出文档」后再纳入。
+- **舞台动画不入 JSON（第一阶段）**：飞入飞出/淡入淡出仍只存在于场景，需单独设计「舞台演出文档」后再纳入。
 - **beat 唯一约束**：现阶段同拍禁多节点，`order` 字段已预留；放开多押（chord）是独立的玩法决策，不影响本存档方案。
 - **音频可读性**：波形功能要求 clip 在编辑器内可读（Decompress On Load），需在工具里显式检查 `loadState`。
 

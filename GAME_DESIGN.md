@@ -6,6 +6,10 @@
 > **「一场景一关卡 + 场景为唯一来源 + 烘焙一次、运行只读」**。
 >
 > 状态：**代码实现已完成**；Player 共享 Prefab 提取与场景迁移需在 Unity 编辑器手动完成（见 §10、§11）。
+>
+> **2026-12-04 校订**：本文部分章节落后于实现，已就地修正（`NodeTapMode`、烘焙产物改为独立资产、
+> 物体式舞台动画、`GameSettings` 字段）。更细的运行时/烘焙/编辑器行为以 `Docs/runtime-systems.md`、
+> `Docs/bake-and-dataflow.md`、`Docs/editor-tooling.md` 为准；隐患见 `Docs/hazards-and-bugs.md`。
 
 ---
 
@@ -49,6 +53,7 @@
 ```csharp
 public enum NodeAction { None = 0, Jump = 1, FastFall = 2, Respawn = 3, Linear = 4 }
 public enum NodeGravity { None = 0, Normal = 1, Reset = 2 }
+public enum NodeTapMode { Tap = 0, Hold = 1 }   // 点击方式：点击 / 长按
 
 // 以下两个枚举仅用于旧谱面迁移，不再参与运行逻辑
 public enum NodeType    { Jump = 0, Respawn = 1, Gravity = 2, FastFall = 3,
@@ -66,6 +71,7 @@ public enum NodeTrigger { Manual = 0, Auto = 1, None = 2 }
 | `gravity` | `NodeGravity` | `None` | 重力：None / Normal（反转方向并保留竖直速度）/ Reset（反转方向并清零竖直速度）。**重力转换永远先于同节点动作执行** |
 | `auto` | `bool` | `false` | 自动节点：不判定、不计分、不显示判定提示，始终跟随轨道；Respawn 自动时经过即保存检查点 |
 | `visible` | `bool` | `true` | 关闭后运行时隐藏节点，编辑模式仍可见 |
+| `tapMode` | `NodeTapMode` | `Tap` | 点击方式：`Tap` 按下即判；`Hold` 按住到下一个节点，松开触发尾判（下一个节点是 Auto 时越过即自动完成） |
 | `strength` | `float` | `0` | 动作力度：Jump = 起跳速度，FastFall = 沿当前重力方向的速度脉冲；Linear = 目标 Y 坐标（0/负数有效）；其余动作 `0` 表示使用 `GameSettings` 默认值 |
 | `position` | `Vector2` | — | 世界坐标（烘焙时派生） |
 | `deltaX` | `float` | — | 与上一节点的 X 距离（派生） |
@@ -86,9 +92,20 @@ public enum NodeTrigger { Manual = 0, Auto = 1, None = 2 }
 - 约束：Linear 节点必须有下一节点；与下一节点不能同拍（否则直线段时长为 0）。最后一个节点设为 Linear 会在烘焙前报错。
 - `strength` 在 Linear 下就是目标 Y，`0` 与负数都有效（不再表示默认力度）。
 
+### 2.2.2 长按（`tapMode = Hold`）
+
+- 语义：**头判**在按下时结算（与普通节点同判定窗，Perfect/Great/Bad 都会进入长按）；
+  之后必须按住到下一个节点——**下一个节点是手动节点**时，松开即对下一个节点做**尾判**（同判定窗）；
+  **下一个节点是 Auto 节点**时，越过该节点自动完成，无需松开。
+- 提前松开：判 Bad 且**脱轨**（`JudgementResult.Derail = true`），等待在下一个节点窗口内重新输入恢复跟轨；
+  连续 Bad 计数照常累计。
+- 约束：长按不能是最后一个节点（没有尾判目标）；不能相邻两个长按（松开=尾判与按下=下一个头会冲突）。
+  编辑期只警告，`Bake Stage` 时硬报错并中止。
+- 自动模式：虚拟按下/松开都按 `autoPlayOffsetMilliseconds` 平移，因此尾判最多只能拿 Great（见隐患 H-07）。
+
 ### 2.3 NodeMarker 字段（场景编辑源）
 
-逻辑字段与 `NodeData` 一致（`beat/order/action/gravity/auto/visible/strength`），另有：
+逻辑字段与 `NodeData` 一致（`beat/order/action/gravity/auto/visible/tapMode/strength`），另有：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -156,8 +173,7 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 | Auto Play | `autoModeEnabled` | `false` | 自动模式开关 |
 | Auto Play | `autoPlayOffsetMilliseconds` | `0` | 自动输入偏移（限制在 Great 窗内） |
 | Playback | `scheduleLeadSeconds` | `0.15` | 音频预调度提前量 |
-| Playback | `globalOffsetSeconds` | `0` | 全局音画偏移（秒），正值让谱面整体晚于音乐 |
-| Playback | `timelineNodeClickVolume` | `0.8` | 时间轴预览卡点音量 |
+| Offset | `deviceOffsetMilliseconds` | `0` | 设备偏移（毫秒，-300~500），对**所有谱面**生效；与 `ChartPlayer.ChartOffsetMilliseconds` 叠加 |
 | Death Rewind | `respawnDelaySeconds` | `0.35` | 死亡后等待回溯的延迟 |
 | Death Rewind | `rewindDurationSeconds` | `0.65` | 回溯动画时长 |
 | Death Rewind | `motionSamplesPerSecond` | `30` | 运动记录采样率 |
@@ -250,10 +266,10 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 | --- | --- | --- |
 | 音频 clip | `ChartSO.clip` | 场景组件字段（引用 AudioClip 资产） |
 | BPM 时间轴 | `ChartSO.bpmTimeline` | 场景组件字段（`[Serializable]` 直接序列化） |
-| 全局偏移 | `ChartSO.globalOffsetBeats` | `GameSettingsSO.globalOffsetSeconds`（全局秒） |
+| 全局偏移 | `ChartSO.globalOffsetBeats` | `GameSettingsSO.deviceOffsetMilliseconds`（全局）+ `ChartPlayer.chartOffsetMilliseconds`（单谱面） |
 | 节点（编辑源） | `ChartSO.nodes` + 场景 `NodeMarker`（双份） | **仅场景 `NodeMarker`** |
-| 节点（运行缓存） | 无（运行时读 `ChartSO.nodes`） | 场景组件序列化的 `NodeData[]`（烘焙生成） |
-| 完美路径 | `ChartTrackSO.samples` | 场景组件序列化的 `PerfectRouteSample[]`（烘焙生成） |
+| 节点（运行缓存） | 无（运行时读 `ChartSO.nodes`） | `BakedStageData.nodes`（独立资产，烘焙生成） |
+| 完美路径 | `ChartTrackSO.samples` | `BakedStageData.samples`（独立资产，烘焙生成） |
 | Player | 场景手搭组件堆 | **共享 Prefab** `Assets/Prefabs/Player.prefab` |
 | GameSettings | `Resources/GameSettings.asset` | 不变（全局共享） |
 | 关卡引用 | `StageDefinitionSO` | 无（场景即关卡） |
@@ -273,9 +289,8 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 │   └─ …
 ├─ <ChartPlayer>  (ChartPlayer 组件)
 │   ├─ clip / bpmTimeline                             ← 关卡元数据（收进场景）
-│   ├─ bakedNodes: NodeData[]                        ← 节点缓存（烘焙生成）
-│   ├─ bakedTrack: PerfectRouteSample[]              ← 完美路径缓存（烘焙生成）
-│   └─ (扫描范围 scanRoot / 各 Tilemap 绑定)
+│   ├─ chartOffsetMilliseconds                        ← 单谱面偏移
+│   └─ bakedData: BakedStageData                      ← 烘焙产物引用（独立资产，不内联）
 └─ <Player>  (Player.prefab 实例)
 ```
 
@@ -295,18 +310,21 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
 1. 扫描 `scanRoot` 下所有 `NodeMarker` → 按 `beat/order` 排序 → 用 `BpmTimeline` 算每个节点 X。
 2. 生成 `NodeData[]`（beat/order/action/gravity/auto/visible/strength/position/deltaX）。
 3. 跑 `PerfectRouteBuilder.Build()` 生成 `PerfectRouteSample[]`。
-4. 把 `NodeData[]` 与 `PerfectRouteSample[]` **序列化写回场景组件**（`.unity` 文件内），并标记为已烘焙。
+4. 把 `NodeData[]` 与 `PerfectRouteSample[]` **写入独立资产** `<场景名> Baked.asset`（场景旁），
+   `ChartPlayer` 只保存一个 `bakedData` 引用。
+   > 不内联在场景组件里的原因：上万个采样会被 Unity 写成逐元素覆盖，`.unity` 膨胀到十几 MB、打开极慢。
 
 ### 8.3 运行（只读）
 
-1. 直接反序列化 `bakedNodes` / `bakedTrack`。
+1. 从 `ChartPlayer.bakedData` 读 `BakedStageData`（`Nodes` / `Samples`）。
 2. `Player` / `BasicJudgement` / `PhysicsActionMode` 使用缓存数据。
 3. `NodeMarker` 照常作为可视节点显示（受 `visible` 控制）。
 4. **不重新扫描、不重新物理模拟。**
 
 ### 8.4 未烘焙 / 过期
 
-- 编辑器：Inspector 提示“尚未烘焙 / 数据已过期，请烘焙”。
+- 编辑器：Inspector 只区分「已烘焙 / 尚未烘焙」；**没有「数据已过期」检测**——改完节点/BPM/物理参数必须手动重烘焙，
+  否则运行时会静默使用旧产物（`ChartPlayer.dirty` 目前没有读取方，见 `Docs/hazards-and-bugs.md` H-02）。
 - 运行时：给出明确错误并停止（`enabled=false`），**绝不自动重烘焙**。
 
 ---
@@ -326,34 +344,23 @@ X 坐标由 `beat` 经 BPM 自动计算（`UpdatePos`），Y 坐标自由摆放�
   （`blockingLayers = 1<<6`，且被 `groundLayers = ~0` 覆盖 → 地面 + 阻挡）。
 - `Background` / `Frontground` **不得挂任何 `Collider2D`**（否则会被 `groundLayers = ~0` 误判为地面）。
 
-### 9.3 动画演出：硬切换显隐（按拍点）
+### 9.3 动画演出：物体式组件（按拍点）
 
-- 决策：按歌曲时间/拍点**硬切换层显隐**（瞬间，暂不做淡入淡出）；只有 Platform 参与碰撞；
-  Tilemap 直接引用场景对象；同组变体**独立控制、可叠加**。
-- 数据模型（纯数据，收进场景组件或 StageDefinitionSO 的等价物）：
+> 历史：原设计的「`StageSceneController` 图层式 + 硬切换显隐」**已删除**。现为**物体式**：
+> 每个平台自己挂动画组件，由 `StageAnimationDriver` 统一按 `SongTime` 调度。
 
-```csharp
-public enum StageLayerCategory { Background = 0, Platform = 1, Frontground = 2 }
-
-[System.Serializable] public sealed class StageTilemapLayerDef
-{
-    public string id;              // 唯一标识，如 "Frontground2"
-    public StageLayerCategory category;
-    public int variantIndex;       // 组内序号 1/2/3…
-    public bool hasCollision;      // 仅 Platform 组为 true
-    public bool visibleByDefault;  // 首个事件前 / 未播放时
-}
-
-[System.Serializable] public sealed class StageLayerVisibilityEvent
-{
-    public string layerId;   // 目标层 id
-    public float beat;       // 触发拍点（用 BpmTimeline 转秒）
-    public bool visible;     // 目标显隐
-}
-```
-
-- 运行时：取当前 `SongTime`，对每层找「`BeatToSeconds(beat) <= SongTime` 的最后一条事件」决定显隐，
-  无事件则用 `visibleByDefault`；硬切换 `TilemapRenderer.enabled`。由 `SongTime` 驱动，死亡回溯自动回退。
+- 组件：
+  - `StageFlyAnimation`：飞入 / 飞出（只改 `localPosition`），并**自行门控自身碰撞体**；
+    `collideDuringFly` 决定飞行过程中是否可撞。
+  - `StageDisplayAnimation`：淡入 / 淡出（只改 `Tilemap.color` / `SpriteRenderer.color` / `TMP_Text.color` 的 alpha，不碰碰撞体）。
+- 语义（拍点都在组件上）：
+  - 飞入：`结束拍 - 时长` 时在偏移点，经 `时长` 拍在结束拍抵达原位；
+  - 飞出：从开始拍原位出发，经 `时长` 拍飞到偏移点；
+  - 淡入 / 淡出同理，按 alpha 插值，可叠加。
+- 调度：`StageAnimationDriver`（场景唯一）在 `OnEnable` 收集各组件注册的区间/离散点，按 `SongTime` 驱动；
+  `SongTime` 回跳（死亡回溯）时全量 resync。没有 driver 时组件退回每帧 `Update` 并只警告一次。
+- 烘焙一致性：`StageFlyAnimation` 暴露 `CollisionEnterBeat` / `CollisionExitBeat`，
+  `StageCollisionPresence` 据此在轨道模拟中忽略「尚未入场 / 已退场」的碰撞体。
 
 ---
 
@@ -377,13 +384,13 @@ public enum StageLayerCategory { Background = 0, Platform = 1, Frontground = 2 }
 
 ### 10.3 已实现的脚本（代码）
 
-- 修改 `ChartPlayer.cs`：
-  - 新增字段 `clip` / `bpmTimeline` / `bakedNodes(NodeData[])` / `bakedTrack(PerfectRouteSample[])`。
-  - 新增 `Bake()`（扫描 NodeMarker → 生成缓存 → 模拟轨道 → 序列化写回）。
-  - 移除关卡切换、`LoadFromChart` 重建、Play 前自动重烘焙。
-- 新增 `StageSceneController.cs`（含 `StageLayerCategory` / `StageTilemapLayerDef` / `StageLayerVisibilityEvent` / `StageLayerBinding`，Tilemap 绑定 + 按拍点硬切换显隐）。
-- 修改 `Player.cs` / `BasicJudgement.cs` / `PhysicsActionMode.cs`：从 `ChartPlayer` 缓存读节点与轨道，而非 `ChartSO.nodes`。
-- 修改 `ChartTimelineWindow.cs`：从场景 `NodeMarker` 读，而非 `ChartSO.nodes`。
+- `ChartPlayer.cs`：`clip` / `bpmTimeline` / `chartOffsetMilliseconds` / `bakedData`（`BakedStageData` 引用）、
+  `Bake()`、`UpdatePos()`/`XAtBeat()`、节点迁移、免烘焙试玩、旧内联烘焙数据迁移。
+- `BakedStageData.cs`：烘焙产物资产（节点缓存 + 轨道采样），替代内联数组。
+- `Player.cs` / `BasicJudgement.cs` / `PhysicsActionMode.cs`：从 `ChartPlayer`（`bakedData`）读节点与轨道，而非 `ChartSO.nodes`。
+- `StageAnimationDriver.cs` + `StageFlyAnimation.cs` + `StageDisplayAnimation.cs`：物体式舞台动画（替代 `StageSceneController`）。
+- `StageVfxDriver.cs` + `StageVfxEvent.cs`：屏幕震动 / 镜头锁定 / 旋转 / 缩放。
+- `ChartTimelineWindow.*`：从场景 `NodeMarker` 读，含 BPM / 波形 / 视效 / 动画 / 预览 / CSV 等 lane。
 
 ---
 
@@ -403,6 +410,6 @@ public enum StageLayerCategory { Background = 0, Platform = 1, Frontground = 2 }
 - 当前工程提交版本沿用 `1.0.0`（见 git 提交历史）。
 - 本文档为设计基线；实现时字段/命名调整需同步更新本文档。
 - 后续待办（视需求确认）：
-  - 是否把 `StageSceneController` 并入 `ChartPlayer`（减少一个控制器）。
-  - 是否支持“平台层也随演出开关碰撞”。
-  - 是否需要淡入淡出过渡（当前明确为硬切换）。
+  - 烘焙「过期检测」与偏移快照（`Docs/hazards-and-bugs.md` H-01 / H-02）。
+  - 是否需要支持「平台层也随演出开关碰撞」（`StageFlyAnimation.collideDuringFly` 已能按拍点门控）。
+  - 是否需要更多过渡（`StageDisplayAnimation` 已支持淡入淡出；可扩展位移/缩放类）。
