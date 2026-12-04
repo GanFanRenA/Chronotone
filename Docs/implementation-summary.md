@@ -86,7 +86,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/HoldRouteVisuals.cs` | 运行时为每个长按段生成半透明 `LineRenderer`（跟随动作配色，全曲常显） |
 | `Assets/Scripts/Player/PerfectRouteLine.cs` | 可选组件：运行时沿整条烘焙轨道生成 `LineRenderer`（与上者功能重叠） |
 | `Assets/Scripts/HUD/GameplayConsole.cs` | Canvas 上的滚动日志：Perfect/Early/Late/Too Early/Too Late + 毫秒、空按 `*N` 累加、死亡原因（`Resynchronize`） |
-| `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复活次数 `Revive`（`Player.ReviveCount`）+ 当前歌曲时间 `Time`（`mm:ss.ff`，如 `00:12.34`） |
+| `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 视效事件（屏幕震动 / 镜头锁定 / 镜头旋转 / **镜头缩放**）；运行时按 `Player.SongTime` 求值：震动经 `CinemachineBasicMultiChannelPerlin` 线性衰减，锁定/旋转/缩放直接驱动当前 `CinemachineCamera` |
 
 ### 2.6 舞台动画（物体式：飞入飞出 / 淡入淡出）

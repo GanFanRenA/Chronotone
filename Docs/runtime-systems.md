@@ -417,10 +417,9 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 #### `GameplayStatPanel`
 
 - 挂在 `Canvas` 的 StatPanel（必须 `RectTransform`）；如果同一物体误挂了 `GameplayConsole`，会警告并禁用它，避免与状态文本重叠。
-- 运行时在容器下创建/复用 `Revive`、`Time` 两个 `TextMeshProUGUI` 子物体（左 / 右对齐）。
-- `Revive` 读 `Player.ReviveCount`（每次死亡回溯重生 +1，见 `CompleteDeathRewind`）；
-  `Time` 读 `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
-- 字体解析顺序与 `GameplayConsole` 相同。
+- 优先复用 StatPanel 下名为 `Revive` / `Time` 的现有 `TextMeshProUGUI`，**保留其字体、字号、位置、对齐**，只写入数值；缺失时才按兜底样式创建。
+- 只显示数值，不显示字段名文字：`Revive` = `Player.ReviveCount`（纯数字，每次死亡回溯重生 +1，见 `CompleteDeathRewind`）；
+  `Time` = `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
 - 每次 `Update` 刷新文本；`Start` 里找不到 `Player` 时只警告一次、不更新。
 
 ---

@@ -2,8 +2,8 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// 游玩时的状态面板：显示复活次数（Revive）与当前歌曲时间（Time，mm:ss.ff）。
-/// 挂在 Canvas 的 StatPanel 上即可；运行时会自动创建（或复用）两个文本子物体。
+/// 游玩时的状态面板：复用 StatPanel 现有排版，显示复活次数与当前歌曲时间。
+/// 不显示 "Revive" / "Time" 字段名文字，只写数值。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GameplayStatPanel : MonoBehaviour
@@ -13,12 +13,9 @@ public sealed class GameplayStatPanel : MonoBehaviour
     [SerializeField] private TMP_FontAsset fontAsset;
     [SerializeField] private RectTransform container;
 
-    [Header("Text")]
-    [SerializeField, Min(4f)] private float fontSize = 14f;
-    [SerializeField] private Color labelColor = Color.white;
-    [SerializeField] private Color valueColor = new Color(1f, 0.9f, 0.5f, 1f);
-    [SerializeField] private string reviveLabel = "Revive";
-    [SerializeField] private string timeLabel = "Time";
+    [Header("Fallback Text")]
+    [SerializeField, Min(4f)] private float fontSize = 24f;
+    [SerializeField] private Color fallbackColor = Color.white;
 
     private TextMeshProUGUI reviveText;
     private TextMeshProUGUI timeText;
@@ -43,7 +40,7 @@ public sealed class GameplayStatPanel : MonoBehaviour
         if (player == null)
             player = FindFirstObjectByType<Player>();
 
-        // 同一个面板上如果误挂了日志 Console，会与状态文本重叠，这里自动禁用。
+        // 同一面板上误挂的日志 Console 会与状态文本重叠，自动禁用。
         GameplayConsole console = GetComponent<GameplayConsole>();
         if (console != null && console.enabled)
         {
@@ -62,21 +59,8 @@ public sealed class GameplayStatPanel : MonoBehaviour
             return;
         }
 
-        // 主动加载 TMP Settings，避免首个 TMP 文本在 Awake 中提前返回。
-        TMP_Settings.LoadDefaultSettings();
-        TMP_FontAsset font = ResolveFont();
-        if (font == null)
-        {
-            Debug.LogError(
-                "GameplayStatPanel: 找不到可用的 TMP 字体。",
-                this);
-            return;
-        }
-
-        reviveText = EnsureText(
-            "Revive", font, TextAlignmentOptions.Left);
-        timeText = EnsureText(
-            "Time", font, TextAlignmentOptions.Right);
+        reviveText = EnsureText("Revive", TextAlignmentOptions.Left);
+        timeText = EnsureText("Time", TextAlignmentOptions.Right);
         if (reviveText == null || timeText == null)
             return;
 
@@ -95,37 +79,56 @@ public sealed class GameplayStatPanel : MonoBehaviour
         if (player == null)
             return;
 
-        reviveText.text =
-            $"{reviveLabel}: {ToColorTag(valueColor)}" +
-            $"{player.ReviveCount}</color>";
-        timeText.text =
-            $"{timeLabel}: {ToColorTag(valueColor)}" +
-            $"{FormatSongTime(player.SongTime)}</color>";
+        // 只写数值，不写 Revive / Time 标签。
+        if (reviveText != null)
+            reviveText.text = player.ReviveCount.ToString();
+        if (timeText != null)
+            timeText.text = FormatSongTime(player.SongTime);
     }
 
+    /// <summary>
+    /// 优先复用 StatPanel 下已有的 Revive/Time 文本（保留其字体、字号、位置、对齐）；
+    /// 只有在缺失时才按兜底样式创建。
+    /// </summary>
     private TextMeshProUGUI EnsureText(
         string objectName,
-        TMP_FontAsset font,
         TextAlignmentOptions alignment)
     {
         Transform existing = container.Find(objectName);
-        TextMeshProUGUI text;
         if (existing != null)
         {
-            text = existing.GetComponent<TextMeshProUGUI>();
-        }
-        else
-        {
-            var textObject = new GameObject(
-                objectName,
-                typeof(RectTransform));
-            textObject.layer = gameObject.layer;
-            RectTransform textRect =
-                textObject.transform as RectTransform;
-            textRect.SetParent(container, false);
-            text = textObject.AddComponent<TextMeshProUGUI>();
+            TextMeshProUGUI found = existing.GetComponent<TextMeshProUGUI>();
+            if (found == null)
+            {
+                Debug.LogError(
+                    $"GameplayStatPanel: {objectName} 上没有 TextMeshProUGUI。",
+                    this);
+            }
+
+            return found;
         }
 
+        TMP_FontAsset font = ResolveFont();
+        if (font == null)
+        {
+            Debug.LogError(
+                "GameplayStatPanel: 找不到可用的 TMP 字体，无法创建文本。",
+                this);
+            return null;
+        }
+
+        var textObject = new GameObject(
+            objectName,
+            typeof(RectTransform));
+        textObject.layer = gameObject.layer;
+        RectTransform rectTransform = textObject.transform as RectTransform;
+        rectTransform.SetParent(container, false);
+        rectTransform.anchorMin = Vector2.zero;
+        rectTransform.anchorMax = Vector2.one;
+        rectTransform.offsetMin = Vector2.zero;
+        rectTransform.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
         if (text == null)
         {
             Debug.LogError(
@@ -136,19 +139,11 @@ public sealed class GameplayStatPanel : MonoBehaviour
 
         text.font = font;
         text.fontSize = fontSize;
-        text.color = labelColor;
+        text.color = fallbackColor;
         text.alignment = alignment;
         text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Overflow;
         text.raycastTarget = false;
-
-        RectTransform rectTransform = text.rectTransform;
-        rectTransform.SetParent(container, false);
-        rectTransform.anchorMin = Vector2.zero;
-        rectTransform.anchorMax = Vector2.one;
-        rectTransform.offsetMin = Vector2.zero;
-        rectTransform.offsetMax = Vector2.zero;
-
         return text;
     }
 
@@ -192,10 +187,5 @@ public sealed class GameplayStatPanel : MonoBehaviour
             return null;
 
         return TMP_Settings.defaultFontAsset;
-    }
-
-    private static string ToColorTag(Color color)
-    {
-        return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>";
     }
 }
