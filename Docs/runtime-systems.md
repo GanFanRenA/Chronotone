@@ -1,0 +1,596 @@
+# Chronotone 运行时系统手册
+
+> 覆盖 `Assets/Scripts` 全部 35 个脚本（基准 `b220acd`，2026-12-04 审计）。
+>
+> 与 [`implementation-summary.md`](implementation-summary.md) 的分工：那份是「已实现功能清单 + 横向对比建议」，
+> 这份是「按调用路径的工程手册」——改了代码该看哪里、运行时谁先谁后、哪些规则不能破。
+>
+> 看不到的东西：场景里组件怎么挂、坐标多少，不在本文范围（场景问题需在编辑器核对）。
+
+---
+
+## 目录
+
+- [1. 运行时对象图](#1-运行时对象图)
+- [2. 生命周期与执行顺序](#2-生命周期与执行顺序)
+- [3. 模块速查表](#3-模块速查表)
+- [4. 逐模块说明](#4-逐模块说明)
+- [5. 必须维持的不变量](#5-必须维持的不变量)
+- [6. 事件与扩展点](#6-事件与扩展点)
+- [7. 扩展清单](#7-扩展清单)
+- [8. 已知问题索引](#8-已知问题索引)
+
+---
+
+## 1. 运行时对象图
+
+```text
+场景
+├─ ChartPlayer（关卡元数据；通常挂在 Chart / 关卡根物体）
+│   ├─ clip / bpmTimeline / chartOffsetMilliseconds
+│   ├─ bakedData → "<场景名> Baked.asset"（ScriptableObject）
+│   ├─ vfxEvents[]  → StageVfxDriver 读取
+│   └─ scanRoot → NodeMarker × N（节点；X 由 beat 派生）
+│
+├─ Player（角色）
+│   ├─ BasicJudgement ── BasicJudgementFeedback（子物体；对象池）
+│   ├─ PhysicsActionMode（PlayerActionMode 的具体实现）
+│   ├─ PlayerVisualFeedback（挂在 VisualRoot，只改表现）
+│   ├─ PlayerGroundTrail（着地拖尾；复用子 SpriteRenderer）
+│   ├─ Rigidbody2D(Kinematic) + BoxCollider2D
+│   └─ AudioSource（音乐 PlayScheduled + 判定成功音 PlayOneShot）
+│
+├─ StageAnimationDriver（场景唯一）
+│   ├─ StageFlyAnimation × N       （物体飞入 / 飞出）
+│   └─ StageDisplayAnimation × N   （Tilemap / Sprite / TMP 淡入淡出）
+│
+├─ StageVfxDriver（场景唯一）
+│   ├─ CinemachineBasicMultiChannelPerlin（屏幕震动）
+│   └─ CinemachineCamera（锁定 / 旋转 / 缩放）
+│
+├─ GameplayConsole（Canvas 上，滚动日志）
+└─ PerfectRouteLine（可选，运行时画整条轨道）
+```
+
+数据流一句话：
+
+```text
+NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> BakedStageData(资产)
+                                                                  │
+运行时：ChartPlayer.Nodes / CreateBakedRoute() ←──────────────────┘
+         ↓                          ↓
+   BasicJudgement（beat→秒）   PhysicsActionMode（跟轨采样）
+         ↓                          ↓
+      Player（判定结果→跟轨/脱轨/死亡回溯）
+```
+
+---
+
+## 2. 生命周期与执行顺序
+
+> Unity 不保证同一场景内不同物体之间 `Awake`/`Start` 的先后。下表按**阶段**列，同一列内的顺序不可依赖。
+
+### 2.1 静态缓存重置（进入 Play 前）
+
+| 调用 | 脚本 | 作用 |
+| --- | --- | --- |
+| `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` | `ChartPlayer.ResetScenePlayerCache` | 清空 `FindScenePlayer` 缓存，避免关闭 Domain Reload 时拿到上一次会话的已销毁引用 |
+| `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` | `StageAnimationDriver.ResetDriverCache` | 同上，清空 `FindDriver` 缓存与「已确认没有 driver」标记 |
+
+### 2.2 Awake
+
+| 脚本 | 做什么 | 失败时 |
+| --- | --- | --- |
+| `ChartPlayer` | 校验 `clip` + `bpmTimeline`；`noBakePlaytest` 时在内存重建轨道；校验 `HasBakedTrack`；`EnsureNodeDataMigrated()`；`RefreshNodeAppearances()` | 打 `Debug.LogError` 并 `enabled = false` |
+| `NodeMarker` | 找节点 `SpriteRenderer` 与重力圆心；按 `NodeAppearanceSet` 上色；按 `visible` 显隐 | 无 renderer 时静默跳过；重力节点找不到圆心时警告一次 |
+| `Player` | 记录 `OriginalPosition/Rotation`；要求同物体有 `BasicJudgement`；订阅 `BasicJudgement.JudgementResolved`；初始化行动模式；`ResolvePlaybackStartBeat()`（读编辑器红线） | 缺 `BasicJudgement` → 禁用 |
+| `BasicJudgement` | 读判定窗（`GameSettings`）；找 `BasicJudgementFeedback` | 缺 Feedback → 报错并禁用 |
+| `BasicJudgementFeedback` | 读反馈尺寸；缓存特效模板；建对象池（`effectPoolSize`） | 无 Sprite 时用 1×1 白图兜底 |
+| `PhysicsActionMode` | 读 `GameSettings` 物理参数；`Rigidbody2D` 设为 Kinematic、`simulated=false`、插值、连续检测；构建 `ContactFilter2D` | 缺 Rigidbody / BoxCollider2D → 报错 |
+| `StageAnimationDriver` | 写静态缓存；解析 `chartPlayer` → `player` | 无 |
+| `StageFlyAnimation` / `StageDisplayAnimation` | 解析时间源；记录原始 `localPosition` / 目标与基础颜色 | 无 |
+| `StageVfxDriver` | 解析 `chartPlayer` / `player` | 无 |
+| `GameplayConsole` | 记录容器（默认自身 `RectTransform`） | Start 里再校验 |
+
+### 2.3 Start
+
+| 脚本 | 做什么 |
+| --- | --- |
+| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显） |
+| `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；音频已加载则 `BeginPlayback()`，否则协程等待 `LoadAudioData` |
+| `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
+| `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
+| `PerfectRouteLine` | 沿烘焙轨道生成整条线（受 `maxPoints` 抽稀） |
+| `GameplayConsole` | 找 `Player` / `BasicJudgement`；`TMP_Settings.LoadDefaultSettings()`；预热字体与对象池；订阅事件 |
+
+> `Player.Start` 与 `ChartPlayer.Start` 的先后不确定：`Player.Start` 只读 `bakedData`，不依赖 `HoldRouteVisuals`，所以安全。
+
+### 2.4 Update（每帧）
+
+| 脚本 | 行为 |
+| --- | --- |
+| `Player` | 音频未真正开始 → 直接返回。回溯 `Waiting`（按 `respawnDelaySeconds` 计时）/ `Playing`（推进倒放）期间只走回溯；正常播放时 `RecordMotion()` + `basicJudgement.CaptureInput()` |
+| `StageAnimationDriver` | `SongTime → beat`，推进离散事件与区间；`beat` 回跳（死亡回溯）时全量 `Resync` |
+| `StageVfxDriver` | 震动 / 镜头锁定 / 镜头旋转 / 镜头缩放，全部按 `SongTime` 求值（幂等，可回跳） |
+| `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
+| `GameplayConsole` | 日志条目上浮、淡出、回收 |
+| `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
+| `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
+| `PlayerGroundTrail`（LateUpdate） | 着地移动时溅出方块拖尾 |
+
+### 2.5 FixedUpdate（`Player` 统一驱动）
+
+```text
+Player.FixedUpdate（playbackStarted && !IsControlLocked && 音频已开始）
+ ├─ ProcessDueNodes(songTime)        // 推进 nextDueNodeIndex；auto Respawn 存检查点
+ ├─ BasicJudgement.Tick(songTime)    // 处理按键/松开队列、自动模式、过期 Miss
+ ├─ ReleaseTrackForUnconsumedDueNode // 正拍已过仍未被消费 → 脱轨
+ └─ currentActionMode.FixedTick(...) // 跟轨采样 or 自由物理
+```
+
+`BasicJudgement` **没有自己的 Update/FixedUpdate**，全部由 `Player` 调用——这是「同一时刻只有一条判定/输入通路」的设计。
+
+### 2.6 死亡回溯时序
+
+```text
+Miss / 连续空按×3 / 连续 Bad×3 / 脱轨受阻
+   ↓
+Player.TriggerDeath → DeathOccurred 事件（HUD 记录）
+   ↓
+BeginDeathRewind：选定检查点 → 暂停音频 → BasicJudgement.Pause() → 行动模式锁控制
+   ↓ respawnDelaySeconds（unscaled）
+BeginRewindAnimation：用运动历史拼回溯路径
+   ↓ rewindDurationSeconds（unscaled）
+CompleteDeathRewind → RespawnToLatestCheckpoint
+   ├─ 音频 Stop + `time = 检查点秒 + TotalOffset` + PlayScheduled
+   ├─ BasicJudgement.ResetFromCheckpoint(检查点节点)
+   ├─ 行动模式 RespawnTo(位置, 歌曲时间, 节点)
+   ├─ trackEnabled = true，nextDueNodeIndex = 节点+1
+   └─ SongClock.Seek（SongTime 回到检查点）
+```
+
+---
+
+## 3. 模块速查表
+
+| 目录 | 脚本 | 一句话职责 |
+| --- | --- | --- |
+| `Node` | `NodeData.cs` | 运行时节点数据 + 动作/重力/点击方式枚举 + 旧数据迁移 |
+| | `NodeMarker.cs` | 场景里的节点：编辑源 + 颜色/显隐/重力圆心 + X 自动定位 |
+| | `NodeAppearanceSet.cs` | 按动作配色的 `ScriptableObject`（`Resources/NodeAppearance/NodeAppearanceSet.asset`） |
+| | `Node.cs` | **遗留**：旧 Chart 体系的拍点标记 |
+| `Timing` | `BpmTimeline.cs` | `bpm` 管时间、`speed` 管空间；beat↔秒、beat↔距离换算 |
+| | `SongClock.cs` | 唯一 DSP 时钟：`Schedule` / `Seek` / `SongTime` |
+| | `ChartMotionTimeline.cs` | 歌曲时间 → 玩家位置（节点间线性插值，仅用于推导起点位置） |
+| `Player` | `PerfectRoute.cs` | 烘焙轨道：样本、采样、物理模拟器（离线） |
+| | `Player.cs` | 播放生命周期、节点队列、判定分发、死亡回溯、行动模式切换 |
+| | `PlayerActionMode.cs` | 行动模式基类（Enter/Exit/FixedTick/RespawnTo/SetRewindPose） |
+| | `PhysicsActionMode.cs` | 跟轨（`body.simulated=false`）/ 脱轨后自由物理 / 受阻与坠落死亡 |
+| | `PlayerVisualFeedback.cs` | 只改 `VisualRoot` 的表现层（不改判定/死亡） |
+| | `PlayerGroundTrail.cs` | 着地时的方块拖尾（复用子物体） |
+| | `HoldRouteVisuals.cs` | 运行时为长按段生成半透明轨迹线 |
+| | `PerfectRouteLine.cs` | 运行时整条轨道线（可选组件） |
+| | `DeathReason.cs` | 死亡原因枚举（HUD 展示用） |
+| `Judgement` | `BasicJudgement.cs` | 判定窗、输入采集、长按状态机、空按/Bad 连击、检查点重置 |
+| | `JudgementResult.cs` | 判定结果结构 + `JudgementGrade` |
+| | `BasicJudgementFeedback.cs` | 判定弹字/碎片/叉号/早晚回声（对象池） |
+| `Charts` | `ChartPlayer.cs` | 关卡元数据、烘焙入口、节点迁移、位置刷新、红线起点 |
+| | `BakedStageData.cs` | 烘焙产物资产（节点 + 采样） |
+| | `BeatMapping.cs` | `BeatAnchor` / `IBeatMappable`（编辑器统一平移拍点） |
+| | `ChartDocument.cs` | JSON 数据模型 + `ChartJson` 序列化设置 |
+| | `StageAnimationEvent.cs` | 动画事件结构 + `IStageAnimationEventSource` |
+| | `StageAnimationDriver.cs` | 场景唯一舞台动画调度器 |
+| | `StageFlyAnimation.cs` | 物体飞入/飞出 + 自行门控碰撞体 |
+| | `StageDisplayAnimation.cs` | Tilemap / Sprite / TMP 淡入淡出 |
+| | `StageCollisionPresence.cs` | 烘焙/预览用的「碰撞体在场时间表」 |
+| | `StageVfxEvent.cs` | 视效事件数据（震动/锁定/旋转/缩放） |
+| | `StageVfxDriver.cs` | 视效事件运行时驱动（Cinemachine） |
+| | `Chart.cs` | **遗留**：旧 Chart 组件 |
+| | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
+| `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 |
+| `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
+| `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
+
+---
+
+## 4. 逐模块说明
+
+### 4.1 节点
+
+#### `NodeData`（运行时缓存）
+
+| 字段 | 说明 |
+| --- | --- |
+| `beat` / `order` | 拍点与同拍排序（排序键：先 beat 后 order） |
+| `action` | `None` / `Jump` / `FastFall` / `Respawn` / `Linear` |
+| `gravity` | `None` / `Normal`（反转、保留竖直速度）/ `Reset`（反转、竖直速度清零）。**永远先于同节点动作执行** |
+| `auto` | 不判定、不提示；`Respawn + auto` 表示经过即保存检查点 |
+| `visible` | 仅运行时隐藏（编辑模式恒显示） |
+| `tapMode` | `Tap`（按下即判）/ `Hold`（按住到下一个节点，松开=尾判） |
+| `strength` | Jump=起跳速度；FastFall=速度脉冲；Linear=目标 Y；0（非 Linear）=用默认值 |
+| `position` / `deltaX` | 烘焙时派生（世界坐标 / 与上一节点的 X 距离） |
+
+派生：`IsManuallyTriggered = !auto`、`IsHold = tapMode == Hold`、
+`HasRouteEffect = action∈{Jump,FastFall,Linear} || gravity != None`。
+
+`MigrateLegacy(NodeType, NodeTrigger, ...)` 把旧 `Jump/Respawn/Gravity/FastFall/GravityFastFall/WeakGravity/GravityJump`
+映射到新字段；`EnsureMigrated()` 用 `migrated` 标记做一次性迁移。
+
+#### `NodeMarker`（场景编辑源）
+
+- 字段与 `NodeData` 对齐（含 `tapMode`），另有 `index`（排序号）、`deltaX`、`gravityDot`。
+- `UpdatePos(x, deltaX)`：只改 X（Y 自由摆放）；返回是否变化，供编辑器 `SetDirty`。
+- `ApplyAppearance(set)`：只改 `SpriteRenderer.color`；`ApplyVisibility()`：运行时按 `visible` 开关节点与重力圆心。
+- 重力圆心：优先 Inspector 引用，否则按子物体名 `GravityNode` / `GravityDot` 递归查找；缺失且 `gravity != None` 时**只警告一次**。
+- 编辑器：`OnValidate` 里做力度非负修正（Linear 除外）、上色、`EditorChanged` 事件、长按/Linear 邻接校验、`QueueUpdatePos(beat)`。
+
+#### `NodeAppearanceSet`
+
+- `TryGetNodeColor` / `TryGetTimelineColor`（按 `NodeAction`）；缺项会自动补齐默认色。
+- `EnsureMigrated()` 把旧 `NodeType` 配色迁到 `NodeAction`；`Changed` 事件让场景节点与时间轴刷新。
+
+#### `Node`（遗留）
+
+旧 `Chart` 体系的最小拍点标记（`beat/order/index`），只被 `Chart.Build()` 扫描。当前关卡不使用。
+
+---
+
+### 4.2 时间
+
+#### `BpmTimeline`
+
+```text
+BpmSegment { beat, bpm, speed }
+  bpm   → 时间轴：beat → 秒（快慢）
+  speed → 空间轴：beat → 世界 X（疏密，1 格 = 1 世界单位）
+```
+
+| API | 用途 |
+| --- | --- |
+| `BeatToSeconds` / `SecondsToBeat` | 拍 ↔ 音频秒；**假定首段 `beat == 0`** |
+| `DistanceAtBeat` / `BeatAtDistance` | 拍 ↔ 累计世界距离（带前缀缓存） |
+| `DistanceBetweenBeats(a,b)` | 两点间距离 |
+| `GetSegmentAtBeat` / `SpeedAtBeat` | 查段 |
+| `RebuildDistanceCache()` | 段数组变化后必须重建（`UpdatePos`、BPM lane、JSON 导入都会调） |
+
+#### `SongClock`
+
+- `Schedule(lead, chartOffsetSeconds)`：`scheduledSongTime = -chartOffset`，返回应传给 `PlayScheduled` 的 DSP 时刻。
+- `SongTime = scheduledSongTime + (dspTime - scheduledDspTime)`；调度等待期为负。
+- `Seek(lead, targetSongTime)`：检查点回退用。
+- 时钟不会自己停：歌曲结束后继续计时（玩法层自行收尾，目前没有收尾逻辑 → 见 H-04）。
+
+#### `ChartMotionTimeline`
+
+把「歌曲时间 → 位置」建成点列（起点 + 之后的每个节点位置），`Sample` 做线性插值。
+只用于「红线从中间开局时，推导玩家应该站在哪」——不参与跟轨（跟轨用 `PerfectRoute`）。
+
+---
+
+### 4.3 轨道（`PerfectRoute`）
+
+#### 数据结构
+
+```text
+PerfectRouteSample { time(秒), position, verticalSpeed, angle, grounded, gravityInverted, gravityAccelerationY }
+PerfectRoute { Samples, Count, Blocked, IsComplete, TrySampleAt(time, out sample) }
+```
+
+`TrySampleAt`：二分 + 线性插值；**时间在末样本之后返回 `false`**（跟轨会就此停住，见 H-04）。
+
+#### `PerfectRouteBuilder.Build(...)`
+
+输入：起点、`startSongTime`、`NodeData[]`、`BpmTimeline`、`PerfectRouteConfig`、`BoxCollider2D`、`Rigidbody2D`、`endSongTime`、可选的「碰撞体是否在场」回调。
+
+模拟规则：
+
+1. `Physics2D.SyncTransforms()`；固定步长 = `Time.fixedDeltaTime`（烘焙时的值）。
+2. X 由 `RouteXTimeline` 按节点时刻与节点 X 线性插值驱动。
+3. 竖直：`Grounded` 时贴地；离地后按 `Physics2D.gravity.y × gravityScale × 反转` 加速并旋转。
+4. 节点动作在**跨过该时刻的那一步之后**应用（跳跃从下一 tick 开始）。
+5. 重力先于动作；`Linear` 段单独用 `StepLinear`：X 照常、Y 向目标 Y 直线推进，允许终点落在平台上，中途被挡即「轨道受阻」。
+6. 水平受阻需持续 `BlockedCheckWindow` 才算受阻（避免一帧擦碰误判）。
+7. 忽略：触发器、自身碰撞体/刚体、带 `NodeMarker` 父级的碰撞体、以及 `colliderActive` 判为不在场的碰撞体。
+
+失败：返回带 `PerfectRouteBuildFailure`（原因 / 时间 / 位置 / 前后节点 / 挡路物体与法线），`ChartPlayer.LogTrackBuildFailure` 负责翻译成人话。
+
+#### `StageCollisionPresence`
+
+烘焙与编辑器预览时，遍历场景根物体上的 `IStageAppearanceAnimation`（目前只有 `StageFlyAnimation`），
+按 `CollisionEnterBeat` / `CollisionExitBeat` 生成「碰撞体 → [入场, 退场)」表；
+**场景里初始 `enabled == false` 的碰撞体被视为全程不在场**（见 H-05）。
+
+---
+
+### 4.4 玩家与行动模式
+
+#### `Player`
+
+| 成员 | 说明 |
+| --- | --- |
+| `SongTime` / `AudioHasStarted` / `IsRunning` | 时钟代理 |
+| `VisualPosition` | 表现层当前可见位置（含回轨滑动），供反馈锚点 |
+| `Nodes` / `ActionModes` / `CurrentActionMode` | 数据与模式 |
+| `IsControlLocked` | 回溯期间为真（输入/物理全停） |
+| `IsTrackEnabled` / `TrackReleaseNodeIndex` / `TrackReleaseSongTime` | 是否在轨；脱轨起点 |
+| `AutoModeEnabled` / `AutoPlayOffsetMilliseconds` | 透传 `GameSettings` |
+| `SwitchActionMode(mode)` / `SwitchActionMode<T>()` | 切换行动模式 |
+| `ReportBlockedDeath()` / `ReportJudgementDeath(reason)` | 外部触发死亡 |
+| 事件 `DeathOccurred` / `ActionModeChanged` | 扩展点（`Player` 另外内部订阅 `BasicJudgement.JudgementResolved`） |
+
+播放起点：`ResolvePlaybackStartBeat()` 读编辑器红线（`SessionState`），夹到音频可播放范围，
+再**吸附到不晚于它的最后一个节点**（`playbackStartNodeIndex`），因此红线落在两节点之间时实际从**前一个节点**开始。
+
+#### `PlayerActionMode`
+
+抽象基类，**没有自己的 Update/FixedUpdate**，由 `Player` 驱动：
+
+```text
+OnModeEnter / OnModePrepareForPlayback / OnModeFixedUpdate(songTime, dt)
+OnModeRespawn(position, checkpointSongTime, checkpointNodeIndex)
+OnModeControlLockChanged(locked) / OnModeRewindPose(position, rotation) / OnModeExit
+```
+
+#### `PhysicsActionMode`
+
+- 参数全部来自 `GameSettings`（`EnsureSettings` 延迟读取）：跳跃速度、重力缩放、角速度、快坠脉冲、
+  坠落死亡距离、地面层/阻挡层、受阻窗口、最小位移、碰撞皮肤、地面探测距离。
+- **跟轨**（`Player.IsTrackEnabled`）：只 `TrySampleAt` 后写 `body.position/rotation`，`body.simulated=false`；
+  轨道是唯一权威，物理不推进。
+- **脱轨**（第一次发现 `IsTrackEnabled == false`）：`BeginFreeMotion()` 从脱轨点采样出水平速度，`body.simulated=true`，
+  之后自己做 BoxCast 支撑/阻挡/竖直解算（与烘焙模拟同一套公式）。
+- 死亡（均发生在脱轨后）：横向被挡超过 `blockedCheckWindow` → `ReportBlockedDeath()`；
+  从脱轨点下落超过 `fallDeathDistance` 且**不在任何节点判定窗内** → `ReportBlockedDeath()`。
+- `Awake` 会把 `Rigidbody2D` 强制设为 Kinematic + `simulated=false`。
+
+---
+
+### 4.5 判定
+
+#### `BasicJudgement`
+
+状态机要点：
+
+```text
+nextPendingNodeIndex：下一个「可判定」节点（跳过 auto 节点）
+holdActive / holdNodeIndex / holdKey / holdIsTouch：长按状态
+pendingPresses / pendingReleaseTimes：输入队列（在 FixedUpdate 里消费）
+consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
+```
+
+- 输入：`CaptureInput()` 每帧扫描 `Keyboard.current.allKeys` 的 `wasPressedThisFrame` 与 `Touchscreen` 每个触点按下；
+  **长按期间忽略其它按键按下**，只监听触发长按的那个键（或触摸主触点）的松开。
+- 判定：以 `nextPendingNodeIndex` 为准，`|songTime - noteTime|` 落窗 → Perfect / Great / Bad；
+  超出 `badWindow` 的按键 → 空按（`EmptyPressed`），3 次 → `DeathReason.ClickTooFast`。
+- Miss：`ExpireMissedNotes` 越过 `noteTime + badWindow` 仍未消费 → Miss（Player 立即死亡回溯）。
+- 长按：
+  - 头：按下即判（Perfect/Great/Bad 都进入长按），记 `holdNodeIndex`。
+  - 尾：下一个节点是手动节点时，**松开**作为尾判（同判定窗）；提前松开 → 判 Bad 且 `Derail=true`（脱轨，等下一个窗口恢复）；
+    下一个节点是 `auto` 时，越过该节点自动完成长按（无需松开）。
+  - 尾判窗已过仍未松开：由 `ExpireMissedNotes` 判 Miss。
+- 自动模式：`Tick` 注入「节点时刻 + `AutoPlayOffset`」的虚拟按下；长按尾用同一偏移作为松开时刻。
+- 检查点：`Pause()` 阻塞判定并清空队列；`ResetFromCheckpoint(nodeIndex)` 把 `judged` 重置为「节点之前已判」并解除阻塞。
+
+#### `JudgementResult`
+
+`NoteIndex / Grade / TimeDelta / SongTime / NoteConsumed / Derail / HasNote / IsSuccessfulHit`
+（`IsSuccessfulHit = NoteConsumed && (Perfect || Great)`）。
+
+#### `BasicJudgementFeedback`
+
+- `ShowJudgement(grade, worldPos)`：Perfect → 菱形 + 4 碎片；Great → 菱形；Bad → 叉；Miss → 菱形 + 叉。
+- `ShowTimingSuccess(result)`：只在有早晚偏差时生成「方向回声」（Perfect 中心 6ms 内不生成）。
+- 尺寸 = 参考像素 × `sizeMultiplier` × `worldUnitsPerReferencePixel`；全部走对象池。
+
+---
+
+### 4.6 表现与反馈
+
+| 脚本 | 关键行为 | 注意 |
+| --- | --- | --- |
+| `PlayerVisualFeedback` | 输入脉冲（上浮 + 弹缩）、Perfect 锁定、早/晚位移与倾斜、命中后「回轨滑动」（默认 0.12s，水平立即对齐）、落地压扁 | 只改 `VisualRoot` 的 `localPosition/Rotation/Scale`；`IsReattaching` 供拖尾避让；`IsControlLocked`（回溯）时清空 |
+| `PlayerGroundTrail` | 仅在 `IsRunning && AudioHasStarted && !IsControlLocked && 不在回轨滑动 && IsGrounded` 时生成；按水平位移步长触发；方块受自定义重力 | 需要预先放好子 `SpriteRenderer` 当池；会同步源 Sprite 的材质/排序层/`sortingOrder-1` |
+| `HoldRouteVisuals` | `ChartPlayer.Start` 调用；为每个「长按头 → 下一节点」区段沿烘焙轨道取点，生成半透明 `LineRenderer` | 全曲常显；材质复制自玩家 Sprite（换白图避免拉伸）；根物体带 `MaterialOwner` 负责销毁材质 |
+| `PerfectRouteLine` | 挂在空物体上，`Start` 时沿整条烘焙轨道生成线（`maxPoints` 抽稀） | 与 `HoldRouteVisuals` 功能重叠，二选一即可 |
+
+---
+
+### 4.7 HUD
+
+#### `GameplayConsole`
+
+- 挂在 `Canvas` 的 ConsolePanel（必须 `RectTransform`）；运行时自动生成 `ConsoleEntry`（背景 `Image` + `TextMeshProUGUI`，
+  两者是子物体，因为同一 `GameObject` 只能有一个 `Graphic`）。
+- 订阅 `BasicJudgement.JudgementResolved` / `EmptyPressed` 与 `Player.DeathOccurred`：
+  - Perfect / Early / Late / Too Early / Too Late + 毫秒偏移；
+  - 空按不新增行，在同一行累加 `*1/*2/*3`；
+  - 死亡显示 `Resynchronize` + 原因（Miss / Click Too Fast / Continuous Bad / Out of Track）。
+- 新条目从底部升起、超过 `maxVisibleEntries` 自动淡出、对象池复用。
+- 字体解析顺序：Inspector 指定 → `Resources/Fonts & Materials/LiberationSans SDF` → 任意 TMP 字体 → `TMP_Settings.defaultFontAsset`。
+- 会隐藏容器下名为 `Message` 的旧占位物体（见 H-22）。
+
+---
+
+### 4.8 舞台动画与视效
+
+#### `StageAnimationDriver`
+
+- 场景唯一；各动画组件在 `OnEnable` 注册「离散点（`RegisterDiscrete`）」或「区间（`RegisterWindow`）」，`OnDisable` 注销。
+- 每帧把 `SongTime` 转 beat：正常前进只处理跨过的点/区间（O(1) 摊销）；beat 回跳时全量 `Resync`。
+- 同一个组件在同一帧跨过多个离散点时**只调用一次** `ApplyAt`；区间在 `[start, end)` 内每帧调用，到达 `end` 定帧一次。
+- 没有 driver 时：`FindDriver()` 返回 null（且本次会话不再重试），组件退回每帧 `Update`，只警告一次。
+
+#### `StageFlyAnimation`
+
+- 语义：原始位置 = 场景摆放；偏移点 = 原始位置 + 方向(`angle`) × `distance`。
+  - 飞入：`飞入结束拍 - 时长` 时在偏移点，经 `时长` 拍在结束拍抵达原位。
+  - 飞出：从 `飞出开始拍` 原位出发，经 `时长` 拍飞到偏移点。
+- 只改 `localPosition`；按 beat 自行开/关自身及子物体的非触发器 `Collider2D`：
+  - 窗口 = `[CollisionEnterBeat, CollisionExitBeat)`；
+  - `collideDuringFly = true` 时窗口包含飞行过程，否则只在「飞入结束 → 飞出开始」之间可碰撞。
+- 实现 `IBeatMappable`：飞入/飞出拍点可被编辑器整体平移；
+  实现 `IStageAnimationEventSource`：给时间轴提供事件；实现 `IStageAnimationSource`：被 driver 驱动。
+
+#### `StageDisplayAnimation`
+
+- 目标解析优先级：本物体 `Tilemap` → 本物体 `SpriteRenderer` → 本物体 `TMP_Text` → 子 `Tilemap` → 子 `Apperance`（Sprite）→ 子文本 → 第一个子 Sprite。
+- 只改 `color.a`（Tilemap / SpriteRenderer / TMP）；**从不碰碰撞体**。
+- `baseColor` 在 `Start` 里取（等 `NodeMarker.Awake` 上色完成后），淡入淡出 = `baseColor.a × fadeIn × fadeOut`。
+
+#### `StageVfxEvent` / `StageVfxDriver`
+
+| 类型 | 关键字段 | 运行时 |
+| --- | --- | --- |
+| `ScreenShake` | `strength`、`frequency`、`durationBeats` | 窗口内线性衰减写 `CinemachineBasicMultiChannelPerlin.AmplitudeGain/FrequencyGain` |
+| `CameraLock` | `positionX/Y`、`durationBeats`、`enterSeconds`、`leaveSeconds` | 暂存 `Follow` 并置空，`SmoothStep` 进出；结束后恢复 |
+| `CameraRotate` | `rotationAngle`（绝对）、`counterClockwise`、`rotationDuration`（秒） | 从当前角转到「连续目标角」，方向由 ccw 决定 |
+| `CameraZoom` | `orthographicSize`、`durationBeats` | 在过渡拍数内改 `CinemachineCamera.Lens.OrthographicSize`，结束后保持 |
+
+- 全部按 `SongTime` 求值（幂等），因此死亡回溯会自动回到正确状态。
+- 输入事件：`ChartPlayer.VfxEvents`；时间源：`Player.SongTime`；输出：当前激活的 `CinemachineCamera` / `CinemachineBrain`。
+
+---
+
+### 4.9 设置
+
+#### `GameSettingsSO`
+
+`Resources/GameSettings.asset`（`LoadDefault()` 静态缓存；缺失时创建内存默认值并警告）。
+
+| 分组 | 字段（默认） | 影响 |
+| --- | --- | --- |
+| Judgement | `perfectWindowSeconds` 0.06 / `greatWindowSeconds` 0.14 / `badWindowSeconds` 0.24 | 判定窗；`Validate()` 强制递增 |
+| Auto Play | `autoModeEnabled` false / `autoPlayOffsetMilliseconds` 0（限制在 Great 窗内） | 自动模式 |
+| Playback | `scheduleLeadSeconds` 0.15 | 音频预调度提前量 |
+| Offset | `deviceOffsetMilliseconds` 0（-300~500） | **所有谱面**的偏移；叠加到烘焙锚点 |
+| Death Rewind | `respawnDelaySeconds` 0.35 / `rewindDurationSeconds` 0.65 / `motionSamplesPerSecond` 30 / `motionHistorySeconds` 30 / `rewindTint` / `rewindPulseFrequency` 18 | 回溯 |
+| Physics | `jumpVelocity` 8 / `gravityScale` 3 / `angularSpeed` 220 / `fastFallImpulse` 60 / `fallDeathDistance` 12 / `groundLayers ~0` / `blockingLayers 1<<6` / `blockedCheckWindow` 0.12 / `minMoveDistance` 0.001 / `collisionSkin` 0.002 / `groundProbeDistance` 0.03 | 同时供烘焙模拟与运行时自由物理 |
+| Judgement Feedback | `sizeMultiplier` 1 / `worldUnitsPerReferencePixel` 0.01 / 菱形与碎片尺寸 / `crossSize` / `judgementSuccessClip` | 判定弹字与音效 |
+
+> 物理参数同时被「烘焙」和「运行时自由物理」读取。烘焙产物不会随参数更新 → 见 H-02。
+
+---
+
+### 4.10 存档与烘焙资产
+
+#### `BakedStageData`
+
+`ScriptableObject`：`NodeData[] nodes`、`PerfectRouteSample[] samples`、`blocked`、`complete`。
+
+- `HasRoute = samples.Length > 0 && complete && !blocked`（运行可用的判据）。
+- 单独成资产的原因写在类注释里：把上万条采样内联在场景/预制体上，Unity 会写成逐元素覆盖，场景膨胀、打开极慢。
+
+#### `ChartDocument` / `ChartJson`
+
+JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "song": { "id": "CityBlue", "clip": "Assets/Audio/...", "chartOffsetMilliseconds": 0 },
+  "bpm":  [ { "beat": 0, "bpm": 120, "speed": 5 } ],
+  "nodes":[ { "beat": 4, "order": 0, "action": "Jump", "gravity": "None",
+              "auto": false, "visible": true, "tapMode": "Tap",
+              "strength": 0, "positionY": 0.8 } ],
+  "vfx":  [ { "beat": 8, "kind": "ScreenShake", "durationBeats": 1,
+              "strength": 0.25, "frequency": 1 } ]
+}
+```
+
+- X **不存**：由 `beat + speed` 派生（`ChartPlayer.XAtBeat`），只存 `positionY`。
+- 视效字段按类型只读对应子集（锁定用 `positionX/Y/enterSeconds/leaveSeconds`，旋转用 `rotationAngle/counterClockwise/rotationDuration`，缩放用 `orthographicSize/durationBeats`）。
+- 舞台动画、Tilemap 几何、音频二进制**不进 JSON**。
+
+---
+
+### 4.11 遗留脚本
+
+| 脚本 | 状态 | 说明 |
+| --- | --- | --- |
+| `Chart.cs` / `Node.cs` | 遗留 | 旧「单 Chart 组件」体系，与 `ChartPlayer` / `NodeMarker` 并行但互不引用 |
+| `CameraController.cs` | 遗留 | 简单跟随；关卡使用 Cinemachine。`target` 为空时会抛空引用（`Update` 直接解引用） |
+
+退役前请先确认场景里确实没有引用（编辑器搜索组件即可）。
+
+---
+
+## 5. 必须维持的不变量
+
+1. **一个场景一个 `ChartPlayer`**：`ChartPlayer.FindScenePlayer()` 只取首个；多关卡仍是一场景一关卡。
+2. **节点 X 完全由 beat 派生**：手改 X 会在下一次 `UpdatePos`/烘焙时被覆盖。
+3. **`scanRoot` 不能有旋转/缩放**：`XAtBeat` 只用 `root.position.x` 与累计距离，不考虑旋转与缩放。
+4. **同拍不能有多个手动节点**：时间轴拖动/创建都会拒绝重复 beat；`order` 字段已预留但未放开多押。
+5. **长按必须「长按头 → 手动节点（尾判）或 Auto 节点（自动完成）」**，不能相邻长按、不能是最后一个节点。
+6. **Linear 必须有下一节点且不同拍**，否则烘焙前报错。
+7. **重力转换先于同节点动作**（Jump/FastFall 基于新重力方向执行）。
+8. **烘焙首点 =（`-TotalOffsetSeconds`, 玩家起点）**；运行时 `PhysicsActionMode` 会再次校验。
+9. **运行时只读烘焙数据**：`Awake` 不重烘焙，`Bake()` 只在编辑器执行。
+10. **判定只有一个「下一个待判节点」**；输入只对它结算，越窗即空按。
+11. **舞台动画 / 视效按 `SongTime` 幂等求值**：任何状态下都能从当前时间重算，因此回溯安全。
+12. **表现层不得改物理**：`PlayerVisualFeedback` / `PlayerGroundTrail` 只读状态。
+
+---
+
+## 6. 事件与扩展点
+
+| 事件 | 定义 | 订阅方 |
+| --- | --- | --- |
+| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole` |
+| `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
+| `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole` |
+| `Player.DeathOccurred` | 死亡原因 | `GameplayConsole` |
+| `Player.ActionModeChanged` | 行动模式切换 | 目前无订阅者 |
+| `NodeAppearanceSet.Changed` | 配色改动 | Chart Timeline |
+| `NodeMarker.EditorChanged` / `StageFlyAnimation.EditorChanged` / `StageDisplayAnimation.EditorChanged` | 编辑器字段变化 | Chart Timeline（失效预览） |
+| `StageAnimationDriver.RegisterDiscrete/RegisterWindow/Unregister` | 动画注册 | 舞台动画组件 |
+
+---
+
+## 7. 扩展清单
+
+### 新增一种 `NodeAction`
+
+1. `NodeData.cs`：`NodeAction` 枚举 + `HasRouteEffect` + `GetDefaultStrength`（如需默认力度）。
+2. `NodeMarker.cs`：`HasRouteEffect`（与 `NodeData` 保持一致）+ 必要时邻接校验。
+3. `PerfectRoute.cs`：`ApplyNodeAction` 与（如需）`RouteAction` 新字段、`PerfectRouteBuilder.Build` 的 action 收集分支。
+4. `NodeAppearanceSet.DefaultTimelineColor`：补默认配色。
+5. 编辑器：节点属性在 Inspector 编辑（Chart Timeline 没有节点详情面板）；时间轴绘制/着色自动跟随枚举与 `NodeAppearanceSet`；
+   `ChartDocument` 的 JSON 由字符串枚举自动支持，无需改契约。
+6. 文档：本文 §4.1/§4.3、`bake-and-dataflow.md` 的节点字段表。
+
+> 运行时 `PhysicsActionMode` **不执行节点动作**——动作只影响烘焙轨道形状。
+
+### 新增一种 `StageVfxEventKind`
+
+1. `StageVfxEvent.cs`：枚举 + 所需字段。
+2. `StageVfxDriver.cs`：新增 `ApplyXxx(songTime)` 并在 `Update` 调用；保持「按时间求值、可回跳」。
+3. `ChartDocument.cs` 的 `ChartVfxEvent` + `ChartSerializer` 的读写（若字段不同）。
+4. `ChartTimelineWindow.Vfx.cs`：绘制、命中、详情面板、复制粘贴结构体。
+5. 文档：本文 §4.8。
+
+### 新增舞台动画组件
+
+实现三个接口即可被现有工具自动纳入：
+
+```csharp
+IStageAnimationSource        // ApplyAt(songTime)：幂等求值
+IStageAnimationEventSource   // CollectAnimationEvents：给时间轴显示
+IBeatMappable                // CollectBeatAnchors（可选）：支持统一平移拍点
+```
+
+在 `OnEnable` 里 `StageAnimationDriver.FindDriver()` 并注册区间/离散点，`OnDisable` 注销。
+
+### 新增判定反馈 / HUD
+
+订阅 `BasicJudgement.JudgementResolved` 与 `Player.DeathOccurred` 即可；不要在 `Player` 里加表现代码。
+
+---
+
+## 8. 已知问题索引
+
+运行时层面的隐患（偏移、过期烘焙、结束态、长按边界、HUD、性能）统一记录在
+[`hazards-and-bugs.md`](hazards-and-bugs.md) 的 A–D 类，编号 `H-xx`；E 类是文档偏差 `D-xx`。
+
+---
+
+*相关文档：[`bake-and-dataflow.md`](bake-and-dataflow.md)（烘焙与偏移）、[`hazards-and-bugs.md`](hazards-and-bugs.md)（隐患台账）、[`editor-tooling.md`](editor-tooling.md)（编辑器）。*
