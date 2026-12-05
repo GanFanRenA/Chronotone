@@ -48,7 +48,7 @@
 │   ├─ CinemachineBasicMultiChannelPerlin（屏幕震动）
 │   └─ CinemachineCamera（锁定 / 旋转 / 缩放）
 │
-├─ GameplayConsole（Canvas 上，滚动日志）
+├─ GameplayConsole（Canvas 的 Console 上，滚动日志；同级 ConsoleData 计数条）
 ├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
 └─ PerfectRouteLine（可选，运行时画整条轨道）
 ```
@@ -103,7 +103,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
 | `PerfectRouteLine` | 沿烘焙轨道生成整条线（受 `maxPoints` 抽稀） |
-| `GameplayConsole` | 找 `Player` / `BasicJudgement`；`TMP_Settings.LoadDefaultSettings()`；预热字体与对象池；订阅事件 |
+| `GameplayConsole` | 找 `Player` / `BasicJudgement`；`TMP_Settings.LoadDefaultSettings()`；预热字体与对象池；绑定 `ConsoleData` 计数文本并清零；订阅事件 |
 | `GameplayStatPanel` | 找 `Player`；`TMP_Settings.LoadDefaultSettings()`；解析字体；创建/复用 `Revive` `Time` 文本；自动禁用同物体上的 `GameplayConsole` |
 
 > `Player.Start` 与 `ChartPlayer.Start` 的先后不确定：`Player.Start` 只读 `bakedData`，不依赖 `HoldRouteVisuals`，所以安全。
@@ -116,7 +116,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageAnimationDriver` | `SongTime → beat`，推进离散事件与区间；`beat` 回跳（死亡回溯）时全量 `Resync` |
 | `StageVfxDriver` | 震动 / 镜头锁定 / 镜头旋转 / 镜头缩放，全部按 `SongTime` 求值（幂等，可回跳） |
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
-| `GameplayConsole` | 日志条目上浮、淡出、回收 |
+| `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
@@ -191,7 +191,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `StageVfxDriver.cs` | 视效事件运行时驱动（Cinemachine） |
 | | `Chart.cs` | **遗留**：旧 Chart 组件 |
 | | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
-| `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 |
+| `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
@@ -410,13 +410,21 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 
 #### `GameplayConsole`
 
-- 挂在 `Canvas` 的 ConsolePanel（必须 `RectTransform`）；运行时自动生成 `ConsoleEntry`（背景 `Image` + `TextMeshProUGUI`，
-  两者是子物体，因为同一 `GameObject` 只能有一个 `Graphic`）。
+- 挂在 `Canvas` 的 Console（必须 `RectTransform`），`container` 指向 ConsolePanel；运行时自动生成 `ConsoleEntry`
+  （背景 `Image` + `TextMeshProUGUI`，两者是子物体，因为同一 `GameObject` 只能有一个 `Graphic`）。
+- 布局：Console 与 StatPanel 同在右侧，右缘 `-8`、宽 `240`；Console 高 `127.8`（6 行 × 20，余 7.8），
+  `ConsoleData` 计数条在其正下方（`240 × 20`）。条目宽度取容器宽度，文本左右各留 `textPadding`（默认 4），
+  使文字右缘与 StatPanel 的 Time 数值对齐。
 - 订阅 `BasicJudgement.JudgementResolved` / `EmptyPressed` 与 `Player.DeathOccurred`：
   - Perfect / Early / Late / Too Early / Too Late + 毫秒偏移；
   - 空按不新增行，在同一行累加 `*1/*2/*3`；
   - 死亡显示 `Resynchronize` + 原因（Miss / Click Too Fast / Continuous Bad / Out of Track）。
-- 新条目从底部升起、超过 `maxVisibleEntries` 自动淡出、对象池复用。
+- 新条目直接在底部行淡入（`fadeInDuration`），不再从容器下方升起，因此不会穿过 `ConsoleData` 黑条；
+  超过 `maxVisibleEntries` 自动淡出、对象池复用。
+- 文本超出行宽时按 `minFontSize` 下限等比缩小字号，避免长条目（如 `Resynchronize Continuous Bad`）显示不全。
+- `ConsoleData` 计数条：四个 `TextMeshProUGUI`（物体名 `Perfect` / `Great` / `Bad/Miss` / `Total`）按节点索引去重累计；
+  同一节点被回溯重判时先扣旧成绩再记新成绩，脱轨的重复结算（`NoteConsumed == false`）不计入；
+  `Total` = 已判定节点数。引用可在 Inspector 指定，留空时按名字自动查找；没有 `ConsoleData` 时只保留日志。
 - 字体解析顺序：Inspector 指定 → `Resources/Fonts & Materials/LiberationSans SDF` → 任意 TMP 字体 → `TMP_Settings.defaultFontAsset`。
 - 会隐藏容器下名为 `Message` 的旧占位物体（见 H-22）。
 

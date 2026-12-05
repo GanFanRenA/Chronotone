@@ -327,8 +327,8 @@
 
 ### H-22 `GameplayConsole` 会隐藏名为 `Message` 的物体 · **中**
 
-- **位置**：`Assets/Scripts/HUD/GameplayConsole.cs:463-470`。
-- **现象**：`Start()` 无条件查找容器下名为 `Message` 的子物体并 `SetActive(false)`；若该节点承担其它 HUD 用途会被静默隐藏。
+- **位置**：`Assets/Scripts/HUD/GameplayConsole.cs:619-626`。
+- **现象**：`Start()` 无条件查找容器（ConsolePanel）下名为 `Message` 的子物体并 `SetActive(false)`；若该节点承担其它 HUD 用途会被静默隐藏。`ConsoleData` 是 ConsolePanel 的兄弟节点，不受影响。
 - **建议**：改为 Inspector 显式引用「旧占位物体」，或只在编辑器（`#if UNITY_EDITOR`）执行一次。
 - **状态**：未修复（低概率但难排查）。
 
