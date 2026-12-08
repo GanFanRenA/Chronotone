@@ -144015,11 +144015,6 @@ MonoBehaviour:
   fadeOutEnabled: 0
   fadeOutStartBeat: 123.5
   fadeOutDurationBeats: 1
---- !u!20 &1952236426 stripped
-Camera:
-  m_CorrespondingSourceObject: {fileID: 2478845428135788131, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
-  m_PrefabInstance: {fileID: 1828687952887752955}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1954019165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -158916,7 +158911,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.689851
+      value: 6.839782
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -159042,7 +159037,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.689851
+      value: 6.839782
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -159386,9 +159381,9 @@ MonoBehaviour:
     counterClockwise: 0
     rotationDuration: 0
     orthographicSize: 5
-  - beat: 61
+  - beat: 59.5
     kind: 3
-    durationBeats: 2
+    durationBeats: 1
     strength: 0.25
     frequency: 1
     positionX: 0
@@ -159411,7 +159406,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 5.5
+    orthographicSize: 9.3
   - beat: 64
     kind: 3
     durationBeats: 0.1
@@ -159424,7 +159419,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 6
+    orthographicSize: 9
   - beat: 64.25
     kind: 3
     durationBeats: 0.1
@@ -159437,7 +159432,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 6.5
+    orthographicSize: 8.7
   - beat: 64.5
     kind: 3
     durationBeats: 0.1
@@ -159450,7 +159445,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 7
+    orthographicSize: 8.5
   - beat: 65
     kind: 3
     durationBeats: 0.2
@@ -159463,7 +159458,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 7.5
+    orthographicSize: 8.3
   - beat: 65.5
     kind: 3
     durationBeats: 0.2
@@ -159489,7 +159484,20 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 5
+    orthographicSize: 9.5
+  - beat: 60.5
+    kind: 3
+    durationBeats: 0.5
+    strength: 0.25
+    frequency: 1
+    positionX: 0
+    positionY: 0
+    enterSeconds: 0
+    leaveSeconds: 0
+    rotationAngle: 0
+    counterClockwise: 0
+    rotationDuration: 0
+    orthographicSize: 10
   - beat: 63.25
     kind: 3
     durationBeats: 0.1
@@ -159502,7 +159510,7 @@ MonoBehaviour:
     rotationAngle: 0
     counterClockwise: 0
     rotationDuration: 0
-    orthographicSize: 4
+    orthographicSize: 9.7
   nodeDataVersion: 2
 --- !u!114 &3966886579063229550
 MonoBehaviour:
@@ -159595,10 +159603,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 249005088261837993, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
-      propertyPath: m_UiScaleMode
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 489492992017820219, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -159682,22 +159686,6 @@ PrefabInstance:
     - target: {fileID: 2603465083194655720, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
       propertyPath: m_Name
       value: Canvas
-      objectReference: {fileID: 0}
-    - target: {fileID: 5449900794643679610, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
-      propertyPath: m_Camera
-      value: 
-      objectReference: {fileID: 1952236426}
-    - target: {fileID: 6998229980300035925, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
-      propertyPath: player
-      value: 
-      objectReference: {fileID: 1471041938}
-    - target: {fileID: 6998229980300035925, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
-      propertyPath: fontAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    - target: {fileID: 7520238107696511421, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 7.9799995
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
