@@ -7,8 +7,8 @@ using UnityEngine.UI;
 /// <summary>
 /// Home 主菜单的指针指示线：
 /// 在 LineCenter 与 LineEndpoint 之间画一条白线；
-/// 当鼠标悬停在 Buttons 下的某个按钮上时，把 LineEndpoint 移到该按钮配置的 LineEndPoint 位置，
-/// 移出按钮后停在最后悬停的位置（不回到默认）。
+/// 悬停某个按钮时，把 LineEndpoint 移到该按钮对应的时钟小时点（I~XII）位置。
+/// 小时点定义在 Clock 的本地坐标里，会随 Clock 的位置/缩放自动适应。
 /// 只负责画线与改 LineEndpoint，不创建任何临时物体。
 /// </summary>
 [DisallowMultipleComponent]
@@ -21,13 +21,23 @@ public sealed class HomeLineController : MaskableGraphic
     [Tooltip("线的另一端（终点），通常是 Line 下的 LineEndPoint。")]
     [SerializeField] private RectTransform lineEndPoint;
 
+    [Tooltip("Clock，用于把 12 个小时点从 Clock 本地空间换算到 Line 本地空间。")]
+    [SerializeField] private RectTransform clock;
+
     [Header("Line")]
     [SerializeField] private Color lineColor = Color.white;
 
     [SerializeField, Min(0f)] private float lineThickness = 2f;
 
+    [Header("Clock Hour Points")]
+    [Tooltip("I~XII 共 12 个端点（Clock 本地坐标）。索引 0 = XII（12 点方向），1 = I，… 11 = XI。")]
+    [SerializeField] private Vector2[] clockEndPoints = Array.Empty<Vector2>();
+
+    [Tooltip("生成正圆 12 点时使用的半径（Clock 本地单位）。")]
+    [SerializeField, Min(0f)] private float hourRadius = 180f;
+
     [Header("Hover Targets")]
-    [Tooltip("每个按钮对应一个 LineEndPoint 目标位置（Line 本地坐标，即 LineEndPoint 在 Inspector 里的 anchoredPosition 坐标）。")]
+    [Tooltip("每个按钮对应一个时钟小时编号（I~XII）。")]
     [SerializeField] private HomeLineTarget[] targets = Array.Empty<HomeLineTarget>();
 
     /// <summary>Line 实际指向的按钮发生变化时触发（含第一次悬停；移出后仍指向最后一个按钮，不触发）。</summary>
@@ -40,6 +50,11 @@ public sealed class HomeLineController : MaskableGraphic
         base.Awake();
         // 只负责画线，不拦截鼠标，否则会挡住按钮的悬停/点击。
         raycastTarget = false;
+    }
+
+    private void Reset()
+    {
+        GenerateHourPoints();
     }
 
     private void Update()
@@ -60,7 +75,10 @@ public sealed class HomeLineController : MaskableGraphic
         if (hovered == null)
             return; // 没有悬停任何按钮：停在最后位置。
 
-        Vector2 targetPos = hovered.LineEndPoint;
+        if (clock == null)
+            return;
+
+        Vector2 targetPos = HourPointInLineLocal(hovered.Hour);
         if (lineEndPoint.anchoredPosition != targetPos)
         {
             lineEndPoint.anchoredPosition = targetPos;
@@ -145,76 +163,68 @@ public sealed class HomeLineController : MaskableGraphic
     }
 
     /// <summary>
-    /// 用一组按钮重建悬停目标：把每个按钮当前的世界位置换算成 Line 本地坐标作为 LineEndPoint。
-    /// 供 Set 切换时把悬停目标换成新一组的按钮。
+    /// 换成一组新的悬停目标（button + 小时编号），供 Set 切换时使用。
     /// </summary>
-    public void SetTargetButtons(IReadOnlyList<Button> buttons)
+    public void SetTargets(IReadOnlyList<HomeLineTarget> newTargets)
     {
         lastHoveredButton = null;
 
-        if (buttons == null || buttons.Count == 0)
+        if (newTargets == null || newTargets.Count == 0)
         {
             targets = Array.Empty<HomeLineTarget>();
             SetVerticesDirty();
             return;
         }
 
-        HomeLineTarget[] next = new HomeLineTarget[buttons.Count];
-        for (int i = 0; i < buttons.Count; i++)
-        {
-            Button button = buttons[i];
-            if (button == null)
-                continue;
+        targets = new HomeLineTarget[newTargets.Count];
+        for (int i = 0; i < newTargets.Count; i++)
+            targets[i] = newTargets[i];
 
-            next[i] = new HomeLineTarget
-            {
-                Button = button,
-                LineEndPoint = ButtonLocalPosition(button)
-            };
-        }
-
-        targets = next;
         SetVerticesDirty();
     }
 
-    private Vector2 ButtonLocalPosition(Button button)
+    /// <summary>把 I~XII 的 12 个小时点按正圆生成到 clockEndPoints（使用 hourRadius）。</summary>
+    [ContextMenu("Generate Hour Points (Circle)")]
+    private void GenerateHourPoints()
     {
-        RectTransform rect = button.transform as RectTransform;
-        Vector3 world = rect != null ? rect.position : button.transform.position;
+        clockEndPoints = new Vector2[12];
+        for (int i = 0; i < 12; i++)
+        {
+            float angle = (90f - i * 30f) * Mathf.Deg2Rad;
+            clockEndPoints[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * hourRadius;
+        }
+
+        SetVerticesDirty();
+    }
+
+    private Vector2 HourPointInLineLocal(int hour)
+    {
+        Vector2 local = GetHourLocalPoint(hour);
+        Vector3 world = clock.TransformPoint(local.x, local.y, 0f);
         return rectTransform.InverseTransformPoint(world);
     }
 
-    /// <summary>把每个按钮当前的屏幕位置写入其 lineEndPoint，作为起点，之后可手工微调。</summary>
-    [ContextMenu("Snap Targets To Buttons")]
-    private void SnapTargetsToButtons()
+    private Vector2 GetHourLocalPoint(int hour)
     {
-        if (targets == null)
-            return;
+        int index = Mathf.Clamp(hour, 1, 12) % 12; // 12 -> 0（XII），1..11 不变。
+        if (clockEndPoints != null && clockEndPoints.Length > index)
+            return clockEndPoints[index];
 
-        for (int i = 0; i < targets.Length; i++)
-        {
-            HomeLineTarget target = targets[i];
-            if (target == null || target.Button == null)
-                continue;
-
-            RectTransform rect = target.Button.transform as RectTransform;
-            if (rect != null)
-                target.LineEndPoint = rect.localPosition;
-        }
-
-        SetVerticesDirty();
+        // 兜底：按 hourRadius 画正圆。
+        float angle = (90f - index * 30f) * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * hourRadius;
     }
 }
 
-/// <summary>某个按钮与其对应的 LineEndpoint 目标位置。</summary>
+/// <summary>某个按钮与其对应的时钟小时编号（I~XII）。</summary>
 [Serializable]
 public sealed class HomeLineTarget
 {
     [Tooltip("悬停这个按钮时生效。")]
     [SerializeField] private Button button;
 
-    [Tooltip("悬停该按钮时 LineEndpoint 要移动到的位置（Line 本地坐标）。")]
-    [SerializeField] private Vector2 lineEndPoint;
+    [Tooltip("该按钮对应的时钟小时编号：1 = I，… 12 = XII。")]
+    [SerializeField, Range(1, 12)] private int hour = 12;
 
     public Button Button
     {
@@ -222,9 +232,17 @@ public sealed class HomeLineTarget
         set => button = value;
     }
 
-    public Vector2 LineEndPoint
+    public int Hour
     {
-        get => lineEndPoint;
-        set => lineEndPoint = value;
+        get => hour;
+        set => hour = Mathf.Clamp(value, 1, 12);
+    }
+
+    /// <summary>把 1~12 转成罗马数字 I~XII。</summary>
+    public static string HourLabel(int hour)
+    {
+        string[] labels = { "XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI" };
+        int index = Mathf.Clamp(hour, 1, 12) % 12;
+        return labels[index];
     }
 }

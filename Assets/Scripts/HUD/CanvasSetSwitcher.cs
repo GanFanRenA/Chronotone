@@ -189,7 +189,7 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         if (lineController == null)
             return;
 
-        lineController.SetTargetButtons(set.Buttons);
+        lineController.SetTargets(set.hoverTargets);
     }
 }
 
@@ -209,26 +209,22 @@ public sealed class CanvasSet
     [Tooltip("Clock 的目标缩放（1 = 原始大小）。")]
     public Vector2 clockScale = Vector2.one;
 
+    [Tooltip("该 Set 的悬停目标：每个按钮对应一个时钟小时编号（I~XII）。")]
+    public HomeLineTarget[] hoverTargets = Array.Empty<HomeLineTarget>();
+
     [NonSerialized] private CanvasGroup group;
-    [NonSerialized] private Button[] buttons;
 
     public CanvasGroup Group => group;
-    public Button[] Buttons => buttons;
 
-    /// <summary>缓存 CanvasGroup 与按钮列表（Awake 时调用）。</summary>
+    /// <summary>缓存 CanvasGroup（Awake 时调用）。</summary>
     public void Cache()
     {
+        group = null;
         if (buttonsRoot == null)
-        {
-            group = null;
-            buttons = Array.Empty<Button>();
             return;
-        }
 
         group = buttonsRoot.GetComponent<CanvasGroup>();
         if (group == null)
             group = buttonsRoot.gameObject.AddComponent<CanvasGroup>();
-
-        buttons = buttonsRoot.GetComponentsInChildren<Button>(true);
     }
 }

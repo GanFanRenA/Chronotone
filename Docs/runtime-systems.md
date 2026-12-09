@@ -472,24 +472,28 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 
 #### `HomeLineController`
 
-- Home 主菜单的指针指示线：在 `LineCenter` 与 `LineEndPoint` 之间画白线，悬停 `Buttons` 下的按钮时把 `LineEndPoint`
-  移到该按钮配置的 `LineEndPoint`，移出后停在最后悬停位置。
+- Home 主菜单的指针指示线：在 `LineCenter` 与 `LineEndPoint` 之间画白线，悬停按钮时把 `LineEndPoint`
+  移到该按钮对应的时钟小时点（I~XII），移出后停在最后悬停位置。
+- 小时点：`clockEndPoints`（`Vector2[12]`，Clock 本地坐标，索引 0 = XII、1 = I … 11 = XI）；`clock` 指向 Clock 容器。
+  悬停时 `clock.TransformPoint(小时点)` 转世界再 `InverseTransformPoint` 转 Line 本地，因此会随 Clock 的位置/缩放/旋转自动适应。
+- `hourRadius` + 右键组件 `Generate Hour Points (Circle)` 可用正圆生成这 12 个点（`Reset` 时也会预填）；也可手工微调数组。
+- 每个 `HomeLineTarget` = `button` + `hour`（1~12 对应 I~XII），不再存自由坐标。
 - 是 `MaskableGraphic`（`OnPopulateMesh` 直接画四边形），`raycastTarget = false`，不拦截鼠标、不创建临时物体。
 - 悬停检测在 `Update` 里用 `Pointer.current` + `RectTransformUtility.RectangleContainsScreenPoint` 完成。
 - 公开事件 `HoveredButtonChanged`：当 Line 实际指向的按钮发生变化时触发（含第一次悬停；移出再移回同一按钮不触发），
   供音效等其它系统订阅，保持画线逻辑与表现解耦。
-- `SetTargetButtons(IReadOnlyList<Button>)`：按按钮当前世界位置重建悬停目标（换算成 Line 本地坐标），
-  供 `CanvasSetSwitcher` 在切换 Set 时把悬停目标换成新一组的按钮。
+- `SetTargets(IReadOnlyList<HomeLineTarget>)`：换一组悬停目标（button + 小时编号），供 `CanvasSetSwitcher` 切换 Set 时使用。
 
 #### `CanvasSetSwitcher`
 
 - 挂在 Canvas 上；`clock` 指向 Background 下的 Clock 容器，`lineController` 指向 Line 上的 `HomeLineController`。
 - 每个 `CanvasSet` 存：`name` + `buttonsRoot`（如 `Set-Home` / `Set-LevelEasy`）+ `clockPosition`（目标 anchoredPosition）
-  + `clockScale`（目标缩放，1 = 原始大小）。因此可逐 Set 修改 Clock 的位置和大小。
+  + `clockScale`（目标缩放，1 = 原始大小）+ `hoverTargets`（该 Set 的 `HomeLineTarget[]`，button + I~XII 编号）。
+  因此可逐 Set 修改 Clock 的位置和大小，并逐 Set 配置按钮与小时点。
 - 切换用 `SwitchTo(int)` / `Next()` / `Previous()`（供按钮 OnClick 或代码调用）；`duration` 与 `ease` 控制动画。
 - 切换时：`Clock` 的 `anchoredPosition` 与 `localScale` 平滑插值到目标；旧 Set 的 `CanvasGroup.alpha → 0`、
   新 Set `alpha → 1`，同时旧 Set `interactable/blocksRaycasts = false`、新 Set 置 true（交互立即切换）。
-- 切换瞬间调用 `HomeLineController.SetTargetButtons(新 Set 按钮)`，Line 悬停目标跟着换组。
+- 切换瞬间调用 `HomeLineController.SetTargets(新 Set 的 hoverTargets)`，Line 悬停目标跟着换组。
 - `CanvasGroup` 缺了会在 `Awake` 自动补（沿用 `GameplayPauseMenu` 补 EventSystem 的做法）。
 - `Start` 时把 Set 0 立即应用为初始状态（不播动画）。
 
