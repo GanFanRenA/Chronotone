@@ -113,7 +113,7 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         for (int i = 0; i < sets.Length; i++)
         {
             bool active = i == index;
-            CanvasGroup group = sets[i].group;
+            CanvasGroup group = sets[i].Group;
             if (group == null)
                 continue;
 
@@ -134,8 +134,8 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         Vector2 startPosition = clock.anchoredPosition;
         Vector2 startScale = new Vector2(clock.localScale.x, clock.localScale.y);
 
-        float fromAlpha = from != null && from.group != null ? from.group.alpha : 0f;
-        float toAlpha = to.group != null ? to.group.alpha : 0f;
+        float fromAlpha = from != null && from.Group != null ? from.Group.alpha : 0f;
+        float toAlpha = to.Group != null ? to.Group.alpha : 0f;
 
         // 交互与 Line 目标立即切换，淡入淡出只负责视觉。
         SetInteractable(from, false);
@@ -156,32 +156,32 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
                 Mathf.Lerp(startScale.y, to.clockScale.y, t),
                 1f);
 
-            if (from != null && from.group != null)
-                from.group.alpha = Mathf.Lerp(fromAlpha, 0f, t);
+            if (from != null && from.Group != null)
+                from.Group.alpha = Mathf.Lerp(fromAlpha, 0f, t);
 
-            if (to.group != null)
-                to.group.alpha = Mathf.Lerp(toAlpha, 1f, t);
+            if (to.Group != null)
+                to.Group.alpha = Mathf.Lerp(toAlpha, 1f, t);
 
             yield return null;
         }
 
         clock.anchoredPosition = to.clockPosition;
         clock.localScale = new Vector3(to.clockScale.x, to.clockScale.y, 1f);
-        if (from != null && from.group != null)
-            from.group.alpha = 0f;
-        if (to.group != null)
-            to.group.alpha = 1f;
+        if (from != null && from.Group != null)
+            from.Group.alpha = 0f;
+        if (to.Group != null)
+            to.Group.alpha = 1f;
 
         transition = null;
     }
 
     private void SetInteractable(CanvasSet set, bool active)
     {
-        if (set == null || set.group == null)
+        if (set == null || set.Group == null)
             return;
 
-        set.group.interactable = active;
-        set.group.blocksRaycasts = active;
+        set.Group.interactable = active;
+        set.Group.blocksRaycasts = active;
     }
 
     private void ApplyLineTargets(CanvasSet set)
