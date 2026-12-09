@@ -33,9 +33,6 @@ public sealed class HomeLineController : MaskableGraphic
     [Tooltip("I~XII 共 12 个端点（Clock 本地坐标）。索引 0 = XII（12 点方向），1 = I，… 11 = XI。")]
     [SerializeField] private Vector2[] clockEndPoints = Array.Empty<Vector2>();
 
-    [Tooltip("生成正圆 12 点时使用的半径（Clock 本地单位）。")]
-    [SerializeField, Min(0f)] private float hourRadius = 180f;
-
     [Header("Hover Targets")]
     [Tooltip("每个按钮对应一个时钟小时编号（I~XII）。")]
     [SerializeField] private HomeLineTarget[] targets = Array.Empty<HomeLineTarget>();
@@ -50,11 +47,6 @@ public sealed class HomeLineController : MaskableGraphic
         base.Awake();
         // 只负责画线，不拦截鼠标，否则会挡住按钮的悬停/点击。
         raycastTarget = false;
-    }
-
-    private void Reset()
-    {
-        GenerateHourPoints();
     }
 
     private void Update()
@@ -183,36 +175,15 @@ public sealed class HomeLineController : MaskableGraphic
         SetVerticesDirty();
     }
 
-    /// <summary>把 I~XII 的 12 个小时点按正圆生成到 clockEndPoints（使用 hourRadius）。</summary>
-    [ContextMenu("Generate Hour Points (Circle)")]
-    private void GenerateHourPoints()
-    {
-        clockEndPoints = new Vector2[12];
-        for (int i = 0; i < 12; i++)
-        {
-            float angle = (90f - i * 30f) * Mathf.Deg2Rad;
-            clockEndPoints[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * hourRadius;
-        }
-
-        SetVerticesDirty();
-    }
-
     private Vector2 HourPointInLineLocal(int hour)
     {
-        Vector2 local = GetHourLocalPoint(hour);
+        int index = Mathf.Clamp(hour, 1, 12) % 12; // 12 -> 0（XII），1..11 不变。
+        if (clockEndPoints == null || clockEndPoints.Length <= index)
+            return Vector2.zero;
+
+        Vector2 local = clockEndPoints[index];
         Vector3 world = clock.TransformPoint(local.x, local.y, 0f);
         return rectTransform.InverseTransformPoint(world);
-    }
-
-    private Vector2 GetHourLocalPoint(int hour)
-    {
-        int index = Mathf.Clamp(hour, 1, 12) % 12; // 12 -> 0（XII），1..11 不变。
-        if (clockEndPoints != null && clockEndPoints.Length > index)
-            return clockEndPoints[index];
-
-        // 兜底：按 hourRadius 画正圆。
-        float angle = (90f - index * 30f) * Mathf.Deg2Rad;
-        return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * hourRadius;
     }
 }
 
@@ -236,13 +207,5 @@ public sealed class HomeLineTarget
     {
         get => hour;
         set => hour = Mathf.Clamp(value, 1, 12);
-    }
-
-    /// <summary>把 1~12 转成罗马数字 I~XII。</summary>
-    public static string HourLabel(int hour)
-    {
-        string[] labels = { "XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI" };
-        int index = Mathf.Clamp(hour, 1, 12) % 12;
-        return labels[index];
     }
 }
