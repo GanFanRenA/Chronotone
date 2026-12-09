@@ -144,7 +144,7 @@ public sealed class HomeLineController : MaskableGraphic
 
             RectTransform rect = target.Button.transform as RectTransform;
             if (rect != null)
-                target.lineEndPoint = rect.localPosition;
+                target.LineEndPoint = rect.localPosition;
         }
 
         SetVerticesDirty();
@@ -162,5 +162,10 @@ public sealed class HomeLineTarget
     [SerializeField] private Vector2 lineEndPoint;
 
     public Button Button => button;
-    public Vector2 LineEndPoint => lineEndPoint;
+
+    public Vector2 LineEndPoint
+    {
+        get => lineEndPoint;
+        set => lineEndPoint = value;
+    }
 }
