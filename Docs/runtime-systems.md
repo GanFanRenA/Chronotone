@@ -498,6 +498,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
   动画结束后再恢复。
 - `CanvasGroup` 缺了会在 `Awake` 自动补（沿用 `GameplayPauseMenu` 补 EventSystem 的做法）。
 - `Start` 时把 Set 0 立即应用为初始状态（不播动画）。
+- 编辑器定位：`ToSet(int)` 只把 Clock 的 `anchoredPosition` / `localScale` 立刻设成该 Set 的值（不播动画、不动按钮/Line）；
+  `CanvasSetSwitcherEditor` 在 Inspector 底部为每个 Set 生成一个按钮，点击即调用（带 Undo）。
 
 #### `ClockTickOnHover`
 

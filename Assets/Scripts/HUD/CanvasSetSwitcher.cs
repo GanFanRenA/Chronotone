@@ -38,6 +38,12 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
     /// <summary>Set 数量。</summary>
     public int Count => sets != null ? sets.Length : 0;
 
+    /// <summary>Clock 容器（供编辑器工具读取）。</summary>
+    public RectTransform Clock => clock;
+
+    /// <summary>所有 Set（供编辑器工具读取）。</summary>
+    public CanvasSet[] Sets => sets;
+
     private void Awake()
     {
         for (int i = 0; i < sets.Length; i++)
@@ -96,6 +102,19 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
             return;
 
         SwitchTo((currentIndex - 1 + Count) % Count);
+    }
+
+    /// <summary>
+    /// 编辑器用：把 Clock 立刻摆到指定 Set 的位置与缩放（不播动画、不改按钮与 Line）。
+    /// </summary>
+    public void ToSet(int index)
+    {
+        if (clock == null || !IsValidIndex(index))
+            return;
+
+        CanvasSet set = sets[index];
+        clock.anchoredPosition = set.clockPosition;
+        clock.localScale = new Vector3(set.clockScale.x, set.clockScale.y, 1f);
     }
 
     private bool IsValidIndex(int index)
