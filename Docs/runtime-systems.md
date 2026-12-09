@@ -477,6 +477,7 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 小时点：`clockEndPoints`（`Vector2[12]`，Clock 本地坐标，索引 0 = XII、1 = I … 11 = XI）；`clock` 指向 Clock 容器。
   悬停时 `clock.TransformPoint(小时点)` 转世界再 `InverseTransformPoint` 转 Line 本地，因此会随 Clock 的位置/缩放/旋转自动适应。
 - 12 个点在 Inspector 里直接手填。
+- 线宽 = `lineThickness × ClockScaleFactor()`（Clock 相对 Line 的 x/y 平均缩放），所以线宽会随 Clock 缩放一起变。
 - 每个 `HomeLineTarget` = `button` + `hour`（1~12 对应 I~XII），不再存自由坐标。
 - 是 `MaskableGraphic`（`OnPopulateMesh` 直接画四边形），`raycastTarget = false`，不拦截鼠标、不创建临时物体。
 - 悬停检测在 `Update` 里用 `Pointer.current` + `RectTransformUtility.RectangleContainsScreenPoint` 完成。

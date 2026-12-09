@@ -92,7 +92,8 @@ public sealed class HomeLineController : MaskableGraphic
         if (length < 0.0001f)
             return;
 
-        Vector2 perp = new Vector2(-dir.y, dir.x) / length * (lineThickness * 0.5f);
+        float thickness = lineThickness * ClockScaleFactor();
+        Vector2 perp = new Vector2(-dir.y, dir.x) / length * (thickness * 0.5f);
 
         UIVertex vertex = UIVertex.simpleVert;
         vertex.color = lineColor;
@@ -184,6 +185,20 @@ public sealed class HomeLineController : MaskableGraphic
         Vector2 local = clockEndPoints[index];
         Vector3 world = clock.TransformPoint(local.x, local.y, 0f);
         return rectTransform.InverseTransformPoint(world);
+    }
+
+    /// <summary>Clock 相对 Line 的缩放倍率（x/y 平均），用于让线宽随 Clock 缩放一起变。</summary>
+    private float ClockScaleFactor()
+    {
+        if (clock == null)
+            return 1f;
+
+        Vector3 lineScale = rectTransform.lossyScale;
+        Vector3 clockScale = clock.lossyScale;
+
+        float sx = Mathf.Abs(clockScale.x) / Mathf.Max(Mathf.Abs(lineScale.x), 0.0001f);
+        float sy = Mathf.Abs(clockScale.y) / Mathf.Max(Mathf.Abs(lineScale.y), 0.0001f);
+        return (sx + sy) * 0.5f;
     }
 }
 
