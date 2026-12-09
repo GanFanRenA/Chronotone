@@ -75,6 +75,12 @@ public class Player : MonoBehaviour
     public bool AudioHasStarted => songClock.AudioHasStarted;
     public double SongTime => songClock.SongTime;
 
+    /// <summary>暂停中：歌曲时钟与音频都冻结，Update / FixedUpdate 不再推进玩法。</summary>
+    public bool IsPaused { get; private set; }
+
+    /// <summary>死亡回溯期间由回溯流程接管时间，不接受暂停。</summary>
+    public bool CanPause => playbackStarted && !IsRewinding && !IsPaused;
+
     /// <summary>死亡回溯后复活的次数（每次重生 +1）。</summary>
     public int ReviveCount { get; private set; }
     public Vector2 OriginalPosition { get; private set; }
@@ -295,6 +301,60 @@ public class Player : MonoBehaviour
         currentActionMode?.Enter();
     }
 
+    /// <summary>
+    /// 暂停歌曲时钟与音频。调用方负责同时停住 Time.timeScale 与判定输入。
+    /// 音频数据尚未开始播放（调度前置期）时也可以暂停。
+    /// </summary>
+    public bool PausePlayback()
+    {
+        if (!CanPause)
+            return false;
+
+        IsPaused = true;
+        songClock.Pause();
+        if (audioSource != null)
+            audioSource.Pause();
+        return true;
+    }
+
+    /// <summary>
+    /// 用暂停时刻的歌曲时间重新调度音频与时钟：dspTime 在暂停期间仍在前进，
+    /// 直接 UnPause 会让音频与谱面时间错位。调用方恢复 Time.timeScale 后再调用。
+    /// </summary>
+    public bool ResumePlayback()
+    {
+        if (!IsPaused)
+            return false;
+
+        IsPaused = false;
+        double targetSongTime = songClock.SongTime;
+        double scheduledDspTime = songClock.Resume(ScheduleLead);
+
+        if (audioSource == null ||
+            chartPlayer == null ||
+            audioSource.clip == null)
+            return true;
+
+        double offsetSeconds = chartPlayer.TotalOffsetSeconds;
+        double audioSeconds = targetSongTime + offsetSeconds;
+        audioSource.Stop();
+        if (audioSeconds < 0d)
+        {
+            // 暂停发生在开局负时间：音频从 0 秒起播，等歌曲时间追上 -Offset 后再出声。
+            audioSource.time = 0f;
+            audioSource.PlayScheduled(scheduledDspTime - audioSeconds);
+        }
+        else
+        {
+            audioSource.time = ClampAudioSeconds(
+                audioSeconds,
+                Math.Max(0d, audioSource.clip.length - 0.001d));
+            audioSource.PlayScheduled(scheduledDspTime);
+        }
+
+        return true;
+    }
+
     private static float ClampAudioSeconds(
         double audioSeconds,
         double maxAudioSeconds)
@@ -306,7 +366,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        if (!playbackStarted)
+        if (!playbackStarted || IsPaused)
             return;
 
         if (!songClock.AudioHasStarted)
@@ -334,6 +394,7 @@ public class Player : MonoBehaviour
     void FixedUpdate()
     {
         if (!playbackStarted ||
+            IsPaused ||
             IsControlLocked ||
             !songClock.AudioHasStarted)
         {

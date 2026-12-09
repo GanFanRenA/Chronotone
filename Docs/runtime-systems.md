@@ -50,6 +50,7 @@
 │
 ├─ GameplayConsole（Canvas 的 Console 上，滚动日志；同级 ConsoleData 计数条）
 ├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
+├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel）
 └─ PerfectRouteLine（可选，运行时画整条轨道）
 ```
 
@@ -118,6 +119,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
+| `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
 | `PlayerGroundTrail`（LateUpdate） | 着地移动时溅出方块拖尾 |
@@ -164,7 +166,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `NodeAppearanceSet.cs` | 按动作配色的 `ScriptableObject`（`Resources/NodeAppearance/NodeAppearanceSet.asset`） |
 | | `Node.cs` | **遗留**：旧 Chart 体系的拍点标记 |
 | `Timing` | `BpmTimeline.cs` | `bpm` 管时间、`speed` 管空间；beat↔秒、beat↔距离换算 |
-| | `SongClock.cs` | 唯一 DSP 时钟：`Schedule` / `Seek` / `SongTime` |
+| | `SongClock.cs` | 唯一 DSP 时钟：`Schedule` / `Seek` / `SongTime` / `Pause` / `Resume` |
 | | `ChartMotionTimeline.cs` | 歌曲时间 → 玩家位置（节点间线性插值，仅用于推导起点位置） |
 | `Player` | `PerfectRoute.cs` | 烘焙轨道：样本、采样、物理模拟器（离线） |
 | | `Player.cs` | 播放生命周期、节点队列、判定分发、死亡回溯、行动模式切换 |
@@ -193,6 +195,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
+| | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -263,6 +266,9 @@ BpmSegment { beat, bpm, speed }
 - `Schedule(lead, chartOffsetSeconds)`：`scheduledSongTime = -chartOffset`，返回应传给 `PlayScheduled` 的 DSP 时刻。
 - `SongTime = scheduledSongTime + (dspTime - scheduledDspTime)`；调度等待期为负。
 - `Seek(lead, targetSongTime)`：检查点回退用。
+- `Pause()` / `Resume(lead)`：暂停冻结 `PlaybackTime` / `SongTime`；恢复用新的 DSP 时刻重新锚定，
+  并在 `lead` 前置期内保持冻结，等 `AudioSettings.dspTime` 到达后再继续。
+  `dspTime` 在暂停期间仍前进，所以恢复不能直接 `UnPause`，必须重新 `PlayScheduled`。
 - 时钟不会自己停：歌曲结束后继续计时（玩法层自行收尾，目前没有收尾逻辑 → 见 H-04）。
 
 #### `ChartMotionTimeline`
@@ -317,6 +323,8 @@ PerfectRoute { Samples, Count, Blocked, IsComplete, TrySampleAt(time, out sample
 | `VisualPosition` | 表现层当前可见位置（含回轨滑动），供反馈锚点 |
 | `Nodes` / `ActionModes` / `CurrentActionMode` | 数据与模式 |
 | `IsControlLocked` | 回溯期间为真（输入/物理全停） |
+| `IsPaused` / `CanPause` | 暂停状态；调度未开始或死亡回溯期间不可暂停 |
+| `PausePlayback()` / `ResumePlayback()` | 冻结/恢复歌曲时钟与音频；恢复时按暂停时刻重新 `PlayScheduled` |
 | `IsTrackEnabled` / `TrackReleaseNodeIndex` / `TrackReleaseSongTime` | 是否在轨；脱轨起点 |
 | `AutoModeEnabled` / `AutoPlayOffsetMilliseconds` | 透传 `GameSettings` |
 | `SwitchActionMode(mode)` / `SwitchActionMode<T>()` | 切换行动模式 |
@@ -435,6 +443,19 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 只显示数值，不显示字段名文字：`Revive` = `Player.ReviveCount`（纯数字，每次死亡回溯重生 +1，见 `CompleteDeathRewind`）；
   `Time` = `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
 - 每次 `Update` 刷新文本；`Start` 里找不到 `Player` 时只警告一次、不更新。
+
+#### `GameplayPauseMenu`
+
+- 挂在 `Canvas` 上；`PauseButton`（左上角 `32 × 32`，距左/上 `8 / 9`）与 `PausePanel`（全屏遮罩，默认隐藏）都在 Canvas 预制体里。
+- 点击暂停键或按 `Esc` 暂停 / 恢复。`Esc` 在 `BasicJudgement.CaptureInput` 中被排除，不会当成判定按键。
+- 暂停：`Player.PausePlayback()` 冻结 `SongClock` 并暂停音频；`BasicJudgement.ClearPendingInput()` 丢弃本帧待结算的按下/松开；
+  `Time.timeScale = 0` 停住物理、动画与 Cinemachine；面板遮罩拦住左上角按钮与指针点击。
+- 恢复：`Player.ResumePlayback()` 按暂停时刻重新调度音频；`BasicJudgement.ResumeInput(pauseSongTime)`
+  为「暂停期间松开的长按」补一条松开，避免长按状态卡死。
+- 死亡回溯期间（`Player.CanPause == false`）忽略暂停请求。
+- 场景里没有 `EventSystem` 时，`Awake` 会补一个 `EventSystem + InputSystemUIInputModule`
+  （旧场景只挂了 `GraphicRaycaster`，按钮点不到）。
+- 面板目前只有标题 `PAUSED` 与 `RESUME` 按钮；重开关卡 / 退出等尚未接入。
 
 ---
 

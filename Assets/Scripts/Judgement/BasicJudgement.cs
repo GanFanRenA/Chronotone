@@ -171,7 +171,8 @@ public class BasicJudgement : MonoBehaviour
         {
             foreach (KeyControl key in Keyboard.current.allKeys)
             {
-                if (!key.wasPressedThisFrame)
+                // Esc 是暂停键，不参与判定，避免暂停瞬间被当成一次空按。
+                if (!key.wasPressedThisFrame || key.keyCode == Key.Escape)
                     continue;
 
                 if (holdActive)
@@ -599,6 +600,43 @@ public class BasicJudgement : MonoBehaviour
         pendingPresses.Clear();
         pendingReleaseTimes.Clear();
         EndHold();
+    }
+
+    /// <summary>
+    /// 丢弃本帧已入队、尚未结算的按下/松开。暂停时调用，
+    /// 避免点击暂停键或按 Esc 被当成一次判定输入，在恢复后补算。
+    /// </summary>
+    public void ClearPendingInput()
+    {
+        pendingPresses.Clear();
+        pendingReleaseTimes.Clear();
+    }
+
+    /// <summary>
+    /// 暂停恢复时调用：暂停期间松开的按键不会被 CaptureInput 捕获，
+    /// 若仍处于长按状态就按暂停那一刻的歌曲时间补一条松开，避免长按卡死。
+    /// </summary>
+    public void ResumeInput(double pauseSongTime)
+    {
+        if (!holdActive)
+            return;
+
+        bool released;
+        if (holdIsTouch)
+        {
+            Touchscreen touchscreen = Touchscreen.current;
+            TouchControl primary = touchscreen != null
+                ? touchscreen.primaryTouch
+                : null;
+            released = primary == null || !primary.press.isPressed;
+        }
+        else
+        {
+            released = holdKey == null || !holdKey.isPressed;
+        }
+
+        if (released)
+            pendingReleaseTimes.Enqueue(pauseSongTime);
     }
 
     public void ResetFromCheckpoint(int checkpointNodeIndex)
