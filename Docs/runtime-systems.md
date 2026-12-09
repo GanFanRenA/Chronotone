@@ -494,6 +494,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 切换时：`Clock` 的 `anchoredPosition` 与 `localScale` 平滑插值到目标；旧 Set 的 `CanvasGroup.alpha → 0`、
   新 Set `alpha → 1`，同时旧 Set `interactable/blocksRaycasts = false`、新 Set 置 true（交互立即切换）。
 - 切换瞬间调用 `HomeLineController.SetTargets(新 Set 的 hoverTargets)`，Line 悬停目标跟着换组。
+- 切换期间先把 `HomeLineController.enabled = false` 取消 Line 渲染（避免线跟着正在动画的 Clock 摆动而穿帮），
+  动画结束后再恢复。
 - `CanvasGroup` 缺了会在 `Awake` 自动补（沿用 `GameplayPauseMenu` 补 EventSystem 的做法）。
 - `Start` 时把 Set 0 立即应用为初始状态（不播动画）。
 

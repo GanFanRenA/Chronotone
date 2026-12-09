@@ -137,6 +137,9 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         float fromAlpha = from != null && from.Group != null ? from.Group.alpha : 0f;
         float toAlpha = to.Group != null ? to.Group.alpha : 0f;
 
+        // 先取消 Line 渲染，避免切换过程中线跟着正在动画的 Clock 摆动而穿帮。
+        SetLineVisible(false);
+
         // 交互与 Line 目标立即切换，淡入淡出只负责视觉。
         SetInteractable(from, false);
         SetInteractable(to, true);
@@ -172,7 +175,16 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         if (to.Group != null)
             to.Group.alpha = 1f;
 
+        // 动画结束（Clock 已就位）再恢复 Line 渲染。
+        SetLineVisible(true);
+
         transition = null;
+    }
+
+    private void SetLineVisible(bool visible)
+    {
+        if (lineController != null)
+            lineController.enabled = visible;
     }
 
     private void SetInteractable(CanvasSet set, bool active)
