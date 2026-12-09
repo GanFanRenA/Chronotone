@@ -457,6 +457,19 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
   （旧场景只挂了 `GraphicRaycaster`，按钮点不到）。
 - 面板目前只有标题 `PAUSED` 与 `RESUME` 按钮；重开关卡 / 退出等尚未接入。
 
+#### `ClockShadowController`
+
+- 挂在 Home 场景 Canvas 下的 `ClockShadow`（`Clock` 的子物体，`Image`）上；`center` 指向 `Clock`，
+  留空时自动取父物体的 `RectTransform`。
+- 每帧只写 `RectTransform.position`，**不改自身旋转**：`angle += speed × dt`，
+  偏移 = `(cos(angle) × radiusX, sin(angle) × radiusY) + centerOffset`，再用 `Clock.TransformPoint` 换算到世界坐标。
+- 因此幅度是 `Clock` 的本地单位，椭圆的两个轴跟随 `Clock` 的旋转（Home 里是 -12.7° 倾斜）。
+- `speed` 为度/秒（360 = 1 秒一圈，负值反向）；`clockwise` 控制方向；`startAngle` 为起始相位；
+  `radiusX` / `radiusY` 分别是左右 / 上下幅度；`centerOffset` 微调圆心。
+- `previewInEditMode`（默认开）让它在编辑模式的 Game 视图里也转，便于调参，代价是持续把场景标脏；
+  `OnValidate` 改参数时会回到起始角度。
+- 对外暴露 `Speed` / `RadiusX` / `RadiusY` / `Angle` 与 `Apply()`，方便其它脚本驱动或立即定位。
+
 ---
 
 ### 4.8 舞台动画与视效
