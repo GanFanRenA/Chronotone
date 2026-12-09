@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -143,6 +144,46 @@ public sealed class HomeLineController : MaskableGraphic
         return canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
     }
 
+    /// <summary>
+    /// 用一组按钮重建悬停目标：把每个按钮当前的世界位置换算成 Line 本地坐标作为 LineEndPoint。
+    /// 供 Set 切换时把悬停目标换成新一组的按钮。
+    /// </summary>
+    public void SetTargetButtons(IReadOnlyList<Button> buttons)
+    {
+        lastHoveredButton = null;
+
+        if (buttons == null || buttons.Count == 0)
+        {
+            targets = Array.Empty<HomeLineTarget>();
+            SetVerticesDirty();
+            return;
+        }
+
+        HomeLineTarget[] next = new HomeLineTarget[buttons.Count];
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            Button button = buttons[i];
+            if (button == null)
+                continue;
+
+            next[i] = new HomeLineTarget
+            {
+                Button = button,
+                LineEndPoint = ButtonLocalPosition(button)
+            };
+        }
+
+        targets = next;
+        SetVerticesDirty();
+    }
+
+    private Vector2 ButtonLocalPosition(Button button)
+    {
+        RectTransform rect = button.transform as RectTransform;
+        Vector3 world = rect != null ? rect.position : button.transform.position;
+        return rectTransform.InverseTransformPoint(world);
+    }
+
     /// <summary>把每个按钮当前的屏幕位置写入其 lineEndPoint，作为起点，之后可手工微调。</summary>
     [ContextMenu("Snap Targets To Buttons")]
     private void SnapTargetsToButtons()
@@ -175,7 +216,11 @@ public sealed class HomeLineTarget
     [Tooltip("悬停该按钮时 LineEndpoint 要移动到的位置（Line 本地坐标）。")]
     [SerializeField] private Vector2 lineEndPoint;
 
-    public Button Button => button;
+    public Button Button
+    {
+        get => button;
+        set => button = value;
+    }
 
     public Vector2 LineEndPoint
     {

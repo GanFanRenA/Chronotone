@@ -478,6 +478,20 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 悬停检测在 `Update` 里用 `Pointer.current` + `RectTransformUtility.RectangleContainsScreenPoint` 完成。
 - 公开事件 `HoveredButtonChanged`：当 Line 实际指向的按钮发生变化时触发（含第一次悬停；移出再移回同一按钮不触发），
   供音效等其它系统订阅，保持画线逻辑与表现解耦。
+- `SetTargetButtons(IReadOnlyList<Button>)`：按按钮当前世界位置重建悬停目标（换算成 Line 本地坐标），
+  供 `CanvasSetSwitcher` 在切换 Set 时把悬停目标换成新一组的按钮。
+
+#### `CanvasSetSwitcher`
+
+- 挂在 Canvas 上；`clock` 指向 Background 下的 Clock 容器，`lineController` 指向 Line 上的 `HomeLineController`。
+- 每个 `CanvasSet` 存：`name` + `buttonsRoot`（如 `Set-Home` / `Set-LevelEasy`）+ `clockPosition`（目标 anchoredPosition）
+  + `clockScale`（目标缩放，1 = 原始大小）。因此可逐 Set 修改 Clock 的位置和大小。
+- 切换用 `SwitchTo(int)` / `Next()` / `Previous()`（供按钮 OnClick 或代码调用）；`duration` 与 `ease` 控制动画。
+- 切换时：`Clock` 的 `anchoredPosition` 与 `localScale` 平滑插值到目标；旧 Set 的 `CanvasGroup.alpha → 0`、
+  新 Set `alpha → 1`，同时旧 Set `interactable/blocksRaycasts = false`、新 Set 置 true（交互立即切换）。
+- 切换瞬间调用 `HomeLineController.SetTargetButtons(新 Set 按钮)`，Line 悬停目标跟着换组。
+- `CanvasGroup` 缺了会在 `Awake` 自动补（沿用 `GameplayPauseMenu` 补 EventSystem 的做法）。
+- `Start` 时把 Set 0 立即应用为初始状态（不播动画）。
 
 #### `ClockTickOnHover`
 
