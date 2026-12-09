@@ -29,6 +29,11 @@ public sealed class HomeLineController : MaskableGraphic
     [Tooltip("每个按钮对应一个 LineEndPoint 目标位置（Line 本地坐标，即 LineEndPoint 在 Inspector 里的 anchoredPosition 坐标）。")]
     [SerializeField] private HomeLineTarget[] targets = Array.Empty<HomeLineTarget>();
 
+    /// <summary>Line 实际指向的按钮发生变化时触发（含第一次悬停；移出后仍指向最后一个按钮，不触发）。</summary>
+    public event Action<Button> HoveredButtonChanged;
+
+    private Button lastHoveredButton;
+
     protected override void Awake()
     {
         base.Awake();
@@ -42,6 +47,15 @@ public sealed class HomeLineController : MaskableGraphic
             return;
 
         HomeLineTarget hovered = FindHoveredTarget();
+        Button hoveredButton = hovered != null ? hovered.Button : null;
+
+        // 只在 Line 实际指向的按钮发生变化时触发一次（移出按钮后仍指向最后一个按钮，不会触发）。
+        if (hoveredButton != null && hoveredButton != lastHoveredButton)
+        {
+            lastHoveredButton = hoveredButton;
+            HoveredButtonChanged?.Invoke(hoveredButton);
+        }
+
         if (hovered == null)
             return; // 没有悬停任何按钮：停在最后位置。
 

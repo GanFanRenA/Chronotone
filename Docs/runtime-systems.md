@@ -470,6 +470,22 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
   `OnValidate` 改参数时会回到起始角度。
 - 对外暴露 `Speed` / `RadiusX` / `RadiusY` / `Angle` 与 `Apply()`，方便其它脚本驱动或立即定位。
 
+#### `HomeLineController`
+
+- Home 主菜单的指针指示线：在 `LineCenter` 与 `LineEndPoint` 之间画白线，悬停 `Buttons` 下的按钮时把 `LineEndPoint`
+  移到该按钮配置的 `LineEndPoint`，移出后停在最后悬停位置。
+- 是 `MaskableGraphic`（`OnPopulateMesh` 直接画四边形），`raycastTarget = false`，不拦截鼠标、不创建临时物体。
+- 悬停检测在 `Update` 里用 `Pointer.current` + `RectTransformUtility.RectangleContainsScreenPoint` 完成。
+- 公开事件 `HoveredButtonChanged`：当 Line 实际指向的按钮发生变化时触发（含第一次悬停；移出再移回同一按钮不触发），
+  供音效等其它系统订阅，保持画线逻辑与表现解耦。
+
+#### `ClockTickOnHover`
+
+- 挂在 Line 物体上，订阅 `HomeLineController.HoveredButtonChanged`；引用留空时自动取同一物体上的
+  `HomeLineController` / `AudioSource`。
+- 触发时 `audio.Stop(); audio.PlayOneShot(tickClip)`：**覆盖语义**，重复悬停不会叠加音效。
+- `tickClip` 需要在 Inspector 赋值；只在 Play 模式播放。
+
 ---
 
 ### 4.8 舞台动画与视效
