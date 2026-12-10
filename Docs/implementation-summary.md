@@ -89,6 +89,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
+| `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 视效事件（屏幕震动 / 镜头锁定 / 镜头旋转 / **镜头缩放**）；运行时按 `Player.SongTime` 求值：震动经 `CinemachineBasicMultiChannelPerlin` 线性衰减，锁定/旋转/缩放直接驱动当前 `CinemachineCamera` |
 
 ### 2.6 舞台动画（物体式：飞入飞出 / 淡入淡出）

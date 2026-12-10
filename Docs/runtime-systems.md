@@ -512,6 +512,22 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 触发时 `audio.Stop(); audio.PlayOneShot(tickClip)`：**覆盖语义**，重复悬停不会叠加音效。
 - `tickClip` 需要在 Inspector 赋值；只在 Play 模式播放。
 
+#### `AsyncSceneLoader`
+
+- 挂在 Home 场景的 `Canvas` 上；点击「进入场景」按钮后淡入全屏遮罩并播放旋转加载动画，同时异步加载目标场景。
+- 映射用 `mappings`（`SceneMapping[]`：`buttonName` + `sceneName`）显式声明：命中则加载 `sceneName`；
+  未列出的按钮按自身名字自动匹配场景（普通按钮 Back / Next / Setting 等因匹配不到场景而静默跳过）。
+  当前配置：`CityBlue → CityBlue`、`Doomer → Glaxiation`、`HotAbnormal → HotAbnormal(Remix)`、`LamentRain → LamentRain`。
+- 只接 Build Settings 里真实存在的场景（用 `SceneManager.sceneCountInBuildSettings` + `SceneUtility.GetScenePathByBuildIndex`
+  按文件名比对）；显式映射到不存在的场景会警告并跳过。
+- 加载流程：`LoadSceneAsync(sceneName, Single)` 设 `allowSceneActivation = false`，加载到 90%（`progress ≥ 0.9`）
+  且遮罩完全淡入、达到 `minShowDuration` 后才 `allowSceneActivation = true` 进入场景；期间遮罩用 `unscaledTime`
+  驱动，场景加载卡顿也不影响动画。
+- 遮罩与动画都在运行时创建（`LoadingOverlay`：全屏 `Dim` 遮罩 + `Spinner`（圆环 `Ring` + 绕中心旋转的 `Hand`）），
+  不依赖美术资源；圆环 Sprite 由 `CreateRingSprite` 程序化生成（带简单抗锯齿）。参数可在 Inspector 调：
+  `overlayColor` / `fadeInDuration` / `minShowDuration` / `spinnerRadius` / `ringThickness` / `spinSpeed` / `spinnerColor`。
+- `LoadScene(string)` 公开，也可由按钮 onClick 直接以字符串参数调用；`IsLoading` 防重入，重复点击会被忽略。
+
 ---
 
 ### 4.8 舞台动画与视效

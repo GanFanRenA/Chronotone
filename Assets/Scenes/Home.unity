@@ -1888,6 +1888,7 @@ GameObject:
   - component: {fileID: 598884646}
   - component: {fileID: 598884645}
   - component: {fileID: 598884649}
+  - component: {fileID: 789654123}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -6586,6 +6587,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2095651613}
   m_CullTransparentMesh: 1
+--- !u!114 &789654123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598884644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a7f3b1e9c2d4a5f8b0e1d3c5a7f9b2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AsyncSceneLoader
+  mappings:
+  - buttonName: CityBlue
+    sceneName: CityBlue
+  - buttonName: Doomer
+    sceneName: Glaxiation
+  - buttonName: HotAbnormal
+    sceneName: HotAbnormal(Remix)
+  - buttonName: LamentRain
+    sceneName: LamentRain
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
