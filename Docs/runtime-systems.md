@@ -474,6 +474,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 
 - Home 主菜单的指针指示线：在 `LineCenter` 与 `LineEndPoint` 之间画白线，悬停按钮时把 `LineEndPoint`
   移到该按钮对应的时钟小时点（I~XII），移出后停在最后悬停位置。
+- **切换 Set 后不渲染线**：`SetTargets` 会把内部 `waitingForFirstHover` 置 true，`OnPopulateMesh` 直接不画线，
+  直到玩家悬停到第一个按钮才清掉该标记并重新渲染。
 - 小时点：`clockEndPoints`（`Vector2[12]`，Clock 本地坐标，索引 0 = XII、1 = I … 11 = XI）；`clock` 指向 Clock 容器。
   悬停时 `clock.TransformPoint(小时点)` 转世界再 `InverseTransformPoint` 转 Line 本地，因此会随 Clock 的位置/缩放/旋转自动适应。
 - 12 个点在 Inspector 里直接手填。
@@ -483,7 +485,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 悬停检测在 `Update` 里用 `Pointer.current` + `RectTransformUtility.RectangleContainsScreenPoint` 完成。
 - 公开事件 `HoveredButtonChanged`：当 Line 实际指向的按钮发生变化时触发（含第一次悬停；移出再移回同一按钮不触发），
   供音效等其它系统订阅，保持画线逻辑与表现解耦。
-- `SetTargets(IReadOnlyList<HomeLineTarget>)`：换一组悬停目标（button + 小时编号），供 `CanvasSetSwitcher` 切换 Set 时使用。
+- `SetTargets(IReadOnlyList<HomeLineTarget>)`：换一组悬停目标（button + 小时编号），供 `CanvasSetSwitcher` 切换 Set 时使用；
+  调用后进入「等待首个悬停」状态，线不渲染，直到悬停到第一个按钮。
 
 #### `CanvasSetSwitcher`
 
@@ -494,9 +497,9 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 切换用 `SwitchTo(int)` / `Next()` / `Previous()`（供按钮 OnClick 或代码调用）；`duration` 与 `ease` 控制动画。
 - 切换时：`Clock` 的 `anchoredPosition` 与 `localScale` 平滑插值到目标；旧 Set 的 `CanvasGroup.alpha → 0`、
   新 Set `alpha → 1`，同时旧 Set `interactable/blocksRaycasts = false`、新 Set 置 true（交互立即切换）。
-- 切换瞬间调用 `HomeLineController.SetTargets(新 Set 的 hoverTargets)`，Line 悬停目标跟着换组。
+- 切换瞬间调用 `HomeLineController.SetTargets(新 Set 的 hoverTargets)`，Line 悬停目标跟着换组，并进入「等待首个悬停」状态（不渲染线）。
 - 切换期间先把 `HomeLineController.enabled = false` 取消 Line 渲染（避免线跟着正在动画的 Clock 摆动而穿帮），
-  动画结束后再恢复。
+  动画结束后再恢复；恢复后 Line 仍不渲染，直到玩家悬停到第一个按钮（见 `HomeLineController`）。
 - `CanvasGroup` 缺了会在 `Awake` 自动补（沿用 `GameplayPauseMenu` 补 EventSystem 的做法）。
 - `Start` 时把 Set 0 立即应用为初始状态（不播动画）。
 - 编辑器定位：`ToSet(int)` 只把 Clock 的 `anchoredPosition` / `localScale` 立刻设成该 Set 的值（不播动画、不动按钮/Line）；

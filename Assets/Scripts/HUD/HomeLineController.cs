@@ -9,6 +9,7 @@ using UnityEngine.UI;
 /// 在 LineCenter 与 LineEndpoint 之间画一条白线；
 /// 悬停某个按钮时，把 LineEndpoint 移到该按钮对应的时钟小时点（I~XII）位置。
 /// 小时点定义在 Clock 的本地坐标里，会随 Clock 的位置/缩放自动适应。
+/// 切换 Set 后不渲染线，直到玩家悬停到第一个按钮才重新渲染。
 /// 只负责画线与改 LineEndpoint，不创建任何临时物体。
 /// </summary>
 [DisallowMultipleComponent]
@@ -42,6 +43,11 @@ public sealed class HomeLineController : MaskableGraphic
 
     private Button lastHoveredButton;
 
+    /// <summary>
+    /// 切换 Set 后为 true：此时不渲染线，直到玩家悬停到第一个按钮才重新渲染。
+    /// </summary>
+    private bool waitingForFirstHover;
+
     protected override void Awake()
     {
         base.Awake();
@@ -65,7 +71,14 @@ public sealed class HomeLineController : MaskableGraphic
         }
 
         if (hovered == null)
-            return; // 没有悬停任何按钮：停在最后位置。
+            return; // 没有悬停任何按钮：首次悬停前保持隐藏，之后停在最后位置。
+
+        // 切换 Set 后首次悬停到按钮：结束等待并重新渲染线。
+        if (waitingForFirstHover)
+        {
+            waitingForFirstHover = false;
+            SetVerticesDirty();
+        }
 
         if (clock == null)
             return;
@@ -81,7 +94,7 @@ public sealed class HomeLineController : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
-        if (lineCenter == null || lineEndPoint == null)
+        if (waitingForFirstHover || lineCenter == null || lineEndPoint == null)
             return;
 
         Vector2 a = rectTransform.InverseTransformPoint(lineCenter.position);
@@ -157,10 +170,12 @@ public sealed class HomeLineController : MaskableGraphic
 
     /// <summary>
     /// 换成一组新的悬停目标（button + 小时编号），供 Set 切换时使用。
+    /// 切换后进入「等待首个悬停」状态：不渲染线，直到玩家悬停到第一个按钮。
     /// </summary>
     public void SetTargets(IReadOnlyList<HomeLineTarget> newTargets)
     {
         lastHoveredButton = null;
+        waitingForFirstHover = true;
 
         if (newTargets == null || newTargets.Count == 0)
         {

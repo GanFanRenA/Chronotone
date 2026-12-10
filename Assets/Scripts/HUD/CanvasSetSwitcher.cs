@@ -194,7 +194,8 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
         if (to.Group != null)
             to.Group.alpha = 1f;
 
-        // 动画结束（Clock 已就位）再恢复 Line 渲染。
+        // 动画结束（Clock 已就位）再恢复 Line（enabled=true）。
+        // 此时 Line 仍处于「等待首个悬停」状态，不会立即渲染，玩家悬停第一个按钮后才画线。
         SetLineVisible(true);
 
         transition = null;
