@@ -3,7 +3,7 @@
 > 本文档是**已实现功能的汇总**（区别于 `GAME_DESIGN.md` 的「设计/架构」视角与
 > `Docs/chart-authoring-design.md` 的「制谱/存档设计」视角），并附一份结合其它音游 / 2D 横板游戏的**优化建议**。
 >
-> 检查时间：**2026-12-04**（基准 `3e6deb3` 及后续 HUD/西西弗斯改动）；**2026-12-05** 补充 Console 布局对齐与 ConsoleData 计数。检查范围：`Assets/Scripts`（36 个脚本）、`Assets/Editor`（23 个脚本）、
+> 检查时间：**2026-12-04**（基准 `3e6deb3` 及后续 HUD/西西弗斯改动）；**2026-12-05** 补充 Console 布局对齐与 ConsoleData 计数。检查范围：`Assets/Scripts`（37 个脚本）、`Assets/Editor`（23 个脚本）、
 > `Assets/ChartJson` 与 `Assets/Scenes/Music` 的资产清单。**未通读场景文件**。
 >
 > 按项目规范，本文档只描述现状与建议，**不代改场景 / 不生成临时物体**；需要你在编辑器里手工做的步骤会明确列出。
@@ -87,6 +87,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/PerfectRouteLine.cs` | 可选组件：运行时沿整条烘焙轨道生成 `LineRenderer`（与上者功能重叠） |
 | `Assets/Scripts/HUD/GameplayConsole.cs` | Canvas 上的滚动日志：Perfect/Early/Late/Too Early/Too Late + 毫秒、空按 `*N` 累加、死亡原因（`Resynchronize`）；同级 `ConsoleData` 计数条同步 Perfect / Great / Bad·Miss / Total；超长文本按行宽自动缩字号 |
 | `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
+| `Assets/Scripts/HUD/RhythmModeOverlay.cs` | 节奏模式滚动条：屏幕下方居中的 `ScreenSpaceOverlay` Canvas；判定线在最左（0ms），非 `auto` 节点按拍从右向左滚动（颜色沿用 `NodeAppearanceSet`），判定时在判定线旁弹出「评分 + 延迟」（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示，不影响流程 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
 | `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |
@@ -104,7 +105,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 ### 2.7 全局设置
 
 `Assets/Scripts/Settings/GameSettingsSO.cs`（`Resources/GameSettings.asset`）：
-判定窗、自动模式与偏移、预调度提前量、**设备偏移**、死亡回溯参数、物理参数（跳跃/重力/角速度/快坠/坠落死亡距离/层掩码/受阻窗口/碰撞皮肤/地面探测）、判定反馈尺寸与成功音效。
+判定窗、自动模式与偏移、预调度提前量、**设备偏移**、死亡回溯参数、物理参数（跳跃/重力/角速度/快坠/坠落死亡距离/层掩码/受阻窗口/碰撞皮肤/地面探测）、判定反馈尺寸与成功音效、**节奏模式**（滚动节奏条开关与前瞻拍数）。
 
 ---
 

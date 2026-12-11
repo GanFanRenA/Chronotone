@@ -1,6 +1,6 @@
 # Chronotone 运行时系统手册
 
-> 覆盖 `Assets/Scripts` 全部 36 个脚本（基准 `3e6deb3` + 西西弗斯模式，2026-12-04 审计）。
+> 覆盖 `Assets/Scripts` 全部 37 个脚本（基准 `3e6deb3` + 西西弗斯模式，2026-12-04 审计）。
 >
 > 与 [`implementation-summary.md`](implementation-summary.md) 的分工：那份是「已实现功能清单 + 横向对比建议」，
 > 这份是「按调用路径的工程手册」——改了代码该看哪里、运行时谁先谁后、哪些规则不能破。
@@ -51,7 +51,8 @@
 ├─ GameplayConsole（Canvas 的 Console 上，滚动日志；同级 ConsoleData 计数条）
 ├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
 ├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel）
-└─ PerfectRouteLine（可选，运行时画整条轨道）
+├─ PerfectRouteLine（可选，运行时画整条轨道）
+└─ RhythmModeOverlay（ChartPlayer.Start 按 GameSettings 自动创建，屏幕下方居中的滚动节奏条）
 ```
 
 数据流一句话：
@@ -99,7 +100,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 
 | 脚本 | 做什么 |
 | --- | --- |
-| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显） |
+| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线；`RhythmModeOverlay.Create(this)`：节奏模式滚动条（仅当 `GameSettings.RhythmModeEnabled` 开启） |
 | `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；音频已加载则 `BeginPlayback()`，否则协程等待 `LoadAudioData` |
 | `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
@@ -119,6 +120,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
+| `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定弹字向上飘并淡出 |
 | `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
@@ -196,6 +198,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
+| | `RhythmModeOverlay.cs` | 节奏模式滚动条：判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -444,6 +447,21 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
   `Time` = `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
 - 每次 `Update` 刷新文本；`Start` 里找不到 `Player` 时只警告一次、不更新。
 
+#### `RhythmModeOverlay`
+
+- `ChartPlayer.Start` 里按 `GameSettings.RhythmModeEnabled` 自动创建（`RhythmModeOverlay.Create(this)`），无需在场景手摆；
+  未开启或缺少 `Player` / `BasicJudgement` / `BpmTimeline` / `Nodes` 时返回 null、不创建任何东西。
+- 屏幕下方居中的 `ScreenSpaceOverlay` Canvas（`CanvasScaler` 参考 1920×1080，`sortingOrder = 100`），条宽 1000、高 44、距底 90。
+- 判定线在最左（0ms，完美点击时刻）；窗口为「当前拍 → 当前拍 + `rhythmModeLookaheadBeats`（默认 5）」，
+  节点按 `fraction = (beat - currentBeat) / lookaheadBeats` 映射到 `x ∈ [0, 条宽]`：beat 越远越靠右，
+  随时间推进向左滚动，滚到判定线即为其正拍。
+- 只显示需要判定（非 `auto`）的节点；颜色沿用 `NodeAppearanceSet` 的动作配色（alpha 强制 1）。
+  节点标记走对象池（48 个圆形 `Image`），不随音符数量新建/销毁。
+- 订阅 `BasicJudgement.JudgementResolved`：在判定线旁弹出「评分 + 延迟」（`Perfect +12ms` / `Great -8ms` / `Bad/Miss`），
+  颜色 Perfect 金、Great 蓝、Bad/Miss 红；弹字走 4 个对象池，向上飘并淡出。
+- 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示，
+  暂停/死亡回溯期间整条隐藏。时间源是 `Player.SongTime`（死亡回溯 `Seek` 后节点会跟着回跳，与轨道同步）。
+
 #### `GameplayPauseMenu`
 
 - 挂在 `Canvas` 上；`PauseButton`（左上角 `32 × 32`，距左/上 `8 / 9`）与 `PausePanel`（全屏遮罩，默认隐藏）都在 Canvas 预制体里。
@@ -586,6 +604,7 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 | Death Rewind | `respawnDelaySeconds` 0.35 / `rewindDurationSeconds` 0.65 / `motionSamplesPerSecond` 30 / `motionHistorySeconds` 30 / `rewindTint` / `rewindPulseFrequency` 18 | 回溯 |
 | Physics | `jumpVelocity` 8 / `gravityScale` 3 / `angularSpeed` 220 / `fastFallImpulse` 60 / `fallDeathDistance` 12 / `groundLayers ~0` / `blockingLayers 1<<6` / `blockedCheckWindow` 0.12 / `minMoveDistance` 0.001 / `collisionSkin` 0.002 / `groundProbeDistance` 0.03 | 同时供烘焙模拟与运行时自由物理 |
 | Judgement Feedback | `sizeMultiplier` 1 / `worldUnitsPerReferencePixel` 0.01 / 菱形与碎片尺寸 / `crossSize` / `judgementSuccessClip` | 判定弹字与音效 |
+| Rhythm Mode | `rhythmModeEnabled` false / `rhythmModeLookaheadBeats` 5 | 开启后游玩时显示滚动节奏条（纯显示）；窗口为「当前拍 + 前瞻拍数」 |
 
 > 物理参数同时被「烘焙」和「运行时自由物理」读取。烘焙产物不会随参数更新；
 > 改过参数后 Chart Timeline 会显示「物理参数已修改」（见 H-02），需重新 Bake。
@@ -661,7 +680,7 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 
 | 事件 | 定义 | 订阅方 |
 | --- | --- | --- |
-| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole` |
+| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay` |
 | `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
 | `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole` |
 | `Player.DeathOccurred` | 死亡原因 | `GameplayConsole` |

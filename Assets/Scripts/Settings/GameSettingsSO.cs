@@ -95,6 +95,13 @@ public sealed class GameSettingsSO : ScriptableObject
     [SerializeField] private Color rulerLabelColor =
         new Color(1f, 1f, 1f, 0.95f);
 
+    [Header("Rhythm Mode（节奏模式）")]
+    [Tooltip("开启后，在游玩时于屏幕下方居中显示滚动节奏条；仅显示，不改变原游戏流程。")]
+    [SerializeField] private bool rhythmModeEnabled;
+
+    [Tooltip("节奏条显示的未来拍数窗口：判定线（0ms）在最左，最右为当前拍 + 该拍数。")]
+    [SerializeField, Min(1f)] private float rhythmModeLookaheadBeats = 5f;
+
     public float PerfectWindowSeconds => perfectWindowSeconds;
     public float GreatWindowSeconds => greatWindowSeconds;
     public float BadWindowSeconds => badWindowSeconds;
@@ -176,6 +183,14 @@ public sealed class GameSettingsSO : ScriptableObject
     public Color RulerSolidColor => rulerSolidColor;
     public Color RulerLabelColor => rulerLabelColor;
 
+    public bool RhythmModeEnabled
+    {
+        get => rhythmModeEnabled;
+        set => rhythmModeEnabled = value;
+    }
+
+    public float RhythmModeLookaheadBeats => rhythmModeLookaheadBeats;
+
     public static GameSettingsSO LoadDefault()
     {
         if (defaultSettings != null)
@@ -252,5 +267,8 @@ public sealed class GameSettingsSO : ScriptableObject
         shardSize = Mathf.Max(0f, shardSize);
         shardDistance = Mathf.Max(0f, shardDistance);
         crossSize = Vector2.Max(Vector2.zero, crossSize);
+
+        rhythmModeLookaheadBeats =
+            Mathf.Max(1f, rhythmModeLookaheadBeats);
     }
 }
