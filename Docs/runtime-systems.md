@@ -102,7 +102,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | 脚本 | 做什么 |
 | --- | --- |
 | `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线；`RhythmModeOverlay.Create(this)`：节奏模式滚动条（仅当 `GameSettings.RhythmModeEnabled` 开启） |
-| `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；音频已加载则 `BeginPlayback()`，否则协程等待 `LoadAudioData` |
+| `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；启动 `CountdownThenBeginPlayback` 协程：并行加载音频 + 显示 3 秒倒数（锁输入），归零后 `BeginPlayback()` |
 | `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
 | `PerfectRouteLine` | 沿烘焙轨道生成整条线（受 `maxPoints` 抽稀） |
@@ -200,6 +200,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
+| | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |

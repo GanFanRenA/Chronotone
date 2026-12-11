@@ -210,17 +210,19 @@
 
 ### H-25 首次播放音频引擎冷启动，音乐整体落后于谱面 · **中**（已修复）
 
-- **位置**：`Assets/Scripts/Player/Player.cs`（`Awake` / `BeginPlayback` / `BeginPlaybackWhenAudioDataReady`）、
-  `Assets/Scripts/Audio/AudioEngineWarmer.cs`（新增）。
+- **位置**：`Assets/Scripts/Player/Player.cs`（`Awake` / `CountdownThenBeginPlayback` / `BeginPlayback`）、
+  `Assets/Scripts/Audio/AudioEngineWarmer.cs`、`Assets/Scripts/HUD/GameplayCountdown.cs`、`Assets/Prefabs/Scene/Canvas.prefab`（Countdown 节点）。
 - **现象（修复前）**：会话内**第一条命**的音乐比谱面晚出声——玩家按 `SongTime` 准点开跑、已经走了一段前奏，
   音乐才进来，导致「音乐和节点卡不上」；死亡重生一次后恢复对齐。LamentRain 最明显，CityBlue 暂未暴露。
 - **原因**：`SongClock` 与玩家/节点/判定都跑在 `AudioSettings.dspTime` 上，音乐用 `PlayScheduled` 同源调度；
   但 Unity 的混音器 / DSP 图在**会话内第一次真正播放音频时才初始化**，首个 `PlayScheduled` 会比计划时刻晚。
-  已有的 `BeginPlaybackWhenAudioDataReady` 只等 `clip.loadState == Loaded`（等数据），没有预热引擎本身，
+  原来的协程只等 `clip.loadState == Loaded`（等数据），没有预热引擎本身，
   所以冷启动那一发仍偏；重生时 `RespawnToLatestCheckpoint` 重新 `Seek` + `PlayScheduled`，引擎已热，就对齐了。
-- **修复**（2026-12-11）：新增 `AudioEngineWarmer`（会话级一次性），在 `Player.Awake` 最前面播一段约 0.1 秒的
-  静音片段（`AudioClip.Create` 全零采样 + 隐藏宿主 `AudioSource`，播完自毁），把引擎焐热后再进入首次调度；
-  用 `warmed` 静态标记保证只做一次，并在 `SubsystemRegistration` 复位以兼容关闭 Domain Reload。
+- **修复**（2026-12-11）：
+  1. 新增 `AudioEngineWarmer`（会话级一次性）：在 `Player.Awake` 最前面播一段约 0.1 秒静音片段
+     （`AudioClip.Create` 全零采样 + 隐藏宿主 `AudioSource`，播完自毁），把引擎焐热；
+  2. 开局改为 `CountdownThenBeginPlayback`：先显示 3 秒倒数（`GameplayCountdown`，期间锁输入），
+     并行 `LoadAudioData` 并借这 3 秒窗口完成引擎预热，归零后再 `BeginPlayback`，保证首个 `PlayScheduled` 采样级准时。
 - **验证建议**：冷启动（重新 Play / 重新打包）后直接进 LamentRain，第一条命应音画对齐，无需先死一次。
 - **状态**：✅ 已修复。
 

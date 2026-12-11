@@ -71,6 +71,9 @@ public class Player : MonoBehaviour
     /// <summary>西西弗斯模式：死亡后回溯到「死亡时刻 - 4 秒」之前的最后一个节点。</summary>
     private const float SisyphusRewindSeconds = 4f;
 
+    /// <summary>开局倒数时长：期间加载音频、预热引擎并锁输入，归零后开始播放。</summary>
+    private const float CountdownSeconds = 3f;
+
     public bool IsRunning => songClock.IsRunning;
     public bool AudioHasStarted => songClock.AudioHasStarted;
     public double SongTime => songClock.SongTime;
@@ -162,10 +165,6 @@ public class Player : MonoBehaviour
 
     void Awake()
     {
-        // 早于 Start 里的首次调度，先把音频引擎焐热，
-        // 避免本会话首个 PlayScheduled 因引擎冷启动而晚于谱面时钟。
-        AudioEngineWarmer.WarmUpOnce();
-
         OriginalPosition = transform.position;
         OriginalRotation = transform.localRotation;
 
@@ -227,17 +226,38 @@ public class Player : MonoBehaviour
         audioSource.clip = clip;
         audioSource.time = 0f;
 
-        if (clip.loadState == AudioDataLoadState.Loaded)
-            BeginPlayback();
-        else
-            StartCoroutine(BeginPlaybackWhenAudioDataReady(clip));
+        // 先倒数 3 秒（期间加载音频、预热引擎并锁输入），再正式播放。
+        StartCoroutine(CountdownThenBeginPlayback(clip));
     }
 
-    private IEnumerator BeginPlaybackWhenAudioDataReady(AudioClip clip)
+    /// <summary>
+    /// 开局流程：并行地（1）加载音频数据、（2）显示 3 秒倒数并锁定输入；
+    /// 倒数归零且音频就绪后再正式调度播放。3 秒窗口给音频加载与引擎预热留足时间，
+    /// 保证本会话首个 PlayScheduled 不受冷启动影响，音乐与谱面在任意设备上都能对齐。
+    /// </summary>
+    private IEnumerator CountdownThenBeginPlayback(AudioClip clip)
     {
+        // 1. 立刻开始预热引擎 + 加载音频数据（与倒数并行）。
+        AudioEngineWarmer.WarmUpOnce();
         if (clip.loadState == AudioDataLoadState.Unloaded)
             clip.LoadAudioData();
 
+        // 2. 启动倒数显示；找不到 UI 时静默倒数（仍锁输入）。
+        GameplayCountdown countdown =
+            FindFirstObjectByType<GameplayCountdown>();
+        if (countdown != null)
+            countdown.Begin(CountdownSeconds);
+
+        // 3. 倒数期间玩家无法操作：playbackStarted 仍为 false，
+        //    Update / FixedUpdate 全部提前返回，判定与移动都不会推进。
+        float remaining = CountdownSeconds;
+        while (remaining > 0f)
+        {
+            remaining -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        // 4. 确保音频数据已加载完成（3 秒窗口内通常早已完成）。
         while (clip.loadState == AudioDataLoadState.Loading)
             yield return null;
 
@@ -248,6 +268,7 @@ public class Player : MonoBehaviour
             yield break;
         }
 
+        // 5. 正式调度播放：此时引擎已预热、音频已就绪，PlayScheduled 采样级准时。
         BeginPlayback();
     }
 
