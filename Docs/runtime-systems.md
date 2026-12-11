@@ -101,7 +101,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 
 | 脚本 | 做什么 |
 | --- | --- |
-| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线 |
+| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线（越过节点后该段转为「角色 → 下一节点」实时线，见 §4.6） |
 | `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；启动 `CountdownThenBeginPlayback` 协程：并行加载音频 + 显示 3 秒倒数（锁输入），归零后 `BeginPlayback()` |
 | `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
@@ -188,6 +188,8 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `BakedStageData.cs` | 烘焙产物资产（节点 + 采样） |
 | | `BeatMapping.cs` | `BeatAnchor` / `IBeatMappable`（编辑器统一平移拍点） |
 | | `ChartDocument.cs` | JSON 数据模型 + `ChartJson` 序列化设置 |
+| | `NodeRuler.cs` | 标尺共享几何/格式化（曼哈顿折线、Y/Beat 差、格式化） |
+| | `NodeRulerVisuals.cs` | 运行时标尺线（相邻节点 Y 虚线 + Beat 实线；越过节点后该段转「角色 → 下一节点」实时线） |
 | | `StageAnimationEvent.cs` | 动画事件结构 + `IStageAnimationEventSource` |
 | | `StageAnimationDriver.cs` | 场景唯一舞台动画调度器 |
 | | `StageFlyAnimation.cs` | 物体飞入/飞出 + 自行门控碰撞体 |
@@ -334,6 +336,7 @@ PerfectRoute { Samples, Count, Blocked, IsComplete, TrySampleAt(time, out sample
 | `IsPaused` / `CanPause` | 暂停状态；调度未开始或死亡回溯期间不可暂停 |
 | `PausePlayback()` / `ResumePlayback()` | 冻结/恢复歌曲时钟与音频；恢复时按暂停时刻重新 `PlayScheduled` |
 | `IsTrackEnabled` / `TrackReleaseNodeIndex` / `TrackReleaseSongTime` | 是否在轨；脱轨起点 |
+| `NextDueNodeIndex` | 下一个尚未到达的节点索引（按 beat 升序，**含 auto**）；全部到达时为 `nodes.Count`，供标尺等表现层判断角色正赶往哪个节点 |
 | `AutoModeEnabled` / `AutoPlayOffsetMilliseconds` | 透传 `GameSettings` |
 | `SwitchActionMode(mode)` / `SwitchActionMode<T>()` | 切换行动模式 |
 | `ReportBlockedDeath()` / `ReportJudgementDeath(reason)` | 外部触发死亡 |
@@ -417,6 +420,7 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 | --- | --- | --- |
 | `PlayerVisualFeedback` | 输入脉冲（上浮 + 弹缩）、Perfect 锁定、早/晚位移与倾斜、命中后「回轨滑动」（默认 0.12s，水平立即对齐）、落地压扁 | 只改 `VisualRoot` 的 `localPosition/Rotation/Scale`；`IsReattaching` 供拖尾避让；`IsControlLocked`（回溯）时清空 |
 | `PlayerGroundTrail` | 仅在 `IsRunning && AudioHasStarted && !IsControlLocked && 不在回轨滑动 && IsGrounded` 时生成；按水平位移步长触发；方块受自定义重力 | 需要预先放好子 `SpriteRenderer` 当池；会同步源 Sprite 的材质/排序层/`sortingOrder-1` |
+| `NodeRulerVisuals` | `ChartPlayer.Start` 调用（`MonoBehaviour`）；为每对相邻节点画「Y 虚线（Y 差）+ X 实线（Beat 差）」曼哈顿折线，仅标注 Beat 差文字；当角色越过节点 N 后，N→N+1 段改为「角色实时位置 → 节点 N+1」且**不显示距离**（起点每帧在动） | 实时段由 `Player.NextDueNodeIndex` 判定；起点每帧跟随 `Player.VisualPosition`；虚线材质 `mainTextureScale` 按线长实时更新；材质复制自玩家 Sprite；根物体带 `MaterialOwner` 负责销毁材质 |
 | `HoldRouteVisuals` | `ChartPlayer.Start` 调用；为每个「长按头 → 下一节点」区段沿烘焙轨道取点，生成半透明 `LineRenderer` | 全曲常显；材质复制自玩家 Sprite（换白图避免拉伸）；根物体带 `MaterialOwner` 负责销毁材质 |
 | `PerfectRouteLine` | 挂在空物体上，`Start` 时沿整条烘焙轨道生成线（`maxPoints` 抽稀） | 与 `HoldRouteVisuals` 功能重叠，二选一即可 |
 

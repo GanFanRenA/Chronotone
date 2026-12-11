@@ -91,6 +91,12 @@ public class Player : MonoBehaviour
     public int PlaybackStartNodeIndex => playbackStartNodeIndex;
     public Vector2 PlaybackStartPosition => playbackStartPosition;
     public double PlaybackStartSongTime => playbackStartSongTime;
+
+    /// <summary>
+    /// 下一个尚未到达的节点索引（按 beat 升序，含 auto 节点）；
+    /// 全部到达时为 nodes.Count。用于标尺等需要知道「角色正赶往哪个节点」的表现层。
+    /// </summary>
+    public int NextDueNodeIndex => nextDueNodeIndex;
     public IReadOnlyList<NodeData> Nodes => nodes;
     public IReadOnlyList<PlayerActionMode> ActionModes => actionModes;
     public PlayerActionMode CurrentActionMode => currentActionMode;

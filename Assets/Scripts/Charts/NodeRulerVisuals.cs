@@ -5,12 +5,15 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// 标尺模式的运行时可视化（仅 GamePlay）：画出相邻节点之间的 Y 差（竖直虚线）与
-/// Beat 差（水平实线），但只标注 Beat 差文字、不显示 Y 差文字。
-/// 由 ChartPlayer 在 Start 时自动创建，不需要在场景里手摆物体；
+/// Beat 差（水平实线）。由 ChartPlayer 在 Start 时自动创建，不需要在场景里手摆物体；
 /// 关闭标尺模式或节点不足两个时不创建任何东西。
 /// 判定位置取自烘焙节点数据（NodeData.position），因此飞入动画不会影响标尺读数。
+///
+/// 实时段：当玩家已经「经过」节点 N（<see cref="Player.NextDueNodeIndex"/> 越过 N）后，
+/// 不再画 N→N+1 的固定标尺，改为从角色当前可见位置（实时）到节点 N+1 的标尺；
+/// 仍按「Y 虚线、X 实线」绘制，但不再显示距离标签（因为起点每一帧都在变）。
 /// </summary>
-public static class NodeRulerVisuals
+public class NodeRulerVisuals : MonoBehaviour
 {
     private const float LineWidth = 0.04f;
     private const float LabelFontSize = 5f;
@@ -18,7 +21,26 @@ public static class NodeRulerVisuals
     private const float DashWorldLength = 0.6f;
     private const int DashTextureWidth = 8;
 
-    public static GameObject Create(ChartPlayer chartPlayer)
+    private ChartPlayer chartPlayer;
+    private Player player;
+    private IReadOnlyList<NodeData> nodes;
+    private readonly List<SegmentVisual> segments = new List<SegmentVisual>();
+
+    /// <summary>当前处于「角色 → 下一节点」实时态的段索引（即节点对 i→i+1 中的 i）；-1 表示没有。</summary>
+    private int liveSegmentIndex = -1;
+
+    /// <summary>每个相邻节点对（i → i+1）的一条曼哈顿折线，含绘制引用与固定端点。</summary>
+    private sealed class SegmentVisual
+    {
+        public Vector2 From;
+        public Vector2 To;
+        public LineRenderer YLine;
+        public LineRenderer XLine;
+        public Material DashMaterial;
+        public TextMeshPro Label;
+    }
+
+    public static NodeRulerVisuals Create(ChartPlayer chartPlayer)
     {
         if (chartPlayer == null)
             return null;
@@ -60,6 +82,11 @@ public static class NodeRulerVisuals
         owner.material = baseMaterial;
         owner.texture = dashTexture;
 
+        var visuals = root.AddComponent<NodeRulerVisuals>();
+        visuals.chartPlayer = chartPlayer;
+        visuals.nodes = nodes;
+        visuals.player = chartPlayer.ResolvePlayer();
+
         float z = root.transform.position.z;
 
         for (int i = 0; i + 1 < nodes.Count; i++)
@@ -67,55 +94,64 @@ public static class NodeRulerVisuals
             NodeData a = nodes[i];
             NodeData b = nodes[i + 1];
             if (a == null || b == null)
+            {
+                // 保留占位，保证 segments[i] 始终对应节点对 i→i+1。
+                visuals.segments.Add(new SegmentVisual());
                 continue;
-
-            NodeRuler.Segment segment = NodeRuler.MakeSegment(
-                a.beat,
-                a.position,
-                b.beat,
-                b.position);
-
-            // 高度差：保留竖直虚线，但不显示 Y 差文字。
-            if (segment.YDistance > 0.0001f)
-            {
-                CreateDashedLine(
-                    root.transform,
-                    segment.Start,
-                    segment.Corner,
-                    z,
-                    settings.RulerDashColor,
-                    baseMaterial,
-                    dashTexture,
-                    sortingLayerId,
-                    sortingOrder);
             }
 
-            if (segment.BeatDistance > 0.0001f)
+            var segment = new SegmentVisual
             {
-                CreateSolidLine(
-                    root.transform,
-                    segment.Corner,
-                    segment.End,
-                    z,
-                    settings.RulerSolidColor,
-                    baseMaterial,
-                    sortingLayerId,
-                    sortingOrder);
+                From = a.position,
+                To = b.position
+            };
 
-                if (font != null)
-                {
-                    CreateLabel(
-                        root.transform,
-                        (segment.Corner + segment.End) * 0.5f +
-                        Vector2.up * LabelOffset,
-                        z,
-                        NodeRuler.FormatBeat(segment.BeatDistance),
-                        settings.RulerLabelColor,
-                        font,
-                        sortingLayerId,
-                        sortingOrder + 1);
-                }
+            Vector2 corner = new Vector2(segment.From.x, segment.To.y);
+
+            // Y 虚线：始终创建。静态段按节点 Y 差显示，实时段按「角色 → 下一节点」的
+            // 竖直差显示；零长度时由 SetLine 隐藏。
+            segment.YLine = CreateDashedLine(
+                root.transform,
+                segment.From,
+                corner,
+                z,
+                settings.RulerDashColor,
+                baseMaterial,
+                dashTexture,
+                sortingLayerId,
+                sortingOrder,
+                out segment.DashMaterial);
+
+            // X 实线：始终创建，理由同上。
+            segment.XLine = CreateSolidLine(
+                root.transform,
+                corner,
+                segment.To,
+                z,
+                settings.RulerSolidColor,
+                baseMaterial,
+                sortingLayerId,
+                sortingOrder);
+
+            // Beat 差标签只在静态段显示；同拍相邻（Beat 差为 0）时无意义，不创建。
+            float beatDistance = Mathf.Abs(b.beat - a.beat);
+            if (font != null && beatDistance > 0.0001f)
+            {
+                segment.Label = CreateLabel(
+                    root.transform,
+                    (corner + segment.To) * 0.5f + Vector2.up * LabelOffset,
+                    z,
+                    NodeRuler.FormatBeat(beatDistance),
+                    settings.RulerLabelColor,
+                    font,
+                    sortingLayerId,
+                    sortingOrder + 1);
             }
+
+            // 统一用静态姿态初始化：把零长度线隐藏、显示标签。
+            ApplyStaticPose(segment, z);
+
+            visuals.segments.Add(segment);
         }
 
         if (root.transform.childCount == 0)
@@ -124,10 +160,120 @@ public static class NodeRulerVisuals
             return null;
         }
 
-        return root;
+        return visuals;
     }
 
-    private static void CreateSolidLine(
+    private void Update()
+    {
+        if (chartPlayer == null || nodes == null || segments.Count == 0)
+            return;
+
+        if (player == null)
+            player = chartPlayer.ResolvePlayer();
+        if (player == null)
+            return;
+
+        int nextNodeIndex = player.NextDueNodeIndex;
+        int newLiveIndex =
+            nextNodeIndex - 1 >= 0 &&
+            nextNodeIndex - 1 < nodes.Count - 1
+                ? nextNodeIndex - 1
+                : -1;
+
+        // 实时段没变：只刷新它的起点（角色每一帧都在动），其余段保持不动。
+        if (newLiveIndex == liveSegmentIndex)
+        {
+            if (liveSegmentIndex >= 0)
+            {
+                NodeData target = nodes[liveSegmentIndex + 1];
+                if (target != null)
+                {
+                    ApplyLivePose(
+                        segments[liveSegmentIndex],
+                        (Vector2)player.VisualPosition,
+                        target.position,
+                        transform.position.z);
+                }
+            }
+
+            return;
+        }
+
+        // 旧实时段恢复成固定标尺。
+        if (liveSegmentIndex >= 0 && liveSegmentIndex < segments.Count)
+            ApplyStaticPose(segments[liveSegmentIndex], transform.position.z);
+
+        liveSegmentIndex = newLiveIndex;
+
+        // 新实时段（若有）立即用当前角色位置绘制。
+        if (liveSegmentIndex >= 0)
+        {
+            NodeData target = nodes[liveSegmentIndex + 1];
+            if (target != null)
+            {
+                ApplyLivePose(
+                    segments[liveSegmentIndex],
+                    (Vector2)player.VisualPosition,
+                    target.position,
+                    transform.position.z);
+            }
+        }
+    }
+
+    private static void ApplyStaticPose(SegmentVisual segment, float z)
+    {
+        Vector2 corner = new Vector2(segment.From.x, segment.To.y);
+        SetLine(segment.YLine, segment.DashMaterial, segment.From, corner, z);
+        SetLine(segment.XLine, null, corner, segment.To, z);
+        if (segment.Label != null)
+            segment.Label.gameObject.SetActive(true);
+    }
+
+    private static void ApplyLivePose(
+        SegmentVisual segment,
+        Vector2 from,
+        Vector2 to,
+        float z)
+    {
+        Vector2 corner = new Vector2(from.x, to.y);
+        SetLine(segment.YLine, segment.DashMaterial, from, corner, z);
+        SetLine(segment.XLine, null, corner, to, z);
+        if (segment.Label != null)
+            segment.Label.gameObject.SetActive(false);
+    }
+
+    private static void SetLine(
+        LineRenderer line,
+        Material dashMaterial,
+        Vector2 from,
+        Vector2 to,
+        float z)
+    {
+        if (line == null)
+            return;
+
+        float length = Vector2.Distance(from, to);
+        if (length < 0.0001f)
+        {
+            line.positionCount = 0;
+            return;
+        }
+
+        // 每段虚线各用一份材质实例：mainTextureScale.x 需要按线长设置，
+        // 才能让虚线密度（每段的实/空长度）在不同长度下保持一致。
+        if (dashMaterial != null)
+        {
+            dashMaterial.mainTextureScale = new Vector2(
+                Mathf.Max(1f, length / DashWorldLength),
+                1f);
+        }
+
+        line.positionCount = 2;
+        line.SetPosition(0, new Vector3(from.x, from.y, z));
+        line.SetPosition(1, new Vector3(to.x, to.y, z));
+    }
+
+    private static LineRenderer CreateSolidLine(
         Transform parent,
         Vector2 from,
         Vector2 to,
@@ -151,9 +297,10 @@ public static class NodeRulerVisuals
         line.positionCount = 2;
         line.SetPosition(0, new Vector3(from.x, from.y, z));
         line.SetPosition(1, new Vector3(to.x, to.y, z));
+        return line;
     }
 
-    private static void CreateDashedLine(
+    private static LineRenderer CreateDashedLine(
         Transform parent,
         Vector2 from,
         Vector2 to,
@@ -162,20 +309,21 @@ public static class NodeRulerVisuals
         Material baseMaterial,
         Texture2D dashTexture,
         int sortingLayerId,
-        int sortingOrder)
+        int sortingOrder,
+        out Material dashMaterial)
     {
         float length = Vector2.Distance(from, to);
 
         // 每段虚线各用一份材质实例：mainTextureScale.x 需要按线长设置，
         // 才能让虚线密度（每段的实/空长度）在不同长度下保持一致。
-        Material dashedMaterial = new Material(baseMaterial)
+        dashMaterial = new Material(baseMaterial)
         {
             hideFlags = HideFlags.DontSave,
             mainTexture = dashTexture
         };
-        if (dashedMaterial.HasProperty("_Color"))
-            dashedMaterial.color = Color.white;
-        dashedMaterial.mainTextureScale = new Vector2(
+        if (dashMaterial.HasProperty("_Color"))
+            dashMaterial.color = Color.white;
+        dashMaterial.mainTextureScale = new Vector2(
             Mathf.Max(1f, length / DashWorldLength),
             1f);
 
@@ -184,7 +332,7 @@ public static class NodeRulerVisuals
 
         var line = lineObject.AddComponent<LineRenderer>();
         ConfigureLine(line);
-        line.sharedMaterial = dashedMaterial;
+        line.sharedMaterial = dashMaterial;
         line.textureMode = LineTextureMode.Tile;
         line.startColor = color;
         line.endColor = color;
@@ -194,10 +342,11 @@ public static class NodeRulerVisuals
         line.SetPosition(0, new Vector3(from.x, from.y, z));
         line.SetPosition(1, new Vector3(to.x, to.y, z));
 
-        lineObject.AddComponent<MaterialOwner>().material = dashedMaterial;
+        lineObject.AddComponent<MaterialOwner>().material = dashMaterial;
+        return line;
     }
 
-    private static void CreateLabel(
+    private static TextMeshPro CreateLabel(
         Transform parent,
         Vector2 position,
         float z,
@@ -221,6 +370,7 @@ public static class NodeRulerVisuals
         label.overflowMode = TextOverflowModes.Overflow;
         label.sortingLayerID = sortingLayerId;
         label.sortingOrder = sortingOrder;
+        return label;
     }
 
     private static void ConfigureLine(LineRenderer line)
