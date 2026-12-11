@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,6 +15,10 @@ using UnityEngine.Rendering;
 /// 仍按「Y 虚线、X 实线」绘制，但不再显示距离标签（起点每一帧都在变）。
 /// 已越过的段保持隐藏、不恢复固定标尺；只有死亡回溯（NextDueNodeIndex 回退）时，
 /// 被回退覆盖的段才重新作为「未到达」的静态段显示。
+///
+/// 括弧分组：对「未到达」的静态段，若连续 ≥3 个节点之间的 Beat 间隔相同，
+/// 则在它们上方画一个括弧（横线 + 两端竖线）并标注节点数（几连）；
+/// 原 Beat 差标签仍逐个保留。
 /// </summary>
 public class NodeRulerVisuals : MonoBehaviour
 {
@@ -23,10 +28,22 @@ public class NodeRulerVisuals : MonoBehaviour
     private const float DashWorldLength = 0.6f;
     private const int DashTextureWidth = 8;
 
+    private const float BracketHeightOffset = 0.9f;
+    private const float BracketCountOffset = 0.4f;
+    private const float BracketCapHalfHeight = 0.2f;
+    private const float IntervalTolerance = 0.0001f;
+
     private ChartPlayer chartPlayer;
     private Player player;
     private IReadOnlyList<NodeData> nodes;
     private readonly List<SegmentVisual> segments = new List<SegmentVisual>();
+
+    private Material lineMaterial;
+    private int sortingLayerId;
+    private int sortingOrder;
+    private TMP_FontAsset font;
+    private GameSettingsSO settings;
+    private readonly List<BracketVisual> brackets = new List<BracketVisual>();
 
     /// <summary>最近一次已应用全量段状态的 <see cref="Player.NextDueNodeIndex"/>；用于检测节点推进 / 死亡回溯。</summary>
     private int appliedNextDueNodeIndex = int.MinValue;
@@ -40,6 +57,15 @@ public class NodeRulerVisuals : MonoBehaviour
         public LineRenderer XLine;
         public Material DashMaterial;
         public TextMeshPro Label;
+    }
+
+    /// <summary>一个「连续相同间隔」分组的括弧：横线 + 两端竖线 + 几连数字。</summary>
+    private sealed class BracketVisual
+    {
+        public LineRenderer Bar;
+        public LineRenderer LeftCap;
+        public LineRenderer RightCap;
+        public TextMeshPro CountLabel;
     }
 
     public static NodeRulerVisuals Create(ChartPlayer chartPlayer)
@@ -88,6 +114,11 @@ public class NodeRulerVisuals : MonoBehaviour
         visuals.chartPlayer = chartPlayer;
         visuals.nodes = nodes;
         visuals.player = chartPlayer.ResolvePlayer();
+        visuals.lineMaterial = baseMaterial;
+        visuals.sortingLayerId = sortingLayerId;
+        visuals.sortingOrder = sortingOrder;
+        visuals.font = font;
+        visuals.settings = settings;
 
         float z = root.transform.position.z;
 
@@ -233,6 +264,8 @@ public class NodeRulerVisuals : MonoBehaviour
                 ApplyStaticPose(segments[i], z);
             }
         }
+
+        RebuildBrackets(nextNodeIndex);
     }
 
     private static void ApplyHiddenPose(SegmentVisual segment)
@@ -244,6 +277,135 @@ public class NodeRulerVisuals : MonoBehaviour
         if (segment.Label != null)
             segment.Label.gameObject.SetActive(false);
     }
+
+    /// <summary>
+    /// 在「未到达」的静态段里找出连续相同 Beat 间隔的分组（至少 3 个节点），
+    /// 每组画一个括弧并在上方标注节点数（几连）。实时段与已越过的段不参与分组。
+    /// </summary>
+    private void RebuildBrackets(int nextNodeIndex)
+    {
+        foreach (BracketVisual bracket in brackets)
+            DestroyBracket(bracket);
+        brackets.Clear();
+
+        int i = Mathf.Max(0, nextNodeIndex);
+        while (i < segments.Count)
+        {
+            if (nodes[i] == null || nodes[i + 1] == null)
+            {
+                i++;
+                continue;
+            }
+
+            float referenceInterval = nodes[i + 1].beat - nodes[i].beat;
+            if (Mathf.Abs(referenceInterval) <= IntervalTolerance)
+            {
+                // 同拍（零间隔）节点不构成有意义的「连」。
+                i++;
+                continue;
+            }
+
+            int j = i;
+            while (j + 1 < segments.Count &&
+                   nodes[j + 1] != null &&
+                   nodes[j + 2] != null &&
+                   IsSameInterval(
+                       nodes[j + 2].beat - nodes[j + 1].beat,
+                       referenceInterval))
+            {
+                j++;
+            }
+
+            int nodeCount = j - i + 2;
+            if (nodeCount >= 3)
+                brackets.Add(CreateBracket(i, j + 1, nodeCount));
+
+            i = j + 1;
+        }
+    }
+
+    private BracketVisual CreateBracket(
+        int firstNode,
+        int lastNode,
+        int nodeCount)
+    {
+        float startX = nodes[firstNode].position.x;
+        float endX = nodes[lastNode].position.x;
+
+        float maxY = nodes[firstNode].position.y;
+        for (int k = firstNode + 1; k <= lastNode; k++)
+            maxY = Mathf.Max(maxY, nodes[k].position.y);
+
+        float bracketY = maxY + BracketHeightOffset;
+        float z = transform.position.z;
+        Color solidColor = settings.RulerSolidColor;
+
+        var bracket = new BracketVisual
+        {
+            Bar = CreateSolidLine(
+                transform,
+                new Vector2(startX, bracketY),
+                new Vector2(endX, bracketY),
+                z,
+                solidColor,
+                lineMaterial,
+                sortingLayerId,
+                sortingOrder),
+            LeftCap = CreateSolidLine(
+                transform,
+                new Vector2(startX, bracketY - BracketCapHalfHeight),
+                new Vector2(startX, bracketY + BracketCapHalfHeight),
+                z,
+                solidColor,
+                lineMaterial,
+                sortingLayerId,
+                sortingOrder),
+            RightCap = CreateSolidLine(
+                transform,
+                new Vector2(endX, bracketY - BracketCapHalfHeight),
+                new Vector2(endX, bracketY + BracketCapHalfHeight),
+                z,
+                solidColor,
+                lineMaterial,
+                sortingLayerId,
+                sortingOrder)
+        };
+
+        if (font != null)
+        {
+            bracket.CountLabel = CreateLabel(
+                transform,
+                new Vector2(
+                    (startX + endX) * 0.5f,
+                    bracketY + BracketCountOffset),
+                z,
+                nodeCount.ToString(CultureInfo.InvariantCulture),
+                settings.RulerLabelColor,
+                font,
+                sortingLayerId,
+                sortingOrder + 1);
+        }
+
+        return bracket;
+    }
+
+    private static void DestroyBracket(BracketVisual bracket)
+    {
+        if (bracket == null)
+            return;
+
+        if (bracket.Bar != null)
+            Object.Destroy(bracket.Bar.gameObject);
+        if (bracket.LeftCap != null)
+            Object.Destroy(bracket.LeftCap.gameObject);
+        if (bracket.RightCap != null)
+            Object.Destroy(bracket.RightCap.gameObject);
+        if (bracket.CountLabel != null)
+            Object.Destroy(bracket.CountLabel.gameObject);
+    }
+
+    private static bool IsSameInterval(float a, float b) =>
+        Mathf.Abs(a - b) <= IntervalTolerance;
 
     private static void ApplyStaticPose(SegmentVisual segment, float z)
     {

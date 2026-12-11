@@ -420,7 +420,7 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 | --- | --- | --- |
 | `PlayerVisualFeedback` | 输入脉冲（上浮 + 弹缩）、Perfect 锁定、早/晚位移与倾斜、命中后「回轨滑动」（默认 0.12s，水平立即对齐）、落地压扁 | 只改 `VisualRoot` 的 `localPosition/Rotation/Scale`；`IsReattaching` 供拖尾避让；`IsControlLocked`（回溯）时清空 |
 | `PlayerGroundTrail` | 仅在 `IsRunning && AudioHasStarted && !IsControlLocked && 不在回轨滑动 && IsGrounded` 时生成；按水平位移步长触发；方块受自定义重力 | 需要预先放好子 `SpriteRenderer` 当池；会同步源 Sprite 的材质/排序层/`sortingOrder-1` |
-| `NodeRulerVisuals` | `ChartPlayer.Start` 调用（`MonoBehaviour`）；为每对相邻节点画「Y 虚线（Y 差）+ X 实线（Beat 差）」曼哈顿折线，标注 Beat 差文字（整数或 1/2、1/3、1/4、1/8、1/16 分数，假分数转带分数，如 17/16→1 1/16）；越过节点 N 后，N→N+1 段改为「角色实时位置 → 节点 N+1」且**不显示距离**（起点每帧在动）；已越过的段保持隐藏、不再恢复固定标尺，死亡回溯时按 `NextDueNodeIndex` 回退重新显示为静态段 | 段状态由 `Player.NextDueNodeIndex` 判定（越过的隐藏 / 当前的实时 / 未到达的静态）；实时段起点每帧跟随 `Player.VisualPosition`；虚线材质 `mainTextureScale` 按线长实时更新；材质复制自玩家 Sprite；根物体带 `MaterialOwner` 负责销毁材质 |
+| `NodeRulerVisuals` | `ChartPlayer.Start` 调用（`MonoBehaviour`）；为每对相邻节点画「Y 虚线（Y 差）+ X 实线（Beat 差）」曼哈顿折线，标注 Beat 差文字（整数或 1/2、1/3、1/4、1/8、1/16 分数，假分数转带分数，如 17/16→1 1/16）；越过节点 N 后，N→N+1 段改为「角色实时位置 → 节点 N+1」且**不显示距离**（起点每帧在动）；已越过的段保持隐藏、不再恢复固定标尺，死亡回溯时按 `NextDueNodeIndex` 回退重新显示为静态段；未到达的连续相同 Beat 间隔（≥3 节点）上方画括弧并标注几连（原 Beat 差标签保留） | 段状态由 `Player.NextDueNodeIndex` 判定（越过的隐藏 / 当前的实时 / 未到达的静态）；实时段起点每帧跟随 `Player.VisualPosition`；虚线材质 `mainTextureScale` 按线长实时更新；括弧与几连标签在段状态变化时重建；材质复制自玩家 Sprite；根物体带 `MaterialOwner` 负责销毁材质 |
 | `HoldRouteVisuals` | `ChartPlayer.Start` 调用；为每个「长按头 → 下一节点」区段沿烘焙轨道取点，生成半透明 `LineRenderer` | 全曲常显；材质复制自玩家 Sprite（换白图避免拉伸）；根物体带 `MaterialOwner` 负责销毁材质 |
 | `PerfectRouteLine` | 挂在空物体上，`Start` 时沿整条烘焙轨道生成线（`maxPoints` 抽稀） | 与 `HoldRouteVisuals` 功能重叠，二选一即可 |
 
