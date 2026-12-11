@@ -10,6 +10,9 @@ using UnityEngine;
 /// </summary>
 public static class NodeRuler
 {
+    /// <summary>Beat 差可化简成的分母集合（即 1/2、1/3、1/4、1/8、1/16）。</summary>
+    private static readonly int[] BeatDenominators = { 2, 3, 4, 8, 16 };
+
     /// <summary>相邻两个节点之间的一段曼哈顿折线（不含 Z，绘制时由调用方补齐）。</summary>
     public readonly struct Segment
     {
@@ -71,8 +74,10 @@ public static class NodeRuler
     }
 
     /// <summary>
-    /// 格式化 Beat 差（绝对值）：整数显示整数；小数尽量化简成 2 的幂分母分数
-    /// （如 0.5→1/2、0.25→1/4、0.75→3/4、1.5→3/2）；无法用 2 的幂精确表示时退回小数。
+    /// 格式化 Beat 差（绝对值）：整数显示整数；小数优先化简成分数，
+    /// 分母支持 2 / 3 / 4 / 8 / 16（即 1/2、1/3、1/4、1/8、1/16）；
+    /// 假分数显示为带分数（如 17/16→1 1/16、3/2→1 1/2）。
+    /// 无法用这些分母精确表示时退回小数。
     /// </summary>
     public static string FormatBeat(float beat)
     {
@@ -82,8 +87,9 @@ public static class NodeRuler
         if (Mathf.Abs(value - integerPart) <= 0.001f)
             return integerPart.ToString("0", CultureInfo.InvariantCulture);
 
-        for (int denominator = 2; denominator <= 256; denominator *= 2)
+        for (int i = 0; i < BeatDenominators.Length; i++)
         {
+            int denominator = BeatDenominators[i];
             float numerator = value * denominator;
             float nearest = Mathf.Round(numerator);
             if (Mathf.Abs(numerator - nearest) > 0.01f)
@@ -94,15 +100,38 @@ public static class NodeRuler
             int gcd = GreatestCommonDivisor(n, d);
             n /= gcd;
             d /= gcd;
-            return d == 1
-                ? n.ToString(CultureInfo.InvariantCulture)
-                : string.Concat(
-                    n.ToString(CultureInfo.InvariantCulture),
-                    "/",
-                    d.ToString(CultureInfo.InvariantCulture));
+            if (d == 1)
+                return n.ToString(CultureInfo.InvariantCulture);
+
+            return FormatFraction(n, d);
         }
 
         return value.ToString("0.###", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// 把 (numerator / denominator) 显示为分数；假分数转带分数：
+    /// 17/16 → "1 1/16"、3/2 → "1 1/2"。带分数的整数部分与分数之间用空格分隔。
+    /// </summary>
+    private static string FormatFraction(int numerator, int denominator)
+    {
+        if (numerator < denominator)
+            return string.Concat(
+                numerator.ToString(CultureInfo.InvariantCulture),
+                "/",
+                denominator.ToString(CultureInfo.InvariantCulture));
+
+        int whole = numerator / denominator;
+        int remainder = numerator % denominator;
+        if (remainder == 0)
+            return whole.ToString(CultureInfo.InvariantCulture);
+
+        return string.Concat(
+            whole.ToString(CultureInfo.InvariantCulture),
+            " ",
+            remainder.ToString(CultureInfo.InvariantCulture),
+            "/",
+            denominator.ToString(CultureInfo.InvariantCulture));
     }
 
     private static int GreatestCommonDivisor(int a, int b)
