@@ -535,6 +535,7 @@ public class ChartPlayer : MonoBehaviour, IBeatMappable
     private void Start()
     {
         HoldRouteVisuals.Create(this, CreateBakedRoute());
+        NodeRulerVisuals.Create(this);
     }
 
     /// <summary>

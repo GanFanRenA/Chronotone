@@ -78,6 +78,23 @@ public sealed class GameSettingsSO : ScriptableObject
     [Tooltip("判定成功（Perfect / Great）时播放的音效。")]
     [SerializeField] private AudioClip judgementSuccessClip;
 
+    [Header("Ruler（标尺模式）")]
+    [Tooltip("开启后，在 Editor 与 GamePlay 中都以「曼哈顿折线」显示相邻节点之间的 Y 差与 Beat 差。" +
+             "竖直虚线表示 Y 差，水平实线表示 Beat 差。")]
+    [SerializeField] private bool rulerMode;
+
+    [Tooltip("竖直虚线（表示 Y 差）的颜色。")]
+    [SerializeField] private Color rulerDashColor =
+        new Color(1f, 0.85f, 0.25f, 0.9f);
+
+    [Tooltip("水平实线（表示 Beat 差）的颜色。")]
+    [SerializeField] private Color rulerSolidColor =
+        new Color(0.3f, 0.85f, 1f, 0.9f);
+
+    [Tooltip("标尺标签（Y 差 / Beat 差）的颜色。")]
+    [SerializeField] private Color rulerLabelColor =
+        new Color(1f, 1f, 1f, 0.95f);
+
     public float PerfectWindowSeconds => perfectWindowSeconds;
     public float GreatWindowSeconds => greatWindowSeconds;
     public float BadWindowSeconds => badWindowSeconds;
@@ -148,6 +165,16 @@ public sealed class GameSettingsSO : ScriptableObject
     public float ShardDistance => shardDistance;
     public Vector2 CrossSize => crossSize;
     public AudioClip JudgementSuccessClip => judgementSuccessClip;
+
+    public bool RulerMode
+    {
+        get => rulerMode;
+        set => rulerMode = value;
+    }
+
+    public Color RulerDashColor => rulerDashColor;
+    public Color RulerSolidColor => rulerSolidColor;
+    public Color RulerLabelColor => rulerLabelColor;
 
     public static GameSettingsSO LoadDefault()
     {
