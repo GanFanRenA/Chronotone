@@ -16,9 +16,10 @@ using UnityEngine.Rendering;
 /// 已越过的段保持隐藏、不恢复固定标尺；只有死亡回溯（NextDueNodeIndex 回退）时，
 /// 被回退覆盖的段才重新作为「未到达」的静态段显示。
 ///
-/// 括弧分组：对「未到达」的静态段，若连续 ≥3 个节点之间的 Beat 间隔相同，
-/// 则在它们上方画一个括弧（横线 + 两端竖线）并标注节点数（几连）；
-/// 原 Beat 差标签仍逐个保留。
+/// 括弧分组：对连续 ≥3 个节点且 Beat 间隔相同的分组，在它们上方画一个括弧
+/// （横线 + 两端竖线）并标注几连。未进入时左端固定在首节点、数字为总数；
+/// 进入分组后左端跟随角色实时位置、数字改为剩余数并随节点推进递减。
+/// 括弧对象只在创建时构建一次，之后仅更新受影响分组的左端与数字，不整体重建。
 /// </summary>
 public class NodeRulerVisuals : MonoBehaviour
 {
@@ -31,6 +32,7 @@ public class NodeRulerVisuals : MonoBehaviour
     private const float BracketHeightOffset = 0.9f;
     private const float BracketCountOffset = 0.4f;
     private const float BracketCapHalfHeight = 0.2f;
+    private const float BracketCountRightOffset = 0.3f;
     private const float IntervalTolerance = 0.0001f;
 
     private ChartPlayer chartPlayer;
@@ -59,9 +61,25 @@ public class NodeRulerVisuals : MonoBehaviour
         public TextMeshPro Label;
     }
 
+    /// <summary>括弧的三种显示相位：隐藏 / 完整（未进入）/ 激活（角色已进入）。</summary>
+    private enum BracketPhase
+    {
+        Hidden,
+        Full,
+        Active
+    }
+
     /// <summary>一个「连续相同间隔」分组的括弧：横线 + 两端竖线 + 几连数字。</summary>
     private sealed class BracketVisual
     {
+        public int FirstNode;
+        public int LastNode;
+        public int NodeCount;
+        public BracketPhase Phase;
+        public int ShownCount = -1;
+        public float BracketY;
+        public float RightX;
+        public float CenterX;
         public LineRenderer Bar;
         public LineRenderer LeftCap;
         public LineRenderer RightCap;
@@ -187,6 +205,8 @@ public class NodeRulerVisuals : MonoBehaviour
             visuals.segments.Add(segment);
         }
 
+        visuals.BuildBrackets();
+
         if (root.transform.childCount == 0)
         {
             Object.Destroy(root);
@@ -216,7 +236,7 @@ public class NodeRulerVisuals : MonoBehaviour
             return;
         }
 
-        // 节点没变：只有实时段在动，只刷新它的起点（角色每一帧都在动）。
+        // 节点没变：实时段与 Active 括弧的左端都跟随角色（每帧刷新）。
         int liveIndex = nextNodeIndex - 1;
         if (liveIndex >= 0 && liveIndex < segments.Count)
         {
@@ -229,6 +249,12 @@ public class NodeRulerVisuals : MonoBehaviour
                     target.position,
                     transform.position.z);
             }
+        }
+
+        foreach (BracketVisual bracket in brackets)
+        {
+            if (bracket.Phase == BracketPhase.Active)
+                UpdateActiveBracketLeft(bracket, player.VisualPosition.x);
         }
     }
 
@@ -265,7 +291,7 @@ public class NodeRulerVisuals : MonoBehaviour
             }
         }
 
-        RebuildBrackets(nextNodeIndex);
+        UpdateBrackets(nextNodeIndex);
     }
 
     private static void ApplyHiddenPose(SegmentVisual segment)
@@ -279,16 +305,12 @@ public class NodeRulerVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// 在「未到达」的静态段里找出连续相同 Beat 间隔的分组（至少 3 个节点），
-    /// 每组画一个括弧并在上方标注节点数（几连）。实时段与已越过的段不参与分组。
+    /// 一次性扫描所有段，找出连续相同 Beat 间隔的分组（至少 3 个节点），
+    /// 为每个分组创建持久的括弧对象；之后只按角色进度更新相位，不再重建。
     /// </summary>
-    private void RebuildBrackets(int nextNodeIndex)
+    private void BuildBrackets()
     {
-        foreach (BracketVisual bracket in brackets)
-            DestroyBracket(bracket);
-        brackets.Clear();
-
-        int i = Mathf.Max(0, nextNodeIndex);
+        int i = 0;
         while (i < segments.Count)
         {
             if (nodes[i] == null || nodes[i + 1] == null)
@@ -324,6 +346,54 @@ public class NodeRulerVisuals : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 节点推进 / 回溯后按角色进度更新每个括弧的相位与数字，只改受影响的部分。
+    /// </summary>
+    private void UpdateBrackets(int nextNodeIndex)
+    {
+        foreach (BracketVisual bracket in brackets)
+        {
+            BracketPhase phase;
+            if (nextNodeIndex > bracket.LastNode)
+                phase = BracketPhase.Hidden;
+            else if (nextNodeIndex <= bracket.FirstNode)
+                phase = BracketPhase.Full;
+            else
+                phase = BracketPhase.Active;
+
+            if (phase != bracket.Phase)
+            {
+                bracket.Phase = phase;
+                switch (phase)
+                {
+                    case BracketPhase.Hidden:
+                        ApplyBracketHidden(bracket);
+                        break;
+
+                    case BracketPhase.Full:
+                        ApplyBracketFull(bracket);
+                        break;
+
+                    case BracketPhase.Active:
+                        ApplyBracketActive(bracket, nextNodeIndex);
+                        break;
+                }
+            }
+            else if (phase == BracketPhase.Active)
+            {
+                // 仍处于 Active，但剩余数可能变了（节点推进）。
+                int remaining = bracket.LastNode - nextNodeIndex + 1;
+                if (remaining != bracket.ShownCount)
+                {
+                    SetBracketCount(
+                        bracket,
+                        remaining,
+                        player.VisualPosition.x + BracketCountRightOffset);
+                }
+            }
+        }
+    }
+
     private BracketVisual CreateBracket(
         int firstNode,
         int lastNode,
@@ -342,6 +412,13 @@ public class NodeRulerVisuals : MonoBehaviour
 
         var bracket = new BracketVisual
         {
+            FirstNode = firstNode,
+            LastNode = lastNode,
+            NodeCount = nodeCount,
+            Phase = BracketPhase.Hidden,
+            BracketY = bracketY,
+            RightX = endX,
+            CenterX = (startX + endX) * 0.5f,
             Bar = CreateSolidLine(
                 transform,
                 new Vector2(startX, bracketY),
@@ -376,7 +453,7 @@ public class NodeRulerVisuals : MonoBehaviour
             bracket.CountLabel = CreateLabel(
                 transform,
                 new Vector2(
-                    (startX + endX) * 0.5f,
+                    bracket.CenterX,
                     bracketY + BracketCountOffset),
                 z,
                 nodeCount.ToString(CultureInfo.InvariantCulture),
@@ -386,22 +463,90 @@ public class NodeRulerVisuals : MonoBehaviour
                 sortingOrder + 1);
         }
 
+        ApplyBracketHidden(bracket);
         return bracket;
     }
 
-    private static void DestroyBracket(BracketVisual bracket)
+    private static void ApplyBracketHidden(BracketVisual bracket)
     {
-        if (bracket == null)
-            return;
-
-        if (bracket.Bar != null)
-            Object.Destroy(bracket.Bar.gameObject);
-        if (bracket.LeftCap != null)
-            Object.Destroy(bracket.LeftCap.gameObject);
-        if (bracket.RightCap != null)
-            Object.Destroy(bracket.RightCap.gameObject);
+        bracket.Bar.positionCount = 0;
+        bracket.LeftCap.positionCount = 0;
+        bracket.RightCap.positionCount = 0;
         if (bracket.CountLabel != null)
-            Object.Destroy(bracket.CountLabel.gameObject);
+            bracket.CountLabel.gameObject.SetActive(false);
+    }
+
+    private void ApplyBracketFull(BracketVisual bracket)
+    {
+        float leftX = nodes[bracket.FirstNode].position.x;
+        SetBracketGeometry(bracket, leftX);
+        SetBracketCount(bracket, bracket.NodeCount, bracket.CenterX);
+    }
+
+    private void ApplyBracketActive(BracketVisual bracket, int nextNodeIndex)
+    {
+        float leftX = player.VisualPosition.x;
+        SetBracketGeometry(bracket, leftX);
+        int remaining = bracket.LastNode - nextNodeIndex + 1;
+        SetBracketCount(bracket, remaining, leftX + BracketCountRightOffset);
+    }
+
+    private void SetBracketGeometry(BracketVisual bracket, float leftX)
+    {
+        float z = transform.position.z;
+        bracket.Bar.positionCount = 2;
+        bracket.Bar.SetPosition(0, new Vector3(leftX, bracket.BracketY, z));
+        bracket.Bar.SetPosition(1, new Vector3(bracket.RightX, bracket.BracketY, z));
+
+        bracket.LeftCap.positionCount = 2;
+        bracket.LeftCap.SetPosition(
+            0,
+            new Vector3(leftX, bracket.BracketY - BracketCapHalfHeight, z));
+        bracket.LeftCap.SetPosition(
+            1,
+            new Vector3(leftX, bracket.BracketY + BracketCapHalfHeight, z));
+
+        bracket.RightCap.positionCount = 2;
+        bracket.RightCap.SetPosition(
+            0,
+            new Vector3(bracket.RightX, bracket.BracketY - BracketCapHalfHeight, z));
+        bracket.RightCap.SetPosition(
+            1,
+            new Vector3(bracket.RightX, bracket.BracketY + BracketCapHalfHeight, z));
+    }
+
+    private void SetBracketCount(BracketVisual bracket, int count, float countX)
+    {
+        bracket.ShownCount = count;
+        if (bracket.CountLabel != null)
+        {
+            bracket.CountLabel.text = count.ToString(CultureInfo.InvariantCulture);
+            bracket.CountLabel.transform.position = new Vector3(
+                countX,
+                bracket.BracketY + BracketCountOffset,
+                transform.position.z);
+            bracket.CountLabel.gameObject.SetActive(true);
+        }
+    }
+
+    private void UpdateActiveBracketLeft(BracketVisual bracket, float characterX)
+    {
+        float z = transform.position.z;
+        bracket.Bar.SetPosition(0, new Vector3(characterX, bracket.BracketY, z));
+        bracket.LeftCap.SetPosition(
+            0,
+            new Vector3(characterX, bracket.BracketY - BracketCapHalfHeight, z));
+        bracket.LeftCap.SetPosition(
+            1,
+            new Vector3(characterX, bracket.BracketY + BracketCapHalfHeight, z));
+
+        if (bracket.CountLabel != null)
+        {
+            bracket.CountLabel.transform.position = new Vector3(
+                characterX + BracketCountRightOffset,
+                bracket.BracketY + BracketCountOffset,
+                z);
+        }
     }
 
     private static bool IsSameInterval(float a, float b) =>
