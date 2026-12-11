@@ -15,7 +15,7 @@ MonoBehaviour:
   perfectWindowSeconds: 0.06
   greatWindowSeconds: 0.15
   badWindowSeconds: 0.24
-  autoModeEnabled: 0
+  autoModeEnabled: 1
   autoPlayOffsetMilliseconds: 0
   sisyphusMode: 1
   scheduleLeadSeconds: 0.15
@@ -50,3 +50,9 @@ MonoBehaviour:
   shardDistance: 74
   crossSize: {x: 64, y: 10}
   judgementSuccessClip: {fileID: 8300000, guid: 4ef0308d782ff7148a75bd357fc0c909, type: 3}
+  rulerMode: 1
+  rulerDashColor: {r: 1, g: 0.85, b: 0.25, a: 0.9}
+  rulerSolidColor: {r: 0.3, g: 0.85, b: 1, a: 0.9}
+  rulerLabelColor: {r: 1, g: 1, b: 1, a: 0.95}
+  rhythmModeEnabled: 1
+  rhythmModeLookaheadBeats: 5

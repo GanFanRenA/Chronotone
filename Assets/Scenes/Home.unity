@@ -914,7 +914,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &118436121
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1555,7 +1555,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 747222972}
+  - {fileID: 1048462481}
   m_Father: {fileID: 686929608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1576,7 +1576,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockShadowController
   center: {fileID: 686929608}
-  speed: 30
+  speed: 45
   radiusX: 2
   radiusY: 2
   startAngle: 0
@@ -2055,6 +2055,11 @@ MonoBehaviour:
       hour: 10
     - button: {fileID: 855564159}
       hour: 11
+  - name: LamentRain
+    buttonsRoot: {fileID: 118436121}
+    clockPosition: {x: 23, y: -155}
+    clockScale: {x: 3.5, y: 3.5}
+    hoverTargets: []
   duration: 0.3
   ease:
     serializedVersion: 2
@@ -2106,7 +2111,7 @@ RectTransform:
   m_GameObject: {fileID: 686929607}
   m_LocalRotation: {x: -0, y: -0, z: -0.11078721, w: 0.9938442}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.26, y: 2.26, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 395751903}
@@ -2116,7 +2121,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 285.63135, y: -335.7046}
+  m_AnchoredPosition: {x: 104, y: -54}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &686929610
@@ -2524,41 +2529,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 746468738}
   m_CullTransparentMesh: 1
---- !u!1 &747222971
-GameObject:
+--- !u!114 &789654123
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 747222972}
-  m_Layer: 5
-  m_Name: LineCenter
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &747222972
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 747222971}
-  m_LocalRotation: {x: -0, y: -0, z: 0.11078769, w: 0.99384415}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 395751903}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -24.017723, y: 41.674465}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_GameObject: {fileID: 598884644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a7f3b1e9c2d4a5f8b0e1d3c5a7f9b2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AsyncSceneLoader
+  mappings:
+  - buttonName: CityBlue
+    sceneName: CityBlue
+  - buttonName: Doomer
+    sceneName: Glaxiation
+  - buttonName: HotAbnormal
+    sceneName: HotAbnormal(Remix)
+  - buttonName: LamentRain
+    sceneName: LamentRain
+  overlayColor: {r: 0.02, g: 0.02, b: 0.05, a: 0.88}
+  fadeInDuration: 0.25
+  minShowDuration: 0.5
+  spinnerRadius: 56
+  ringThickness: 4
+  spinSpeed: 150
+  spinnerColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &855564157
 GameObject:
   m_ObjectHideFlags: 0
@@ -3439,6 +3437,41 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1048462480
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1048462481}
+  m_Layer: 5
+  m_Name: LineStartPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1048462481
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1048462480}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395751903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -22, y: 43.2}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1077073671
 GameObject:
   m_ObjectHideFlags: 0
@@ -3959,7 +3992,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 59.223114, y: -74.220314}
+  m_AnchoredPosition: {x: 342.72278, y: 36.239628}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1192804831
@@ -3997,7 +4030,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 6.999994, y: -0.0000036099052}
+  m_AnchoredPosition: {x: 7.00002, y: 0.0000024033068}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1192804833
@@ -4051,7 +4084,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockShadowController
   center: {fileID: 686929608}
-  speed: 15
+  speed: 30
   radiusX: 7
   radiusY: 7
   startAngle: 0
@@ -5585,7 +5618,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 5.0000005, y: 0.0000024511091}
+  m_AnchoredPosition: {x: 4.9999976, y: 0.000015623142}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1757275975
@@ -5601,7 +5634,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClockShadowController
   center: {fileID: 686929608}
-  speed: 45
+  speed: 60
   radiusX: 5
   radiusY: 5
   startAngle: 0
@@ -5827,7 +5860,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  lineCenter: {fileID: 747222972}
+  lineCenter: {fileID: 1048462481}
   lineEndPoint: {fileID: 1188040361}
   clock: {fileID: 686929608}
   lineColor: {r: 1, g: 1, b: 1, a: 0.5882353}
@@ -6587,27 +6620,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2095651613}
   m_CullTransparentMesh: 1
---- !u!114 &789654123
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598884644}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a7f3b1e9c2d4a5f8b0e1d3c5a7f9b2d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AsyncSceneLoader
-  mappings:
-  - buttonName: CityBlue
-    sceneName: CityBlue
-  - buttonName: Doomer
-    sceneName: Glaxiation
-  - buttonName: HotAbnormal
-    sceneName: HotAbnormal(Remix)
-  - buttonName: LamentRain
-    sceneName: LamentRain
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
