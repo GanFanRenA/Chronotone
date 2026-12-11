@@ -10,8 +10,10 @@ using UnityEngine.Rendering;
 /// 判定位置取自烘焙节点数据（NodeData.position），因此飞入动画不会影响标尺读数。
 ///
 /// 实时段：当玩家已经「经过」节点 N（<see cref="Player.NextDueNodeIndex"/> 越过 N）后，
-/// 不再画 N→N+1 的固定标尺，改为从角色当前可见位置（实时）到节点 N+1 的标尺；
-/// 仍按「Y 虚线、X 实线」绘制，但不再显示距离标签（因为起点每一帧都在变）。
+/// N→N+1 的固定标尺被取消，改为从角色当前可见位置（实时）到节点 N+1 的标尺；
+/// 仍按「Y 虚线、X 实线」绘制，但不再显示距离标签（起点每一帧都在变）。
+/// 已越过的段保持隐藏、不恢复固定标尺；只有死亡回溯（NextDueNodeIndex 回退）时，
+/// 被回退覆盖的段才重新作为「未到达」的静态段显示。
 /// </summary>
 public class NodeRulerVisuals : MonoBehaviour
 {
@@ -26,8 +28,8 @@ public class NodeRulerVisuals : MonoBehaviour
     private IReadOnlyList<NodeData> nodes;
     private readonly List<SegmentVisual> segments = new List<SegmentVisual>();
 
-    /// <summary>当前处于「角色 → 下一节点」实时态的段索引（即节点对 i→i+1 中的 i）；-1 表示没有。</summary>
-    private int liveSegmentIndex = -1;
+    /// <summary>最近一次已应用全量段状态的 <see cref="Player.NextDueNodeIndex"/>；用于检测节点推进 / 死亡回溯。</summary>
+    private int appliedNextDueNodeIndex = int.MinValue;
 
     /// <summary>每个相邻节点对（i → i+1）的一条曼哈顿折线，含绘制引用与固定端点。</summary>
     private sealed class SegmentVisual
@@ -174,50 +176,73 @@ public class NodeRulerVisuals : MonoBehaviour
             return;
 
         int nextNodeIndex = player.NextDueNodeIndex;
-        int newLiveIndex =
-            nextNodeIndex - 1 >= 0 &&
-            nextNodeIndex - 1 < nodes.Count - 1
-                ? nextNodeIndex - 1
-                : -1;
 
-        // 实时段没变：只刷新它的起点（角色每一帧都在动），其余段保持不动。
-        if (newLiveIndex == liveSegmentIndex)
+        // 节点推进或死亡回溯导致整体状态变化时，全量重算所有段。
+        if (nextNodeIndex != appliedNextDueNodeIndex)
         {
-            if (liveSegmentIndex >= 0)
-            {
-                NodeData target = nodes[liveSegmentIndex + 1];
-                if (target != null)
-                {
-                    ApplyLivePose(
-                        segments[liveSegmentIndex],
-                        (Vector2)player.VisualPosition,
-                        target.position,
-                        transform.position.z);
-                }
-            }
-
+            ApplyAllSegmentStates(nextNodeIndex);
+            appliedNextDueNodeIndex = nextNodeIndex;
             return;
         }
 
-        // 旧实时段恢复成固定标尺。
-        if (liveSegmentIndex >= 0 && liveSegmentIndex < segments.Count)
-            ApplyStaticPose(segments[liveSegmentIndex], transform.position.z);
-
-        liveSegmentIndex = newLiveIndex;
-
-        // 新实时段（若有）立即用当前角色位置绘制。
-        if (liveSegmentIndex >= 0)
+        // 节点没变：只有实时段在动，只刷新它的起点（角色每一帧都在动）。
+        int liveIndex = nextNodeIndex - 1;
+        if (liveIndex >= 0 && liveIndex < segments.Count)
         {
-            NodeData target = nodes[liveSegmentIndex + 1];
+            NodeData target = nodes[liveIndex + 1];
             if (target != null)
             {
                 ApplyLivePose(
-                    segments[liveSegmentIndex],
+                    segments[liveIndex],
                     (Vector2)player.VisualPosition,
                     target.position,
                     transform.position.z);
             }
         }
+    }
+
+    /// <summary>
+    /// 按「角色正赶往哪个节点」把所有段划分成三类：
+    /// 已越过（startIndex &lt; nextNodeIndex - 1）→ 隐藏、不再显示固定标尺；
+    /// 当前实时段（startIndex == nextNodeIndex - 1）→ 角色实时位置到下一节点；
+    /// 未到达（startIndex &gt; nextNodeIndex - 1）→ 静态固定标尺（含距离标签）。
+    /// </summary>
+    private void ApplyAllSegmentStates(int nextNodeIndex)
+    {
+        float z = transform.position.z;
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (i < nextNodeIndex - 1)
+            {
+                ApplyHiddenPose(segments[i]);
+            }
+            else if (i == nextNodeIndex - 1)
+            {
+                NodeData target = nodes[i + 1];
+                if (target != null)
+                {
+                    ApplyLivePose(
+                        segments[i],
+                        (Vector2)player.VisualPosition,
+                        target.position,
+                        z);
+                }
+            }
+            else
+            {
+                ApplyStaticPose(segments[i], z);
+            }
+        }
+    }
+
+    private static void ApplyHiddenPose(SegmentVisual segment)
+    {
+        if (segment.YLine != null)
+            segment.YLine.positionCount = 0;
+        if (segment.XLine != null)
+            segment.XLine.positionCount = 0;
+        if (segment.Label != null)
+            segment.Label.gameObject.SetActive(false);
     }
 
     private static void ApplyStaticPose(SegmentVisual segment, float z)
