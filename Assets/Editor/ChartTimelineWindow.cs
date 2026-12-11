@@ -52,6 +52,7 @@ public partial class ChartTimelineWindow : EditorWindow
     [SerializeField] private bool singleNoteMode;
     [SerializeField] private bool nodePlayJudgementSound = true;
     [SerializeField] private bool showTrackLine = true;
+    [SerializeField] private bool showRuler;
 
     private const float BaseToolbarHeight = 54f;
     private const float RulerHeight = 32f;
@@ -200,6 +201,8 @@ public partial class ChartTimelineWindow : EditorWindow
         SceneView.duringSceneGui += DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
         SceneView.duringSceneGui += DrawCameraFraming;
+        SceneView.duringSceneGui -= DrawNodeRuler;
+        SceneView.duringSceneGui += DrawNodeRuler;
         windowVisible = true;
         InvalidateMarkerCache();
         EnsurePreviewSource();
@@ -221,6 +224,7 @@ public partial class ChartTimelineWindow : EditorWindow
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
         SceneView.duringSceneGui -= DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
+        SceneView.duringSceneGui -= DrawNodeRuler;
         StopPlayback();
         DisposeAnimationMoveTargets();
         if (previewSource != null && previewSource.gameObject != null)

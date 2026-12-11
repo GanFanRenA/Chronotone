@@ -280,6 +280,19 @@ public partial class ChartTimelineWindow
             SceneView.RepaintAll();
         }
 
+        bool newShowRuler = GUILayout.Toggle(
+            showRuler,
+            new GUIContent(
+                "标尺",
+                "在 Scene 视图显示相邻节点之间的 Y 差（虚线）与 Beat 差（实线）标尺（仅编辑模式）。"),
+            EditorStyles.toolbarButton,
+            GUILayout.Width(52));
+        if (newShowRuler != showRuler)
+        {
+            showRuler = newShowRuler;
+            SceneView.RepaintAll();
+        }
+
         bool newShowCameraFraming = GUILayout.Toggle(
             showCameraFraming,
             new GUIContent(
