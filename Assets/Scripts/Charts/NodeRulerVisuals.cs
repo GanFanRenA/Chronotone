@@ -16,8 +16,9 @@ using UnityEngine.Rendering;
 /// 已越过的段保持隐藏、不恢复固定标尺；只有死亡回溯（NextDueNodeIndex 回退）时，
 /// 被回退覆盖的段才重新作为「未到达」的静态段显示。
 ///
-/// 括弧分组：对连续 ≥3 个节点且 Beat 间隔相同的分组，在它们上方画一个括弧
+/// 括弧分组：对连续 ≥3 个节点且 Beat 间隔相同的分组，在它们上方或下方画一个括弧
 /// （横线 + 两端竖线）并标注几连（数字始终显示在左端点右边一点）。
+/// 上下位置按「最高点 / 最低点 到首节点 Y 的距离哪个更近」选择，数字跟着放到对应一侧。
 /// 未进入时左端固定在首节点、数字为总数；进入分组后左端跟随角色实时位置、
 /// 数字改为剩余数并按严格判定（BasicJudgement.NextPendingNodeIndex）递减。
 /// 括弧对象只在创建时构建一次，之后仅更新受影响分组的左端与数字，不整体重建。
@@ -83,6 +84,7 @@ public class NodeRulerVisuals : MonoBehaviour
         public BracketPhase Phase;
         public int ShownCount = -1;
         public float BracketY;
+        public float CountLabelY;
         public float RightX;
         public LineRenderer Bar;
         public LineRenderer LeftCap;
@@ -429,11 +431,31 @@ public class NodeRulerVisuals : MonoBehaviour
         float startX = nodes[firstNode].position.x;
         float endX = nodes[lastNode].position.x;
 
-        float maxY = nodes[firstNode].position.y;
+        float firstY = nodes[firstNode].position.y;
+        float minY = firstY;
+        float maxY = firstY;
         for (int k = firstNode + 1; k <= lastNode; k++)
-            maxY = Mathf.Max(maxY, nodes[k].position.y);
+        {
+            float y = nodes[k].position.y;
+            minY = Mathf.Min(minY, y);
+            maxY = Mathf.Max(maxY, y);
+        }
 
-        float bracketY = maxY + BracketHeightOffset;
+        // 选择括弧显示在段落上方还是下方：对比「最高点」与「最低点」到首节点的 Y 距离，
+        // 哪边更近就把括弧放在哪边（几连数字跟着放到对应一侧）。
+        float bracketY;
+        float countLabelY;
+        if (Mathf.Abs(maxY - firstY) <= Mathf.Abs(minY - firstY))
+        {
+            bracketY = maxY + BracketHeightOffset;
+            countLabelY = bracketY + BracketCountOffset;
+        }
+        else
+        {
+            bracketY = minY - BracketHeightOffset;
+            countLabelY = bracketY - BracketCountOffset;
+        }
+
         float z = transform.position.z;
         Color bracketColor = settings.RulerBracketColor;
 
@@ -444,6 +466,7 @@ public class NodeRulerVisuals : MonoBehaviour
             NodeCount = nodeCount,
             Phase = BracketPhase.Hidden,
             BracketY = bracketY,
+            CountLabelY = countLabelY,
             RightX = endX,
             Bar = CreateSolidLine(
                 transform,
@@ -480,7 +503,7 @@ public class NodeRulerVisuals : MonoBehaviour
                 transform,
                 new Vector2(
                     startX + BracketCountRightOffset,
-                    bracketY + BracketCountOffset),
+                    countLabelY),
                 z,
                 nodeCount.ToString(CultureInfo.InvariantCulture),
                 settings.RulerLabelColor,
@@ -549,7 +572,7 @@ public class NodeRulerVisuals : MonoBehaviour
             bracket.CountLabel.text = count.ToString(CultureInfo.InvariantCulture);
             bracket.CountLabel.transform.position = new Vector3(
                 countX,
-                bracket.BracketY + BracketCountOffset,
+                bracket.CountLabelY,
                 transform.position.z);
             bracket.CountLabel.gameObject.SetActive(true);
         }
@@ -570,7 +593,7 @@ public class NodeRulerVisuals : MonoBehaviour
         {
             bracket.CountLabel.transform.position = new Vector3(
                 characterX + BracketCountRightOffset,
-                bracket.BracketY + BracketCountOffset,
+                bracket.CountLabelY,
                 z);
         }
     }
