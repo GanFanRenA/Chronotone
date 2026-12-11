@@ -17,8 +17,9 @@ using UnityEngine.Rendering;
 /// 被回退覆盖的段才重新作为「未到达」的静态段显示。
 ///
 /// 括弧分组：对连续 ≥3 个节点且 Beat 间隔相同的分组，在它们上方画一个括弧
-/// （横线 + 两端竖线）并标注几连。未进入时左端固定在首节点、数字为总数；
-/// 进入分组后左端跟随角色实时位置、数字改为剩余数并随节点推进递减。
+/// （横线 + 两端竖线）并标注几连（数字始终显示在左端点右边一点）。
+/// 未进入时左端固定在首节点、数字为总数；进入分组后左端跟随角色实时位置、
+/// 数字改为剩余数并按严格判定（BasicJudgement.NextPendingNodeIndex）递减。
 /// 括弧对象只在创建时构建一次，之后仅更新受影响分组的左端与数字，不整体重建。
 /// </summary>
 public class NodeRulerVisuals : MonoBehaviour
@@ -37,6 +38,7 @@ public class NodeRulerVisuals : MonoBehaviour
 
     private ChartPlayer chartPlayer;
     private Player player;
+    private BasicJudgement judgement;
     private IReadOnlyList<NodeData> nodes;
     private readonly List<SegmentVisual> segments = new List<SegmentVisual>();
 
@@ -49,6 +51,9 @@ public class NodeRulerVisuals : MonoBehaviour
 
     /// <summary>最近一次已应用全量段状态的 <see cref="Player.NextDueNodeIndex"/>；用于检测节点推进 / 死亡回溯。</summary>
     private int appliedNextDueNodeIndex = int.MinValue;
+
+    /// <summary>最近一次已应用括弧状态的判定索引（严格判定）；用于检测判定推进 / 回溯。</summary>
+    private int appliedJudgementIndex = int.MinValue;
 
     /// <summary>每个相邻节点对（i → i+1）的一条曼哈顿折线，含绘制引用与固定端点。</summary>
     private sealed class SegmentVisual
@@ -79,7 +84,6 @@ public class NodeRulerVisuals : MonoBehaviour
         public int ShownCount = -1;
         public float BracketY;
         public float RightX;
-        public float CenterX;
         public LineRenderer Bar;
         public LineRenderer LeftCap;
         public LineRenderer RightCap;
@@ -227,16 +231,23 @@ public class NodeRulerVisuals : MonoBehaviour
             return;
 
         int nextNodeIndex = player.NextDueNodeIndex;
+        int judgementIndex = ResolveJudgementIndex();
 
-        // 节点推进或死亡回溯导致整体状态变化时，全量重算所有段。
+        // 段状态按「时间推进」变化（含 auto 节点）。
         if (nextNodeIndex != appliedNextDueNodeIndex)
         {
             ApplyAllSegmentStates(nextNodeIndex);
             appliedNextDueNodeIndex = nextNodeIndex;
-            return;
         }
 
-        // 节点没变：实时段与 Active 括弧的左端都跟随角色（每帧刷新）。
+        // 括弧相位/数字按「严格判定」变化。
+        if (judgementIndex != appliedJudgementIndex)
+        {
+            UpdateBrackets(judgementIndex);
+            appliedJudgementIndex = judgementIndex;
+        }
+
+        // 实时段与 Active 括弧的左端都跟随角色（每帧刷新）。
         int liveIndex = nextNodeIndex - 1;
         if (liveIndex >= 0 && liveIndex < segments.Count)
         {
@@ -256,6 +267,23 @@ public class NodeRulerVisuals : MonoBehaviour
             if (bracket.Phase == BracketPhase.Active)
                 UpdateActiveBracketLeft(bracket, player.VisualPosition.x);
         }
+    }
+
+    /// <summary>
+    /// 括弧用的「下一个待判定节点」索引（严格判定）：
+    /// 取 <see cref="BasicJudgement.NextPendingNodeIndex"/>，全部判定完成（-1）时视为已过全部节点。
+    /// 找不到判定组件时退回时间推进的 <see cref="Player.NextDueNodeIndex"/>。
+    /// </summary>
+    private int ResolveJudgementIndex()
+    {
+        if (judgement == null)
+            judgement = player != null ? player.GetComponent<BasicJudgement>() : null;
+
+        if (judgement == null)
+            return player.NextDueNodeIndex;
+
+        int index = judgement.NextPendingNodeIndex;
+        return index < 0 ? nodes.Count : index;
     }
 
     /// <summary>
@@ -290,8 +318,6 @@ public class NodeRulerVisuals : MonoBehaviour
                 ApplyStaticPose(segments[i], z);
             }
         }
-
-        UpdateBrackets(nextNodeIndex);
     }
 
     private static void ApplyHiddenPose(SegmentVisual segment)
@@ -347,16 +373,17 @@ public class NodeRulerVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// 节点推进 / 回溯后按角色进度更新每个括弧的相位与数字，只改受影响的部分。
+    /// <summary>
+    /// 判定推进 / 回溯后按严格判定索引更新每个括弧的相位与数字，只改受影响的部分。
     /// </summary>
-    private void UpdateBrackets(int nextNodeIndex)
+    private void UpdateBrackets(int judgementIndex)
     {
         foreach (BracketVisual bracket in brackets)
         {
             BracketPhase phase;
-            if (nextNodeIndex > bracket.LastNode)
+            if (judgementIndex > bracket.LastNode)
                 phase = BracketPhase.Hidden;
-            else if (nextNodeIndex <= bracket.FirstNode)
+            else if (judgementIndex <= bracket.FirstNode)
                 phase = BracketPhase.Full;
             else
                 phase = BracketPhase.Active;
@@ -375,14 +402,14 @@ public class NodeRulerVisuals : MonoBehaviour
                         break;
 
                     case BracketPhase.Active:
-                        ApplyBracketActive(bracket, nextNodeIndex);
+                        ApplyBracketActive(bracket, judgementIndex);
                         break;
                 }
             }
             else if (phase == BracketPhase.Active)
             {
-                // 仍处于 Active，但剩余数可能变了（节点推进）。
-                int remaining = bracket.LastNode - nextNodeIndex + 1;
+                // 仍处于 Active，但剩余数可能变了（判定推进）。
+                int remaining = bracket.LastNode - judgementIndex + 1;
                 if (remaining != bracket.ShownCount)
                 {
                     SetBracketCount(
@@ -418,7 +445,6 @@ public class NodeRulerVisuals : MonoBehaviour
             Phase = BracketPhase.Hidden,
             BracketY = bracketY,
             RightX = endX,
-            CenterX = (startX + endX) * 0.5f,
             Bar = CreateSolidLine(
                 transform,
                 new Vector2(startX, bracketY),
@@ -453,7 +479,7 @@ public class NodeRulerVisuals : MonoBehaviour
             bracket.CountLabel = CreateLabel(
                 transform,
                 new Vector2(
-                    bracket.CenterX,
+                    startX + BracketCountRightOffset,
                     bracketY + BracketCountOffset),
                 z,
                 nodeCount.ToString(CultureInfo.InvariantCulture),
@@ -480,14 +506,14 @@ public class NodeRulerVisuals : MonoBehaviour
     {
         float leftX = nodes[bracket.FirstNode].position.x;
         SetBracketGeometry(bracket, leftX);
-        SetBracketCount(bracket, bracket.NodeCount, bracket.CenterX);
+        SetBracketCount(bracket, bracket.NodeCount, leftX + BracketCountRightOffset);
     }
 
-    private void ApplyBracketActive(BracketVisual bracket, int nextNodeIndex)
+    private void ApplyBracketActive(BracketVisual bracket, int judgementIndex)
     {
         float leftX = player.VisualPosition.x;
         SetBracketGeometry(bracket, leftX);
-        int remaining = bracket.LastNode - nextNodeIndex + 1;
+        int remaining = bracket.LastNode - judgementIndex + 1;
         SetBracketCount(bracket, remaining, leftX + BracketCountRightOffset);
     }
 
