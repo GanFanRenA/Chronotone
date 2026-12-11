@@ -4,8 +4,9 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// 标尺模式的运行时可视化（仅 GamePlay）：只显示相邻节点之间的 Beat 差（水平实线 + 标签），
-/// 不显示高度差。由 ChartPlayer 在 Start 时自动创建，不需要在场景里手摆物体；
+/// 标尺模式的运行时可视化（仅 GamePlay）：画出相邻节点之间的 Y 差（竖直虚线）与
+/// Beat 差（水平实线），但只标注 Beat 差文字、不显示 Y 差文字。
+/// 由 ChartPlayer 在 Start 时自动创建，不需要在场景里手摆物体；
 /// 关闭标尺模式或节点不足两个时不创建任何东西。
 /// 判定位置取自烘焙节点数据（NodeData.position），因此飞入动画不会影响标尺读数。
 /// </summary>
@@ -14,6 +15,8 @@ public static class NodeRulerVisuals
     private const float LineWidth = 0.04f;
     private const float LabelFontSize = 5f;
     private const float LabelOffset = 0.35f;
+    private const float DashWorldLength = 0.6f;
+    private const int DashTextureWidth = 8;
 
     public static GameObject Create(ChartPlayer chartPlayer)
     {
@@ -47,12 +50,15 @@ public static class NodeRulerVisuals
                 "NodeRulerVisuals 找不到可用的字体，标尺标签不会显示。",
                 chartPlayer);
 
+        Texture2D dashTexture = CreateDashTexture();
+
         var root = new GameObject("Ruler Lines");
         root.transform.SetParent(chartPlayer.transform, false);
         root.transform.localPosition = Vector3.zero;
 
         var owner = root.AddComponent<MaterialOwner>();
         owner.material = baseMaterial;
+        owner.texture = dashTexture;
 
         float z = root.transform.position.z;
 
@@ -68,33 +74,47 @@ public static class NodeRulerVisuals
                 a.position,
                 b.beat,
                 b.position);
-            if (segment.BeatDistance <= 0.0001f)
-                continue;
 
-            Vector2 from = segment.Start;
-            Vector2 to = new Vector2(segment.End.x, segment.Start.y);
-
-            CreateSolidLine(
-                root.transform,
-                from,
-                to,
-                z,
-                settings.RulerSolidColor,
-                baseMaterial,
-                sortingLayerId,
-                sortingOrder);
-
-            if (font != null)
+            // 高度差：保留竖直虚线，但不显示 Y 差文字。
+            if (segment.YDistance > 0.0001f)
             {
-                CreateLabel(
+                CreateDashedLine(
                     root.transform,
-                    (from + to) * 0.5f + Vector2.up * LabelOffset,
+                    segment.Start,
+                    segment.Corner,
                     z,
-                    NodeRuler.FormatBeat(segment.BeatDistance),
-                    settings.RulerLabelColor,
-                    font,
+                    settings.RulerDashColor,
+                    baseMaterial,
+                    dashTexture,
                     sortingLayerId,
-                    sortingOrder + 1);
+                    sortingOrder);
+            }
+
+            if (segment.BeatDistance > 0.0001f)
+            {
+                CreateSolidLine(
+                    root.transform,
+                    segment.Corner,
+                    segment.End,
+                    z,
+                    settings.RulerSolidColor,
+                    baseMaterial,
+                    sortingLayerId,
+                    sortingOrder);
+
+                if (font != null)
+                {
+                    CreateLabel(
+                        root.transform,
+                        (segment.Corner + segment.End) * 0.5f +
+                        Vector2.up * LabelOffset,
+                        z,
+                        NodeRuler.FormatBeat(segment.BeatDistance),
+                        settings.RulerLabelColor,
+                        font,
+                        sortingLayerId,
+                        sortingOrder + 1);
+                }
             }
         }
 
@@ -131,6 +151,50 @@ public static class NodeRulerVisuals
         line.positionCount = 2;
         line.SetPosition(0, new Vector3(from.x, from.y, z));
         line.SetPosition(1, new Vector3(to.x, to.y, z));
+    }
+
+    private static void CreateDashedLine(
+        Transform parent,
+        Vector2 from,
+        Vector2 to,
+        float z,
+        Color color,
+        Material baseMaterial,
+        Texture2D dashTexture,
+        int sortingLayerId,
+        int sortingOrder)
+    {
+        float length = Vector2.Distance(from, to);
+
+        // 每段虚线各用一份材质实例：mainTextureScale.x 需要按线长设置，
+        // 才能让虚线密度（每段的实/空长度）在不同长度下保持一致。
+        Material dashedMaterial = new Material(baseMaterial)
+        {
+            hideFlags = HideFlags.DontSave,
+            mainTexture = dashTexture
+        };
+        if (dashedMaterial.HasProperty("_Color"))
+            dashedMaterial.color = Color.white;
+        dashedMaterial.mainTextureScale = new Vector2(
+            Mathf.Max(1f, length / DashWorldLength),
+            1f);
+
+        var lineObject = new GameObject("Y Line");
+        lineObject.transform.SetParent(parent, false);
+
+        var line = lineObject.AddComponent<LineRenderer>();
+        ConfigureLine(line);
+        line.sharedMaterial = dashedMaterial;
+        line.textureMode = LineTextureMode.Tile;
+        line.startColor = color;
+        line.endColor = color;
+        line.sortingLayerID = sortingLayerId;
+        line.sortingOrder = sortingOrder;
+        line.positionCount = 2;
+        line.SetPosition(0, new Vector3(from.x, from.y, z));
+        line.SetPosition(1, new Vector3(to.x, to.y, z));
+
+        lineObject.AddComponent<MaterialOwner>().material = dashedMaterial;
     }
 
     private static void CreateLabel(
@@ -255,6 +319,33 @@ public static class NodeRulerVisuals
             : null;
     }
 
+    private static Texture2D CreateDashTexture()
+    {
+        var texture = new Texture2D(
+            DashTextureWidth,
+            1,
+            TextureFormat.RGBA32,
+            false)
+        {
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.DontSave
+        };
+
+        var pixels = new Color32[DashTextureWidth];
+        int solidCount = DashTextureWidth / 2;
+        for (int i = 0; i < DashTextureWidth; i++)
+        {
+            pixels[i] = i < solidCount
+                ? new Color32(255, 255, 255, 255)
+                : new Color32(255, 255, 255, 0);
+        }
+
+        texture.SetPixels32(pixels);
+        texture.Apply();
+        return texture;
+    }
+
     private static TMP_FontAsset ResolveFont()
     {
         TMP_Settings.LoadDefaultSettings();
@@ -280,15 +371,19 @@ public static class NodeRulerVisuals
             : null;
     }
 
-    /// <summary>运行时创建的材质随根物体一起销毁，避免退出 Play 后残留。</summary>
+    /// <summary>运行时创建的材质/贴图随根物体一起销毁，避免退出 Play 后残留。</summary>
     private sealed class MaterialOwner : MonoBehaviour
     {
         public Material material;
+        public Texture2D texture;
 
         private void OnDestroy()
         {
             if (material != null)
                 Destroy(material);
+
+            if (texture != null)
+                Destroy(texture);
         }
     }
 }
