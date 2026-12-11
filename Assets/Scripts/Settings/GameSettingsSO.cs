@@ -95,6 +95,10 @@ public sealed class GameSettingsSO : ScriptableObject
     [SerializeField] private Color rulerLabelColor =
         new Color(1f, 1f, 1f, 0.95f);
 
+    [Tooltip("标尺括弧分组（横线 + 两端竖线，连续相同 Beat 间隔时）的颜色。")]
+    [SerializeField] private Color rulerBracketColor =
+        new Color(0.85f, 0.5f, 1f, 0.9f);
+
     [Header("Rhythm Mode（节奏模式）")]
     [Tooltip("开启后，在游玩时于屏幕下方居中显示滚动节奏条；仅显示，不改变原游戏流程。")]
     [SerializeField] private bool rhythmModeEnabled;
@@ -182,6 +186,7 @@ public sealed class GameSettingsSO : ScriptableObject
     public Color RulerDashColor => rulerDashColor;
     public Color RulerSolidColor => rulerSolidColor;
     public Color RulerLabelColor => rulerLabelColor;
+    public Color RulerBracketColor => rulerBracketColor;
 
     public bool RhythmModeEnabled
     {

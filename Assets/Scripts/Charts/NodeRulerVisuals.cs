@@ -435,7 +435,7 @@ public class NodeRulerVisuals : MonoBehaviour
 
         float bracketY = maxY + BracketHeightOffset;
         float z = transform.position.z;
-        Color solidColor = settings.RulerSolidColor;
+        Color bracketColor = settings.RulerBracketColor;
 
         var bracket = new BracketVisual
         {
@@ -450,7 +450,7 @@ public class NodeRulerVisuals : MonoBehaviour
                 new Vector2(startX, bracketY),
                 new Vector2(endX, bracketY),
                 z,
-                solidColor,
+                bracketColor,
                 lineMaterial,
                 sortingLayerId,
                 sortingOrder),
@@ -459,7 +459,7 @@ public class NodeRulerVisuals : MonoBehaviour
                 new Vector2(startX, bracketY - BracketCapHalfHeight),
                 new Vector2(startX, bracketY + BracketCapHalfHeight),
                 z,
-                solidColor,
+                bracketColor,
                 lineMaterial,
                 sortingLayerId,
                 sortingOrder),
@@ -468,7 +468,7 @@ public class NodeRulerVisuals : MonoBehaviour
                 new Vector2(endX, bracketY - BracketCapHalfHeight),
                 new Vector2(endX, bracketY + BracketCapHalfHeight),
                 z,
-                solidColor,
+                bracketColor,
                 lineMaterial,
                 sortingLayerId,
                 sortingOrder)
