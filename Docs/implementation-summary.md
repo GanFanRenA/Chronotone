@@ -87,7 +87,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/PerfectRouteLine.cs` | 可选组件：运行时沿整条烘焙轨道生成 `LineRenderer`（与上者功能重叠） |
 | `Assets/Scripts/HUD/GameplayConsole.cs` | Canvas 上的滚动日志：Perfect/Early/Late/Too Early/Too Late + 毫秒、空按 `*N` 累加、死亡原因（`Resynchronize`）；同级 `ConsoleData` 计数条同步 Perfect / Great / Bad·Miss / Total；超长文本按行宽自动缩字号 |
 | `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
-| `Assets/Scripts/HUD/RhythmModeOverlay.cs` | 节奏模式滚动条：屏幕下方居中的 `ScreenSpaceOverlay` Canvas；判定线在最左（0ms），非 `auto` 节点按拍从右向左滚动（颜色沿用 `NodeAppearanceSet`），判定时在判定线旁弹出「评分 + 延迟」（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示，不影响流程 |
+| `Assets/Scripts/HUD/RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 `RhythmMode` 节点上，`Bar`/`Notes`/`JudgementLine`/`Popup` 在 Prefab 里可拖拽改布局；判定线在最左（0ms），非 `auto` 节点按拍从右向左滚动（颜色沿用 `NodeAppearanceSet`），判定时在判定线旁弹出「评分 + 延迟」（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示，不影响流程 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
 | `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |

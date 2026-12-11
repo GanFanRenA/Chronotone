@@ -52,7 +52,7 @@
 ├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
 ├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel）
 ├─ PerfectRouteLine（可选，运行时画整条轨道）
-└─ RhythmModeOverlay（ChartPlayer.Start 按 GameSettings 自动创建，屏幕下方居中的滚动节奏条）
+└─ RhythmModeOverlay（CanvasPrefab 的 RhythmMode 节点上，运行时自初始化；屏幕下方居中的滚动节奏条）
 ```
 
 数据流一句话：
@@ -101,7 +101,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 
 | 脚本 | 做什么 |
 | --- | --- |
-| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线；`RhythmModeOverlay.Create(this)`：节奏模式滚动条（仅当 `GameSettings.RhythmModeEnabled` 开启） |
+| `ChartPlayer` | `HoldRouteVisuals.Create(this, CreateBakedRoute())`：为每个长按段生成半透明 `LineRenderer`（全曲常显）；`NodeRulerVisuals.Create(this)`：标尺线 |
 | `Player` | 校验 `chartPlayer` / `Clip` / `BpmTimeline` / `HasBakedTrack`；初始化节点队列；准备 `AudioSource`；启动 `CountdownThenBeginPlayback` 协程：并行加载音频 + 显示 3 秒倒数（锁输入），归零后 `BeginPlayback()` |
 | `BasicJudgement` | 用 `BeatToSeconds` 建 `noteTimes[]` 与 `judged[]`；把播放起点之前的节点标为已判 |
 | `StageFlyAnimation` / `StageDisplayAnimation` | `ApplyState(double.NegativeInfinity)` 设置初始态（未开始任何动画） |
@@ -201,7 +201,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
-| | `RhythmModeOverlay.cs` | 节奏模式滚动条：判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
+| | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -454,16 +454,18 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 
 #### `RhythmModeOverlay`
 
-- `ChartPlayer.Start` 里按 `GameSettings.RhythmModeEnabled` 自动创建（`RhythmModeOverlay.Create(this)`），无需在场景手摆；
-  未开启或缺少 `Player` / `BasicJudgement` / `BpmTimeline` / `Nodes` 时返回 null、不创建任何东西。
-- 屏幕下方居中的 `ScreenSpaceOverlay` Canvas（`CanvasScaler` 参考 1920×1080，`sortingOrder = 100`），条宽 1000、高 44、距底 90。
+- 挂在 `CanvasPrefab`（`Assets/Prefabs/Scene/Canvas.prefab`）的 `RhythmMode` 节点上，运行时自初始化；
+  布局（条的位置/大小、判定线、节点容器、弹字模板）都在 Prefab 里直接摆好、可拖拽调整。
+  层级约定：`RhythmMode` → `Bar`（Image 背景）→ `Notes`（节点容器，拉伸到 Bar）/ `JudgementLine`（判定线）/ `Popup`（弹字模板）。
+- `Start` 里读 `GameSettings.RhythmModeEnabled`：未开启时隐藏 `Bar` 并 `enabled = false`；
+  开启后自动找 `Player`（→ `chartPlayer` / `BasicJudgement` / `BpmTimeline` / `Nodes`）。
 - 判定线在最左（0ms，完美点击时刻）；窗口为「当前拍 → 当前拍 + `rhythmModeLookaheadBeats`（默认 5）」，
-  节点按 `fraction = (beat - currentBeat) / lookaheadBeats` 映射到 `x ∈ [0, 条宽]`：beat 越远越靠右，
+  节点按 `fraction = (beat - currentBeat) / lookaheadBeats` 映射到 `[判定线X, Notes右缘]`：beat 越远越靠右，
   随时间推进向左滚动，滚到判定线即为其正拍。
 - 只显示需要判定（非 `auto`）的节点；颜色沿用 `NodeAppearanceSet` 的动作配色（alpha 强制 1）。
-  节点标记走对象池（48 个圆形 `Image`），不随音符数量新建/销毁。
+  节点标记走对象池（`notePoolSize` 个圆形 `Image`，运行时生成并挂在 `Notes` 下），不随音符数量新建/销毁。
 - 订阅 `BasicJudgement.JudgementResolved`：在判定线旁弹出「评分 + 延迟」（`Perfect +12ms` / `Great -8ms` / `Bad/Miss`），
-  颜色 Perfect 金、Great 蓝、Bad/Miss 红；弹字走 4 个对象池，向上飘并淡出。
+  颜色 Perfect 金、Great 蓝、Bad/Miss 红；弹字从 `Popup` 模板克隆 `popupPoolSize` 份并向上飘、淡出。
 - 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示，
   暂停/死亡回溯期间整条隐藏。时间源是 `Player.SongTime`（死亡回溯 `Seek` 后节点会跟着回跳，与轨道同步）。
 

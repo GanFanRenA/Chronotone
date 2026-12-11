@@ -4,12 +4,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 节奏模式（Rhythm Mode）的运行时叠加层：在屏幕下方居中显示一条滚动节奏条。
+/// 节奏模式（Rhythm Mode）的运行时叠加层：屏幕下方居中的滚动节奏条。
+/// 挂在 CanvasPrefab 的 RhythmMode 节点上，条本体（Bar）、判定线（JudgementLine）、
+/// 节点容器（Notes）与判定弹字模板（Popup）都在 Prefab 里直接摆好、可拖拽调整布局。
 /// 判定线在最左（0ms，完美点击时刻），最右为「当前拍 + lookaheadBeats」；
 /// 需要判定（非 auto）的节点按拍从右向左滚动，滚到判定线时即为其正拍。
-/// 每次判定在判定线旁弹出「评分 + 延迟」：Perfect 金色、Great 蓝色、Bad/Miss 红色。
+/// 每次判定在判定线旁弹出「评分 + 延迟」：Perfect 金、Great 蓝、Bad/Miss 红。
 /// 纯显示层：不改变原游戏流程，读取 Player.SongTime 与 BasicJudgement 事件同步运行。
-/// 由 ChartPlayer 在 Start 时自动创建，无需在场景手摆物体。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class RhythmModeOverlay : MonoBehaviour
@@ -34,6 +35,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         public RectTransform Rect;
         public TextMeshProUGUI Text;
         public CanvasGroup CanvasGroup;
+        public float StartX;
         public float Age;
         public bool Active;
 
@@ -62,42 +64,39 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         public Color Color { get; }
     }
 
-    // 显示尺寸（参考分辨率 1920×1080，CanvasScaler 负责缩放）。
-    private const float BarWidth = 1000f;
-    private const float BarHeight = 44f;
-    private const float BarBottomOffset = 90f;
-    private const float NodeDiameter = 26f;
-    private const float JudgementLineWidth = 3f;
-    private const float PopupFontSize = 26f;
-    private const float PopupRise = 30f;
-    private const float PopupDuration = 0.9f;
-    private const int NotePoolSize = 48;
-    private const int PopupPoolSize = 4;
+    [Header("Layout（可在 CanvasPrefab 里拖拽 Bar/Notes/JudgementLine/Popup 调整）")]
+    [SerializeField, Min(1f)] private float nodeSize = 26f;
+    [SerializeField, Min(0f)] private float popupRise = 30f;
+    [SerializeField, Min(0.05f)] private float popupDuration = 0.9f;
+    [SerializeField, Min(1)] private int notePoolSize = 48;
+    [SerializeField, Min(1)] private int popupPoolSize = 4;
 
-    private static readonly Color BarColor =
-        new Color(0f, 0f, 0f, 0.32f);
-    private static readonly Color JudgementLineColor =
-        new Color(1f, 0.96f, 0.9f, 0.95f);
-    private static readonly Color PerfectColor =
+    [Header("Colors")]
+    [SerializeField] private Color perfectColor =
         new Color(1f, 0.843f, 0f, 1f);
-    private static readonly Color GreatColor =
+    [SerializeField] private Color greatColor =
         new Color(0.3f, 0.65f, 1f, 1f);
-    private static readonly Color BadMissColor =
+    [SerializeField] private Color badMissColor =
         new Color(1f, 0.18f, 0.16f, 1f);
 
-    private static readonly Vector2 PopupStartPosition =
-        new Vector2(12f, 6f);
+    // Prefab 里的布局引用（按名字解析，见 ResolveLayout）。
+    private RectTransform barRect;
+    private RectTransform notesRect;
+    private RectTransform judgementLineRect;
+    private TextMeshProUGUI popupTemplate;
+    private GameObject barObject;
+    private Vector2 popupBasePosition;
 
-    private ChartPlayer chartPlayer;
     private Player player;
+    private ChartPlayer chartPlayer;
     private BasicJudgement judgement;
     private BpmTimeline timeline;
     private float lookaheadBeats;
     private RhythmNote[] rhythmNotes = System.Array.Empty<RhythmNote>();
+    private bool layoutResolved;
     private bool initialized;
     private bool subscribed;
 
-    private Canvas canvas;
     private readonly List<NoteVisual> notePool = new List<NoteVisual>();
     private readonly List<Popup> popupPool = new List<Popup>();
     private int nextPopupIndex;
@@ -105,69 +104,30 @@ public sealed class RhythmModeOverlay : MonoBehaviour
     private Sprite circleSprite;
     private Texture2D circleTexture;
 
-    /// <summary>
-    /// 在游玩时按 GameSettings 自动创建节奏条；未开启节奏模式或缺少必要组件时返回 null。
-    /// </summary>
-    public static RhythmModeOverlay Create(ChartPlayer chartPlayer)
+    private void Awake()
     {
-        if (chartPlayer == null)
-            return null;
+        ResolveLayout();
+    }
+
+    private void Start()
+    {
+        if (!layoutResolved)
+            return;
+
+        if (!ResolveGame())
+            return;
 
         GameSettingsSO settings = chartPlayer.GameSettings;
         if (settings == null || !settings.RhythmModeEnabled)
-            return null;
+        {
+            SetBarVisible(false);
+            enabled = false;
+            return;
+        }
 
-        Player player = chartPlayer.ResolvePlayer();
-        if (player == null)
-            return null;
-
-        BasicJudgement judgement = player.GetComponent<BasicJudgement>();
-        BpmTimeline timeline = chartPlayer.BpmTimeline;
-        IReadOnlyList<NodeData> nodes = chartPlayer.Nodes;
-        if (timeline == null || nodes == null)
-            return null;
-
-        var root = new GameObject("Rhythm Mode Overlay");
-        root.transform.SetParent(chartPlayer.transform, false);
-
-        var canvas = root.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
-
-        var scaler = root.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        var overlay = root.AddComponent<RhythmModeOverlay>();
-        overlay.Initialize(
-            chartPlayer,
-            player,
-            judgement,
-            timeline,
-            nodes,
-            settings.RhythmModeLookaheadBeats);
-        overlay.BuildUI();
-        return overlay;
-    }
-
-    private void Initialize(
-        ChartPlayer chartPlayer,
-        Player player,
-        BasicJudgement judgement,
-        BpmTimeline timeline,
-        IReadOnlyList<NodeData> nodes,
-        float lookaheadBeats)
-    {
-        this.chartPlayer = chartPlayer;
-        this.player = player;
-        this.judgement = judgement;
-        this.timeline = timeline;
-        this.lookaheadBeats = Mathf.Max(1f, lookaheadBeats);
-        canvas = GetComponent<Canvas>();
-
-        CollectRhythmNotes(nodes);
+        lookaheadBeats = Mathf.Max(1f, settings.RhythmModeLookaheadBeats);
+        CollectRhythmNotes();
+        BuildPools();
 
         if (judgement != null)
         {
@@ -178,11 +138,81 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         initialized = true;
     }
 
+    private void ResolveLayout()
+    {
+        Transform barTransform = transform.Find("Bar");
+        if (barTransform == null)
+        {
+            Debug.LogError(
+                "RhythmModeOverlay 找不到子物体 Bar（节奏条），" +
+                "请确认 CanvasPrefab 的 RhythmMode 节点下保留了该层级。",
+                this);
+            enabled = false;
+            return;
+        }
+
+        barRect = barTransform as RectTransform;
+        barObject = barTransform.gameObject;
+
+        Transform notesTransform = barTransform.Find("Notes");
+        notesRect = notesTransform != null
+            ? notesTransform as RectTransform
+            : barRect;
+
+        Transform lineTransform = barTransform.Find("JudgementLine");
+        judgementLineRect = lineTransform != null
+            ? lineTransform as RectTransform
+            : null;
+
+        Transform popupTransform = barTransform.Find("Popup");
+        popupTemplate = popupTransform != null
+            ? popupTransform.GetComponent<TextMeshProUGUI>()
+            : null;
+        popupBasePosition = popupTemplate != null
+            ? popupTemplate.rectTransform.anchoredPosition
+            : new Vector2(12f, 6f);
+
+        layoutResolved = true;
+    }
+
+    private bool ResolveGame()
+    {
+        player = Object.FindFirstObjectByType<Player>();
+        if (player == null)
+        {
+            Debug.LogWarning(
+                "RhythmModeOverlay 未找到 Player，节奏条不会显示。",
+                this);
+            enabled = false;
+            return false;
+        }
+
+        chartPlayer = player.chartPlayer != null
+            ? player.chartPlayer
+            : ChartPlayer.FindScenePlayer();
+        if (chartPlayer == null ||
+            chartPlayer.BpmTimeline == null ||
+            chartPlayer.Nodes == null)
+        {
+            Debug.LogWarning(
+                "RhythmModeOverlay 未找到可用的 ChartPlayer / BpmTimeline / Nodes，" +
+                "节奏条不会显示。",
+                this);
+            enabled = false;
+            return false;
+        }
+
+        judgement = player.GetComponent<BasicJudgement>();
+        timeline = chartPlayer.BpmTimeline;
+        return true;
+    }
+
     /// <summary>只收集需要判定（非 auto）的节点，并沿用 NodeAppearanceSet 的动作配色。</summary>
-    private void CollectRhythmNotes(IReadOnlyList<NodeData> nodes)
+    private void CollectRhythmNotes()
     {
         NodeAppearanceSet appearanceSet =
-            chartPlayer != null ? chartPlayer.ResolveNodeAppearanceSet() : null;
+            chartPlayer.ResolveNodeAppearanceSet();
+        IReadOnlyList<NodeData> nodes = chartPlayer.Nodes;
 
         var list = new List<RhythmNote>();
         for (int i = 0; i < nodes.Count; i++)
@@ -204,62 +234,25 @@ public sealed class RhythmModeOverlay : MonoBehaviour
             a.Beat.CompareTo(b.Beat));
     }
 
-    private void BuildUI()
+    private void BuildPools()
     {
-        // 条本体：屏幕下方居中。
-        var barObject = new GameObject("Bar", typeof(RectTransform));
-        barObject.transform.SetParent(transform, false);
-        var barRect = barObject.transform as RectTransform;
-        barRect.anchorMin = new Vector2(0.5f, 0f);
-        barRect.anchorMax = new Vector2(0.5f, 0f);
-        barRect.pivot = new Vector2(0.5f, 0f);
-        barRect.anchoredPosition = new Vector2(0f, BarBottomOffset);
-        barRect.sizeDelta = new Vector2(BarWidth, BarHeight);
-        var barImage = barObject.AddComponent<Image>();
-        barImage.color = BarColor;
-        barImage.raycastTarget = false;
-
-        // 节点容器：与条同宽高，节点在其内部按 x 定位（0 = 判定线，BarWidth = 右缘）。
-        var notesObject = new GameObject("Notes", typeof(RectTransform));
-        notesObject.transform.SetParent(barObject.transform, false);
-        var notesRect = notesObject.transform as RectTransform;
-        notesRect.anchorMin = Vector2.zero;
-        notesRect.anchorMax = Vector2.one;
-        notesRect.offsetMin = Vector2.zero;
-        notesRect.offsetMax = Vector2.zero;
-
-        // 判定线：条的最左缘。
-        var lineObject = new GameObject(
-            "JudgementLine",
-            typeof(RectTransform));
-        lineObject.transform.SetParent(barObject.transform, false);
-        var lineRect = lineObject.transform as RectTransform;
-        lineRect.anchorMin = new Vector2(0f, 0f);
-        lineRect.anchorMax = new Vector2(0f, 1f);
-        lineRect.pivot = new Vector2(0.5f, 0.5f);
-        lineRect.sizeDelta = new Vector2(JudgementLineWidth, 0f);
-        lineRect.anchoredPosition = Vector2.zero;
-        var lineImage = lineObject.AddComponent<Image>();
-        lineImage.color = JudgementLineColor;
-        lineImage.raycastTarget = false;
-
         circleSprite = CreateCircleSprite();
         circleTexture = circleSprite != null
             ? circleSprite.texture
             : null;
 
-        // 节点标记对象池。
-        for (int i = 0; i < NotePoolSize; i++)
+        for (int i = 0; i < notePoolSize; i++)
         {
             var noteObject = new GameObject(
                 $"Note_{i:00}",
                 typeof(RectTransform));
-            noteObject.transform.SetParent(notesObject.transform, false);
+            noteObject.layer = gameObject.layer;
             var noteRect = noteObject.transform as RectTransform;
+            noteRect.SetParent(notesRect, false);
             noteRect.anchorMin = new Vector2(0f, 0.5f);
             noteRect.anchorMax = new Vector2(0f, 0.5f);
             noteRect.pivot = new Vector2(0.5f, 0.5f);
-            noteRect.sizeDelta = new Vector2(NodeDiameter, NodeDiameter);
+            noteRect.sizeDelta = new Vector2(nodeSize, nodeSize);
             var noteImage = noteObject.AddComponent<Image>();
             if (circleSprite != null)
                 noteImage.sprite = circleSprite;
@@ -273,41 +266,29 @@ public sealed class RhythmModeOverlay : MonoBehaviour
                 noteImage));
         }
 
-        // 判定弹字对象池：挂在条的左上角，向上飘并淡出。
-        TMP_FontAsset font = ResolveFont();
-        for (int i = 0; i < PopupPoolSize; i++)
+        if (popupTemplate == null)
+            return;
+
+        Transform parent = popupTemplate.transform.parent;
+        popupTemplate.gameObject.SetActive(false);
+        for (int i = 0; i < popupPoolSize; i++)
         {
-            var popupObject = new GameObject(
-                $"JudgementPopup_{i:00}",
-                typeof(RectTransform),
-                typeof(CanvasGroup));
-            popupObject.transform.SetParent(barObject.transform, false);
-            var popupRect = popupObject.transform as RectTransform;
-            popupRect.anchorMin = new Vector2(0f, 1f);
-            popupRect.anchorMax = new Vector2(0f, 1f);
-            popupRect.pivot = new Vector2(0f, 0f);
-            popupRect.anchoredPosition = PopupStartPosition;
-            popupRect.sizeDelta = new Vector2(320f, 40f);
+            var popupObject = Instantiate(
+                popupTemplate.gameObject,
+                parent,
+                false);
+            popupObject.name = $"JudgementPopup_{i:00}";
 
-            var popupText =
-                popupObject.AddComponent<TextMeshProUGUI>();
-            if (font != null)
-                popupText.font = font;
-            popupText.fontSize = PopupFontSize;
-            popupText.color = Color.white;
-            popupText.alignment = TextAlignmentOptions.Left;
-            popupText.enableWordWrapping = false;
-            popupText.overflowMode = TextOverflowModes.Overflow;
-            popupText.raycastTarget = false;
-            popupText.outlineWidth = 0.25f;
-            popupText.outlineColor = new Color(0f, 0f, 0f, 0.9f);
-
+            var popupRect = popupObject.GetComponent<RectTransform>();
+            var popupText = popupObject.GetComponent<TextMeshProUGUI>();
             var popupGroup = popupObject.GetComponent<CanvasGroup>();
+            if (popupGroup == null)
+                popupGroup = popupObject.AddComponent<CanvasGroup>();
             popupGroup.alpha = 0f;
             popupGroup.blocksRaycasts = false;
             popupGroup.interactable = false;
-
             popupObject.SetActive(false);
+
             popupPool.Add(new Popup(
                 popupObject,
                 popupRect,
@@ -324,14 +305,15 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         bool show = player.IsRunning &&
             !player.IsPaused &&
             !player.IsRewinding;
-        if (canvas != null)
-            canvas.enabled = show;
+        SetBarVisible(show);
         if (!show)
             return;
 
         float currentBeat =
             timeline.SecondsToBeat((float)player.SongTime);
         float rightBeat = currentBeat + lookaheadBeats;
+        float laneLeft = LaneLeft;
+        float laneWidth = LaneWidth;
 
         int firstIndex = LowerBound(currentBeat);
         int assigned = 0;
@@ -346,7 +328,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
             // 0 = 判定线（当前拍），1 = 右缘（当前拍 + lookaheadBeats）。
             float fraction =
                 (beat - currentBeat) / lookaheadBeats;
-            float x = fraction * BarWidth;
+            float x = laneLeft + fraction * laneWidth;
 
             NoteVisual note = notePool[assigned++];
             note.Image.color = rhythmNotes[i].Color;
@@ -376,9 +358,28 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         return low;
     }
 
+    /// <summary>判定线（0ms）在条内（Bar 本地空间）的 X；无判定线时取条最左。</summary>
+    private float LaneLeft =>
+        judgementLineRect != null
+            ? judgementLineRect.anchoredPosition.x
+            : 0f;
+
+    /// <summary>节点滚动区间宽度：判定线到 Notes 右缘。</summary>
+    private float LaneWidth
+    {
+        get
+        {
+            float laneRight =
+                notesRect != null && notesRect.rect.width > 0.0001f
+                    ? notesRect.rect.width
+                    : barRect.sizeDelta.x;
+            return Mathf.Max(0.0001f, laneRight - LaneLeft);
+        }
+    }
+
     private void HandleJudgement(JudgementResult result)
     {
-        if (!initialized)
+        if (!initialized || popupPool.Count == 0)
             return;
 
         string label;
@@ -387,19 +388,19 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         {
             case JudgementGrade.Perfect:
                 label = "Perfect";
-                color = PerfectColor;
+                color = perfectColor;
                 break;
             case JudgementGrade.Great:
                 label = "Great";
-                color = GreatColor;
+                color = greatColor;
                 break;
             case JudgementGrade.Bad:
                 label = "Bad";
-                color = BadMissColor;
+                color = badMissColor;
                 break;
             default:
                 label = "Miss";
-                color = BadMissColor;
+                color = badMissColor;
                 break;
         }
 
@@ -409,9 +410,12 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         popup.Text.text =
             $"{label} {FormatDelayMs(result.TimeDelta)}";
         popup.Text.color = color;
+        popup.StartX = LaneLeft + popupBasePosition.x;
         popup.Age = 0f;
         popup.Active = true;
-        popup.Rect.anchoredPosition = PopupStartPosition;
+        popup.Rect.anchoredPosition = new Vector2(
+            popup.StartX,
+            popupBasePosition.y);
         popup.CanvasGroup.alpha = 1f;
         popup.Root.SetActive(true);
     }
@@ -426,11 +430,11 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
             popup.Age += deltaTime;
             float progress = Mathf.Clamp01(
-                popup.Age / PopupDuration);
+                popup.Age / Mathf.Max(0.05f, popupDuration));
             popup.CanvasGroup.alpha = 1f - progress;
             popup.Rect.anchoredPosition = new Vector2(
-                PopupStartPosition.x,
-                PopupStartPosition.y + PopupRise * progress);
+                popup.StartX,
+                popupBasePosition.y + popupRise * progress);
 
             if (progress >= 1f)
             {
@@ -438,6 +442,12 @@ public sealed class RhythmModeOverlay : MonoBehaviour
                 popup.Root.SetActive(false);
             }
         }
+    }
+
+    private void SetBarVisible(bool visible)
+    {
+        if (barObject != null && barObject.activeSelf != visible)
+            barObject.SetActive(visible);
     }
 
     private void OnDestroy()
@@ -468,31 +478,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         if (milliseconds < 0)
             return $"{milliseconds}ms";
         return "0ms";
-    }
-
-    private static TMP_FontAsset ResolveFont()
-    {
-        TMP_Settings.LoadDefaultSettings();
-
-        TMP_FontAsset loaded = Resources.Load<TMP_FontAsset>(
-            "Fonts & Materials/LiberationSans SDF");
-        if (loaded != null)
-            return loaded;
-
-        TMP_FontAsset[] fonts =
-            Resources.LoadAll<TMP_FontAsset>("Fonts & Materials");
-        if (fonts != null)
-        {
-            for (int i = 0; i < fonts.Length; i++)
-            {
-                if (fonts[i] != null)
-                    return fonts[i];
-            }
-        }
-
-        return TMP_Settings.instance != null
-            ? TMP_Settings.defaultFontAsset
-            : null;
     }
 
     private static Sprite CreateCircleSprite()
