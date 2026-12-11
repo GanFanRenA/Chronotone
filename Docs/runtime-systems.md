@@ -79,6 +79,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | --- | --- | --- |
 | `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` | `ChartPlayer.ResetScenePlayerCache` | 清空 `FindScenePlayer` 缓存，避免关闭 Domain Reload 时拿到上一次会话的已销毁引用 |
 | `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` | `StageAnimationDriver.ResetDriverCache` | 同上，清空 `FindDriver` 缓存与「已确认没有 driver」标记 |
+| `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` | `AudioEngineWarmer.ResetForNewSession` | 复位 `warmed` 标记，保证新会话仍会做一次音频引擎预热 |
 
 ### 2.2 Awake
 
@@ -86,7 +87,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | --- | --- | --- |
 | `ChartPlayer` | 校验 `clip` + `bpmTimeline`；`noBakePlaytest` 时在内存重建轨道；校验 `HasBakedTrack`；`EnsureNodeDataMigrated()`；`RefreshNodeAppearances()` | 打 `Debug.LogError` 并 `enabled = false` |
 | `NodeMarker` | 找节点 `SpriteRenderer` 与重力圆心；按 `NodeAppearanceSet` 上色；按 `visible` 显隐 | 无 renderer 时静默跳过；重力节点找不到圆心时警告一次 |
-| `Player` | 记录 `OriginalPosition/Rotation`；要求同物体有 `BasicJudgement`；订阅 `BasicJudgement.JudgementResolved`；初始化行动模式；`ResolvePlaybackStartBeat()`（读编辑器红线） | 缺 `BasicJudgement` → 禁用 |
+| `Player` | `AudioEngineWarmer.WarmUpOnce()`（会话级一次性，预热音频引擎）；记录 `OriginalPosition/Rotation`；要求同物体有 `BasicJudgement`；订阅 `BasicJudgement.JudgementResolved`；初始化行动模式；`ResolvePlaybackStartBeat()`（读编辑器红线） | 缺 `BasicJudgement` → 禁用 |
 | `BasicJudgement` | 读判定窗（`GameSettings`）；找 `BasicJudgementFeedback` | 缺 Feedback → 报错并禁用 |
 | `BasicJudgementFeedback` | 读反馈尺寸；缓存特效模板；建对象池（`effectPoolSize`） | 无 Sprite 时用 1×1 白图兜底 |
 | `PhysicsActionMode` | 读 `GameSettings` 物理参数；`Rigidbody2D` 设为 Kinematic、`simulated=false`、插值、连续检测；构建 `ContactFilter2D` | 缺 Rigidbody / BoxCollider2D → 报错 |
@@ -170,6 +171,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `Timing` | `BpmTimeline.cs` | `bpm` 管时间、`speed` 管空间；beat↔秒、beat↔距离换算 |
 | | `SongClock.cs` | 唯一 DSP 时钟：`Schedule` / `Seek` / `SongTime` / `Pause` / `Resume` |
 | | `ChartMotionTimeline.cs` | 歌曲时间 → 玩家位置（节点间线性插值，仅用于推导起点位置） |
+| `Audio` | `AudioEngineWarmer.cs` | 会话级一次性音频引擎预热：播放极短静音让首个 `PlayScheduled` 不因冷启动而晚于谱面 |
 | `Player` | `PerfectRoute.cs` | 烘焙轨道：样本、采样、物理模拟器（离线） |
 | | `Player.cs` | 播放生命周期、节点队列、判定分发、死亡回溯、行动模式切换 |
 | | `PlayerActionMode.cs` | 行动模式基类（Enter/Exit/FixedTick/RespawnTo/SetRewindPose） |
@@ -273,6 +275,8 @@ BpmSegment { beat, bpm, speed }
   并在 `lead` 前置期内保持冻结，等 `AudioSettings.dspTime` 到达后再继续。
   `dspTime` 在暂停期间仍前进，所以恢复不能直接 `UnPause`，必须重新 `PlayScheduled`。
 - 时钟不会自己停：歌曲结束后继续计时（玩法层自行收尾，目前没有收尾逻辑 → 见 H-04）。
+- 首个 `PlayScheduled` 的准时性依赖音频引擎已预热：`Player.Awake` 会先跑一次 `AudioEngineWarmer.WarmUpOnce()`
+  （见 H-25），避免会话内第一次调度因引擎冷启动而晚于 `dspTime`。
 
 #### `ChartMotionTimeline`
 

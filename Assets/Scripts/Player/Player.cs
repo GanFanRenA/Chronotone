@@ -162,6 +162,10 @@ public class Player : MonoBehaviour
 
     void Awake()
     {
+        // 早于 Start 里的首次调度，先把音频引擎焐热，
+        // 避免本会话首个 PlayScheduled 因引擎冷启动而晚于谱面时钟。
+        AudioEngineWarmer.WarmUpOnce();
+
         OriginalPosition = transform.position;
         OriginalRotation = transform.localRotation;
 
