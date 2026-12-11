@@ -3,6 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 开局倒数：进入 MusicScene 后先显示 3 → 2 → 1，再开始播放。
+/// 按 wall-clock 秒倒数（Time.unscaledDeltaTime），与 BPM/beat 无关。
 /// 组件挂在 Canvas 下的 Countdown 节点上（同一物体带 TextMeshProUGUI）；
 /// 若文本缺失，则运行时按兜底样式创建一个，避免强依赖场景手配。
 ///

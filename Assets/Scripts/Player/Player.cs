@@ -71,7 +71,7 @@ public class Player : MonoBehaviour
     /// <summary>西西弗斯模式：死亡后回溯到「死亡时刻 - 4 秒」之前的最后一个节点。</summary>
     private const float SisyphusRewindSeconds = 4f;
 
-    /// <summary>开局倒数时长：期间加载音频、预热引擎并锁输入，归零后开始播放。</summary>
+    /// <summary>开局倒数时长：wall-clock 秒（与 BPM/beat 无关）。期间加载音频、预热引擎并锁输入，归零后开始播放。</summary>
     private const float CountdownSeconds = 3f;
 
     public bool IsRunning => songClock.IsRunning;
@@ -231,7 +231,7 @@ public class Player : MonoBehaviour
     }
 
     /// <summary>
-    /// 开局流程：并行地（1）加载音频数据、（2）显示 3 秒倒数并锁定输入；
+    /// 开局流程：并行地（1）加载音频数据、（2）显示 3 秒倒数（wall-clock 秒，非 beat）并锁定输入；
     /// 倒数归零且音频就绪后再正式调度播放。3 秒窗口给音频加载与引擎预热留足时间，
     /// 保证本会话首个 PlayScheduled 不受冷启动影响，音乐与谱面在任意设备上都能对齐。
     /// </summary>
