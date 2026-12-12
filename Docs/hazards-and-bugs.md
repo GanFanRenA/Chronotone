@@ -139,7 +139,7 @@
   2. 新增 `GameplayScore.cs`（`GameplayScoreCalculator` / `GameplayScoreResult`）：节点分 900000、完整度分 50000−回溯扣分、连击分 50000 封顶，总分 1,000,000。
   3. 新增 `GameplayResultPanel.cs`：`AllNotesResolved` 后暂停（`Player.PausePlayback()` + `BasicJudgement.Pause()` + `timeScale=0`），
      显示总分与详情，并借 `Player.IsPaused` 使 `Esc` / 暂停键失效；「回到主菜单」按钮恢复 `timeScale` 后加载 `Home` 场景。
-  4. 结算面板 UI 由你在 Canvas 预制体里摆好（根节点 `ResultPanel`，见 `runtime-systems.md` §4.7），脚本按名字自动绑定数值文本与 `BackToMenu` 按钮。
+  4. 结算面板已在 `Canvas.prefab` 中摆好（`Canvas` → `ResultPanel` → `Dim` / `Window` → `Title` / `TotalScore` / `Details` / `BackToMenu`，见 `runtime-systems.md` §4.7），脚本按名字自动绑定数值文本与 `BackToMenu` 按钮。
 - **状态**：✅ 已修复。
 
 ---

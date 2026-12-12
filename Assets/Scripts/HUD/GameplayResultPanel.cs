@@ -32,6 +32,7 @@ public sealed class GameplayResultPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI missCountText;
     [SerializeField] private TextMeshProUGUI maxComboText;
     [SerializeField] private TextMeshProUGUI maxPerfectComboText;
+    [SerializeField] private TextMeshProUGUI detailsText;
     [SerializeField] private Button backToMenuButton;
 
     [Header("Main Menu")]
@@ -214,7 +215,15 @@ public sealed class GameplayResultPanel : MonoBehaviour
 
     private void Fill(GameplayScoreResult result)
     {
-        SetText(totalScoreText, result.TotalScore);
+        if (totalScoreText != null)
+            totalScoreText.text = result.TotalScore.ToString();
+
+        if (detailsText != null)
+        {
+            detailsText.text = BuildDetails(result);
+            return;
+        }
+
         SetText(precisionText, result.PrecisionScore);
         SetText(integrityText, result.IntegrityScore);
         SetText(resonanceText, result.ResonanceScore);
@@ -225,6 +234,24 @@ public sealed class GameplayResultPanel : MonoBehaviour
         SetText(missCountText, result.MissCount);
         SetText(maxComboText, result.MaxCombo);
         SetText(maxPerfectComboText, result.MaxPerfectCombo);
+    }
+
+    /// <summary>把三分项、各评价数量、最高连击与死亡次数拼成一块多行详情。</summary>
+    private static string BuildDetails(GameplayScoreResult result)
+    {
+        return
+            $"Precision   {result.PrecisionScore}\n"
+            + $"Integrity   {result.IntegrityScore}\n"
+            + $"Resonance   {result.ResonanceScore}\n"
+            + "\n"
+            + $"Perfect     {result.PerfectCount}\n"
+            + $"Great       {result.GreatCount}\n"
+            + $"Bad         {result.BadCount}\n"
+            + $"Miss        {result.MissCount}\n"
+            + "\n"
+            + $"Max Combo   {result.MaxCombo}\n"
+            + $"Max Perfect {result.MaxPerfectCombo}\n"
+            + $"Deaths      {result.DeathCount}";
     }
 
     private static void SetText(TextMeshProUGUI text, int value)
@@ -310,6 +337,8 @@ public sealed class GameplayResultPanel : MonoBehaviour
             maxComboText = FindText(root, "MaxCombo");
         if (maxPerfectComboText == null)
             maxPerfectComboText = FindText(root, "MaxPerfectCombo");
+        if (detailsText == null)
+            detailsText = FindText(root, "Details");
 
         if (backToMenuButton == null)
         {

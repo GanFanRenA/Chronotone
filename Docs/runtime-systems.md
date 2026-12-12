@@ -561,10 +561,12 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 #### `GameplayResultPanel`
 
-- 挂在 `Canvas` 上；订阅 `BasicJudgement.AllNotesResolved`，触发后暂停游戏并显示 `ResultPanel`（根节点名，默认隐藏）。
-- UI 引用留空时按名字在 `ResultPanel` 下自动查找（也可用 Inspector 引用覆盖）：
-  `TotalScore` / `Precision` / `Integrity` / `Resonance` / `Death` / `Perfect` / `Great` / `Bad` / `Miss` /
-  `MaxCombo` / `MaxPerfectCombo` —— `TextMeshProUGUI`；`BackToMenu` —— `Button`（回到主菜单）。
+- 已在 `Assets/Prefabs/Scene/Canvas.prefab` 里摆好：`Canvas` → `ResultPanel`（默认隐藏）→ `Dim`（全屏遮罩，拦截点击）
+  + `Window`（居中面板）→ `Title` / `TotalScore` / `Details` / `BackToMenu`（按钮，子 `Label`）。
+  `GameplayResultPanel` 组件挂在 `Canvas` 根上，订阅 `BasicJudgement.AllNotesResolved`，触发后暂停游戏并显示 `ResultPanel`。
+- 数值绑定：`TotalScore`（总分）+ `Details`（一块多行文本，`BuildDetails` 拼出 Precision / Integrity / Resonance、
+  Perfect / Great / Bad / Miss 数量、Max Combo / Max Perfect、Deaths）。也兼容逐项文本模式（`Precision`/`Integrity`/…
+  各自 `TextMeshProUGUI`）：给了 `Details` 就用它，否则回落到逐项文本；引用留空时按名字在 `ResultPanel` 下自动查找。
 - 计分数据来源：订阅 `JudgementResolved` 按节点索引去重累计各评价数量（回溯重判覆盖旧成绩，脱轨 `NoteConsumed==false` 不计入）；
   `MaxCombo`/`MaxPerfectCombo` 取 `BasicJudgement`；死亡次数取 `Player.ReviveCount`；总物量取手动触发节点数量。
 - 暂停方式：`Player.PausePlayback()` 冻结时钟与音频 → `BasicJudgement.Pause()` 锁判定 → `Time.timeScale = 0`；
