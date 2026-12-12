@@ -72,7 +72,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/Player.cs` | 播放生命周期、`SongClock` 调度、节点队列、判定分发、死亡回溯（运动历史 + 检查点 + `Seek`）、行动模式切换 |
 | `Assets/Scripts/Player/PlayerActionMode.cs` | 行动模式基类（Enter/Exit/FixedTick/RespawnTo/SetRewindPose…） |
 | `Assets/Scripts/Player/PhysicsActionMode.cs` | 跟轨时严格跟随唯一完美轨道（`body.simulated=false`），脱轨后自由物理（BoxCast 支撑/阻挡/竖直解算），受阻超窗 / 坠落超距 → 死亡 |
-| `Assets/Scripts/Judgement/BasicJudgement.cs` | 判定窗（perfect/great/bad/miss）、任意键/触摸输入、**长按状态机**、自动模式、过期 Miss、空按/Bad 连击、检查点重置 |
+| `Assets/Scripts/Judgement/BasicJudgement.cs` | 判定窗（perfect/great/bad/miss）、任意键/触摸输入、**长按状态机**、自动模式、过期 Miss、空按/Bad 连击、**Combo/PerfectCombo 连击计数**、检查点重置 |
 | `Assets/Scripts/Judgement/JudgementResult.cs` | 判定结果结构（含 `NoteConsumed`/`Derail`）+ `JudgementGrade` |
 | `Assets/Scripts/Player/DeathReason.cs` | 死亡原因枚举：`Miss` / `ClickTooFast` / `ContinuousBad` / `OutOfTrack` |
 
@@ -87,6 +87,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/PerfectRouteLine.cs` | 可选组件：运行时沿整条烘焙轨道生成 `LineRenderer`（与上者功能重叠） |
 | `Assets/Scripts/HUD/GameplayConsole.cs` | Canvas 上的滚动日志：Perfect/Early/Late/Too Early/Too Late + 毫秒、空按 `*N` 累加、死亡原因（`Resynchronize`）；同级 `ConsoleData` 计数条同步 Perfect / Great / Bad·Miss / Total；超长文本按行宽自动缩字号 |
 | `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
+| `Assets/Scripts/HUD/GameplayComboDisplay.cs` | Canvas 中上方的连击提示（Combo 数字 + "Combo" 小字）：`Combo>=3` 才显示；全完美（`Combo==PerfectCombo`）金色，否则白色并在 `PerfectCombo>=3` 时于 "Combo" 下额外显示金色 PerfectCombo 数字；连击增加时整体弹跳一次；纯显示，文本子物体运行时自动创建 |
 | `Assets/Scripts/HUD/RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 `RhythmMode` 节点上，`Bar`/`Notes`/`JudgementLine`/`Popup` 在 Prefab 里可拖拽改布局；判定线在最左（0ms），非 `auto` 节点按拍从右向左滚动（颜色沿用 `NodeAppearanceSet`），判定时在判定线旁弹出「评分 + 延迟」（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示，不影响流程 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |

@@ -1,6 +1,6 @@
 # Chronotone 运行时系统手册
 
-> 覆盖 `Assets/Scripts` 全部 37 个脚本（基准 `3e6deb3` + 西西弗斯模式，2026-12-04 审计）。
+> 覆盖 `Assets/Scripts` 全部 38 个脚本（基准 `3e6deb3` + 西西弗斯模式 + Combo 连击提示，2026-12-04 审计）。
 >
 > 与 [`implementation-summary.md`](implementation-summary.md) 的分工：那份是「已实现功能清单 + 横向对比建议」，
 > 这份是「按调用路径的工程手册」——改了代码该看哪里、运行时谁先谁后、哪些规则不能破。
@@ -53,6 +53,7 @@
 ├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel）
 ├─ PerfectRouteLine（可选，运行时画整条轨道）
 └─ RhythmModeOverlay（CanvasPrefab 的 RhythmMode 节点上，运行时自初始化；屏幕下方居中的滚动节奏条）
+└─ GameplayComboDisplay（CanvasPrefab 的 Combo 节点上，运行时自初始化；屏幕中上方的连击提示）
 ```
 
 数据流一句话：
@@ -108,6 +109,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `PerfectRouteLine` | 沿烘焙轨道生成整条线（受 `maxPoints` 抽稀） |
 | `GameplayConsole` | 找 `Player` / `BasicJudgement`；`TMP_Settings.LoadDefaultSettings()`；预热字体与对象池；绑定 `ConsoleData` 计数文本并清零；订阅事件 |
 | `GameplayStatPanel` | 找 `Player`；`TMP_Settings.LoadDefaultSettings()`；解析字体；创建/复用 `Revive` `Time` 文本；自动禁用同物体上的 `GameplayConsole` |
+| `GameplayComboDisplay` | 找 `Player` / `BasicJudgement`；解析字体；创建/复用 `ComboNum` `Label` `PerfectCombo` 文本并初始隐藏 |
 
 > `Player.Start` 与 `ChartPlayer.Start` 的先后不确定：`Player.Start` 只读 `bakedData`，不依赖 `HoldRouteVisuals`，所以安全。
 
@@ -121,6 +123,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
+| `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时驱动弹跳缩放 |
 | `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定弹字向上飘并淡出 |
 | `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
@@ -204,6 +207,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
+| | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色，连击增加时弹跳；纯显示 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -386,6 +390,7 @@ nextPendingNodeIndex：下一个「可判定」节点（跳过 auto 节点）
 holdActive / holdNodeIndex / holdKey / holdIsTouch：长按状态
 pendingPresses / pendingReleaseTimes：输入队列（在 FixedUpdate 里消费）
 consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
+combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计数；Bad/Miss 清零、ResetFromCheckpoint 清零
 ```
 
 - 输入：`CaptureInput()` 每帧扫描 `Keyboard.current.allKeys` 的 `wasPressedThisFrame` 与 `Touchscreen` 每个触点按下；
@@ -399,7 +404,8 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
     下一个节点是 `auto` 时，越过该节点自动完成长按（无需松开）。
   - 尾判窗已过仍未松开：由 `ExpireMissedNotes` 判 Miss。
 - 自动模式：`Tick` 注入「节点时刻 + `AutoPlayOffset`」的虚拟按下；长按尾用同一偏移作为松开时刻。
-- 检查点：`Pause()` 阻塞判定并清空队列；`ResetFromCheckpoint(nodeIndex)` 把 `judged` 重置为「节点之前已判」并解除阻塞。
+- 检查点：`Pause()` 阻塞判定并清空队列；`ResetFromCheckpoint(nodeIndex)` 把 `judged` 重置为「节点之前已判」并解除阻塞，同时把 `combo`/`perfectCombo` 清零。
+- 连击计数：`Combo`（连续 Perfect/Great）与 `PerfectCombo`（连续 Perfect）对外只读；Perfect 两者 +1，Great 只 `Combo +1` 且 `PerfectCombo` 清零，Bad/Miss 两者清零。
 
 #### `JudgementResult`
 
@@ -455,6 +461,18 @@ consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 - 只显示数值，不显示字段名文字：`Revive` = `Player.ReviveCount`（纯数字，每次死亡回溯重生 +1，见 `CompleteDeathRewind`）；
   `Time` = `Player.SongTime`，格式 `mm:ss.ff`（如 `00:12.34`），负时间按 `00:00.00` 显示。
 - 每次 `Update` 刷新文本；`Start` 里找不到 `Player` 时只警告一次、不更新。
+
+#### `GameplayComboDisplay`
+
+- 挂在 `CanvasPrefab`（`Assets/Prefabs/Scene/Canvas.prefab`）的 `Combo` 节点上（屏幕中上方，锚点 top-center），运行时自初始化；
+  文本子物体（`ComboNum` / `Label` / `PerfectCombo`）缺失时按兜底样式创建（复用字体解析链，见 §4.7 的 `GameplayConsole`）。
+- 每帧读 `BasicJudgement.Combo` / `PerfectCombo`（连击计数见 §4.5）：
+  - `Combo >= 3` 且 `Combo == PerfectCombo`：`ComboNum` 与 `Label`（"Combo"）金色；
+  - `Combo >= 3` 且 `Combo != PerfectCombo`：两者白色，且 `PerfectCombo >= 3` 时在 `Label` 下方额外显示金色 `PerfectCombo` 数字；
+  - `Combo < 3`：不显示。
+- 连击每增加一次，根节点整体弹跳一次（`localScale` 用 `sin` 曲线放大再回缩，`bounceScale` / `bounceDuration` 可调）。
+- 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示（与 `RhythmModeOverlay` 一致），
+  暂停 / 死亡回溯期间整组隐藏。连击计数本身由 `BasicJudgement` 在判定结算与检查点重置时维护。
 
 #### `RhythmModeOverlay`
 

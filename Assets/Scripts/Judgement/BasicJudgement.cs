@@ -47,6 +47,8 @@ public class BasicJudgement : MonoBehaviour
     private bool holdIsTouch;
     private int consecutiveEmptyPresses;
     private int consecutiveBads;
+    private int combo;
+    private int perfectCombo;
     private const int ConsecutiveFailureLimit = 3;
     public float GreatWindowSeconds
     {
@@ -63,6 +65,12 @@ public class BasicJudgement : MonoBehaviour
 
     /// <summary>下一个待判定节点的索引；没有待判节点（已全部消费）时为 -1。</summary>
     public int NextPendingNodeIndex => nextPendingNodeIndex;
+
+    /// <summary>连续判定成功（Perfect / Great）次数。</summary>
+    public int Combo => combo;
+
+    /// <summary>连续 Perfect 次数。</summary>
+    public int PerfectCombo => perfectCombo;
 
     void Awake()
     {
@@ -550,13 +558,21 @@ public class BasicJudgement : MonoBehaviour
         switch (grade)
         {
             case JudgementGrade.Perfect:
+                combo++;
+                perfectCombo++;
+                ResetFailureCounters();
+                break;
+
             case JudgementGrade.Great:
-                // 判定成功重置全部计数。
+                combo++;
+                perfectCombo = 0;
                 ResetFailureCounters();
                 break;
 
             case JudgementGrade.Bad:
                 // Bad 有效果，会打断空按连击；同时累计 Bad 连击。
+                combo = 0;
+                perfectCombo = 0;
                 consecutiveEmptyPresses = 0;
                 consecutiveBads++;
                 if (consecutiveBads >= ConsecutiveFailureLimit)
@@ -567,7 +583,9 @@ public class BasicJudgement : MonoBehaviour
                 break;
 
             case JudgementGrade.Miss:
-                // Miss 由 Player 走死亡流程，不计入连击计数。
+                // Miss 由 Player 走死亡流程；这里清空连击即可。
+                combo = 0;
+                perfectCombo = 0;
                 break;
         }
     }
@@ -655,6 +673,8 @@ public class BasicJudgement : MonoBehaviour
         pendingReleaseTimes.Clear();
         EndHold();
         ResetFailureCounters();
+        combo = 0;
+        perfectCombo = 0;
     }
 
     private bool IsValidPendingNode(int nodeIndex)
