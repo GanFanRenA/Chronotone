@@ -135,10 +135,14 @@ public sealed class GameplayComboDisplay : MonoBehaviour
             else
                 bounceElapsed = 0f;
         }
-        else if (combo < lastCombo && shownVisible)
+        else if (combo < lastCombo && shownVisible && breakShakeElapsed < 0f)
         {
             // 连击断开：冻结当前数字，迅速抖动一下再淡出消失。
+            // 仅在未抖动时采样基准位姿，避免抖动中途再次触发时采样到已旋转的临时值。
             breakShakeElapsed = 0f;
+            bounceElapsed = -1f;
+            tierJumpElapsed = -1f;
+            transform.localScale = baseLocalScale;
             if (rectTransform != null)
                 shakeBasePosition = rectTransform.anchoredPosition;
             shakeBaseRotation = transform.localRotation;
