@@ -208,6 +208,7 @@ public sealed class ComboEdgeParticles : MonoBehaviour
         particle.Rect.sizeDelta = baseSize;
         particle.Rect.localScale = Vector3.one;
         particle.Image.color = color;
+        particle.Image.enabled = true;
         particle.GameObject.SetActive(true);
     }
 
