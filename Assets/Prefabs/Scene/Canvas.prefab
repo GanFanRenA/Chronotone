@@ -559,19 +559,28 @@ MonoBehaviour:
   comboThreshold1: 20
   comboThreshold2: 50
   comboThreshold3: 100
+  comboThreshold4: 200
   perfectComboThreshold: 20
   lv1SpawnRate: 10
   lv2SpawnRate: 18
   lv3SpawnRate: 28
+  lv4SpawnRate: 40
   particleSize: 7
   lv2SizeScale: 1.2
   lv3SizeScale: 1.4
+  lv4SizeScale: 1.6
   particleLifetime: 1.2
   driftSpeedMin: 25
   driftSpeedMax: 70
   jitterStrength: 25
   spawnInset: 6
   shrinkRatio: 0.4
+  speedScaleLv2: 1.2
+  speedScaleLv3: 1.4
+  speedScaleLv4: 1.6
+  lifetimeScaleLv2: 0.85
+  lifetimeScaleLv3: 0.7
+  lifetimeScaleLv4: 0.55
   perfectColor: {r: 1, g: 0.843, b: 0, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 0.85}
   poolSize: 64

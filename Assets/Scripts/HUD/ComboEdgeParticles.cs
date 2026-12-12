@@ -6,7 +6,8 @@ using UnityEngine.UI;
 /// 连击里程碑的四边飘散粒子：连击达到阈值后，屏幕四边持续飘出小粒子并向内漂移、淡出。
 ///   - Combo >= comboThreshold1（默认 20）开始显示；
 ///   - PerfectCombo >= perfectComboThreshold（默认 20）时粒子改为金色，否则普通色；
-///   - Combo >= comboThreshold2（50）/ comboThreshold3（100）逐级提高出生速率与粒子尺寸。
+///   - Combo >= comboThreshold2（50）/ comboThreshold3（100）/ comboThreshold4（200）
+///     逐级提高出生速率、粒子尺寸与移动速度（同时缩短生命周期）。
 /// 纯显示层：只读 <see cref="BasicJudgement"/> 的 Combo / PerfectCombo，不改判定 / 计分流程。
 /// 挂在 CanvasPrefab 的 Canvas 根节点上，运行时自初始化一个全屏容器与粒子对象池。
 /// </summary>
@@ -30,17 +31,20 @@ public sealed class ComboEdgeParticles : MonoBehaviour
     [SerializeField, Min(0)] private int comboThreshold1 = 20;
     [SerializeField, Min(0)] private int comboThreshold2 = 50;
     [SerializeField, Min(0)] private int comboThreshold3 = 100;
+    [SerializeField, Min(0)] private int comboThreshold4 = 200;
     [SerializeField, Min(0)] private int perfectComboThreshold = 20;
 
     [Header("Spawn Rate (per second)")]
     [SerializeField, Min(0f)] private float lv1SpawnRate = 10f;
     [SerializeField, Min(0f)] private float lv2SpawnRate = 18f;
     [SerializeField, Min(0f)] private float lv3SpawnRate = 28f;
+    [SerializeField, Min(0f)] private float lv4SpawnRate = 40f;
 
     [Header("Particle Size")]
     [SerializeField, Min(0f)] private float particleSize = 7f;
     [SerializeField, Min(1f)] private float lv2SizeScale = 1.2f;
     [SerializeField, Min(1f)] private float lv3SizeScale = 1.4f;
+    [SerializeField, Min(1f)] private float lv4SizeScale = 1.6f;
 
     [Header("Motion")]
     [SerializeField, Min(0.01f)] private float particleLifetime = 1.2f;
@@ -51,6 +55,16 @@ public sealed class ComboEdgeParticles : MonoBehaviour
     [SerializeField, Min(0f)] private float spawnInset = 6f;
     [Tooltip("随生命周期缩小的比例：0 不缩小，1 结束时缩到 0。")]
     [SerializeField, Range(0f, 1f)] private float shrinkRatio = 0.4f;
+
+    [Header("Per-Level Speed / Lifetime Scale")]
+    [Tooltip("各档位的移动速度倍率（Lv2 / Lv3 / Lv4）。")]
+    [SerializeField, Min(0f)] private float speedScaleLv2 = 1.2f;
+    [SerializeField, Min(0f)] private float speedScaleLv3 = 1.4f;
+    [SerializeField, Min(0f)] private float speedScaleLv4 = 1.6f;
+    [Tooltip("各档位的生命周期倍率（Lv2 / Lv3 / Lv4），越小消失越快。")]
+    [SerializeField, Min(0.01f)] private float lifetimeScaleLv2 = 0.85f;
+    [SerializeField, Min(0.01f)] private float lifetimeScaleLv3 = 0.7f;
+    [SerializeField, Min(0.01f)] private float lifetimeScaleLv4 = 0.55f;
 
     [Header("Colors")]
     [SerializeField] private Color perfectColor = new Color(1f, 0.843f, 0f, 1f);
@@ -113,17 +127,18 @@ public sealed class ComboEdgeParticles : MonoBehaviour
             ? perfectColor
             : normalColor;
         float spawnRate = GetSpawnRate(level);
-        float sizeScale = GetSizeScale(level);
 
         spawnAccumulator += spawnRate * deltaTime;
         int count = Mathf.FloorToInt(spawnAccumulator);
         spawnAccumulator -= count;
         for (int i = 0; i < count; i++)
-            SpawnParticle(color, sizeScale);
+            SpawnParticle(color, level);
     }
 
     private int GetLevel(int combo)
     {
+        if (combo >= comboThreshold4)
+            return 4;
         if (combo >= comboThreshold3)
             return 3;
         if (combo >= comboThreshold2)
@@ -139,6 +154,7 @@ public sealed class ComboEdgeParticles : MonoBehaviour
         {
             2 => lv2SpawnRate,
             3 => lv3SpawnRate,
+            4 => lv4SpawnRate,
             _ => lv1SpawnRate
         };
     }
@@ -149,11 +165,34 @@ public sealed class ComboEdgeParticles : MonoBehaviour
         {
             2 => lv2SizeScale,
             3 => lv3SizeScale,
+            4 => lv4SizeScale,
             _ => 1f
         };
     }
 
-    private void SpawnParticle(Color color, float sizeScale)
+    private float GetSpeedScale(int level)
+    {
+        return level switch
+        {
+            2 => speedScaleLv2,
+            3 => speedScaleLv3,
+            4 => speedScaleLv4,
+            _ => 1f
+        };
+    }
+
+    private float GetLifetimeScale(int level)
+    {
+        return level switch
+        {
+            2 => lifetimeScaleLv2,
+            3 => lifetimeScaleLv3,
+            4 => lifetimeScaleLv4,
+            _ => 1f
+        };
+    }
+
+    private void SpawnParticle(Color color, int level)
     {
         Particle particle = GetAvailableParticle();
         if (particle == null)
@@ -192,7 +231,11 @@ public sealed class ComboEdgeParticles : MonoBehaviour
                 break;
         }
 
-        float speed = Random.Range(driftSpeedMin, driftSpeedMax);
+        float sizeScale = GetSizeScale(level);
+        float speedScale = GetSpeedScale(level);
+        float lifetimeScale = GetLifetimeScale(level);
+
+        float speed = Random.Range(driftSpeedMin, driftSpeedMax) * speedScale;
         Vector2 velocity = inward * speed +
             Random.insideUnitCircle * jitterStrength;
         Vector2 baseSize = new Vector2(particleSize, particleSize) * sizeScale;
@@ -201,7 +244,8 @@ public sealed class ComboEdgeParticles : MonoBehaviour
         particle.Velocity = velocity;
         particle.BaseSize = baseSize;
         particle.BaseColor = color;
-        particle.Lifetime = particleLifetime * Random.Range(0.7f, 1.3f);
+        particle.Lifetime = particleLifetime * lifetimeScale *
+            Random.Range(0.7f, 1.3f);
         particle.Age = 0f;
         particle.InUse = true;
 

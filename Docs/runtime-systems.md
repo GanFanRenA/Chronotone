@@ -211,7 +211,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色，连击增加时弹跳；纯显示 |
 | | `JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 Canvas 根节点上，判定时全屏四边方形晕影闪一下（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示 |
-| | `ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：Combo>=20 显示、PerfectCombo>=20 金色、>=50 / >=100 逐级加密；纯显示 |
+| | `ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：Combo>=20 显示、PerfectCombo>=20 金色、>=50 / >=100 / >=200 逐级加密并提速；纯显示 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -512,8 +512,11 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
   创建（或复用名为 `ComboParticles` 的）全屏容器与圆形粒子对象池（`poolSize` 个 `Image`，`raycastTarget = false`）。
 - 每帧读 `BasicJudgement.Combo` / `PerfectCombo`，阈值分级：
   - `Combo < comboThreshold1`（20）：不生成粒子；
-  - `>= 20`：开始生成；`>= comboThreshold2`（50）、`>= comboThreshold3`（100）逐级提高出生速率与粒子尺寸；
+  - `>= 20`：开始生成；`>= comboThreshold2`（50）、`>= comboThreshold3`（100）、`>= comboThreshold4`（200）
+    逐级提高出生速率与粒子尺寸；
   - `PerfectCombo >= perfectComboThreshold`（20）时粒子金色，否则普通色。
+- 档位越高粒子越「急」：移动速度按 `speedScaleLv2/3/4` 递增、生命周期按 `lifetimeScaleLv2/3/4` 递减
+  （更快但更早淡出，避免飘进视野中心）。
 - 粒子从四边随机边缘向内漂移（`driftSpeedMin/Max` + `jitterStrength` 抖动），生命周期内淡出并缩小（`shrinkRatio`）。
 - 容器插在其它 HUD 之上、`PausePanel` 之下（`SetSiblingIndex`），保证暂停菜单仍盖在粒子之上。
 - 纯显示层：只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时生成；连击被清零（Bad/Miss/检查点重置）后自然淡出。
