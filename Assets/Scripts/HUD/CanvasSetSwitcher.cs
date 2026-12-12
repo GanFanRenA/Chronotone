@@ -1,13 +1,14 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
 /// Canvas 的多 Set 切换器：
 /// 每个 Set 对应一组按钮 + Clock 的目标位置与缩放。
 /// 切换时 Clock 平滑移动/缩放，旧 Set 按钮淡出、新 Set 按钮淡入（用 CanvasGroup）。
-/// Line 的悬停目标也会跟着换成新 Set 的按钮。
+/// Line 的悬停目标也会跟着换成新 Set 的按钮。运行时按 Esc 自动回到第一个 Set。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class CanvasSetSwitcher : MonoBehaviour
@@ -28,6 +29,10 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
 
     [Tooltip("移动/缩放与淡入淡出共用的插值曲线。")]
     [SerializeField] private AnimationCurve ease = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
+    [Header("Input")]
+    [Tooltip("按 Esc 自动回到第一个 Set（索引 0）。已经在该 Set 时不做任何事。")]
+    [SerializeField] private bool returnToFirstOnEscape = true;
 
     private int currentIndex = -1;
     private Coroutine transition;
@@ -60,6 +65,27 @@ public sealed class CanvasSetSwitcher : MonoBehaviour
 
         if (sets.Length > 0)
             ApplyImmediate(0);
+    }
+
+    private void Update()
+    {
+        if (!returnToFirstOnEscape)
+            return;
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            return;
+
+        ReturnToFirst();
+    }
+
+    /// <summary>回到第一个 Set（索引 0）；已经在该 Set 时不做任何事。</summary>
+    public void ReturnToFirst()
+    {
+        if (currentIndex <= 0)
+            return;
+
+        SwitchTo(0);
     }
 
     /// <summary>切换到指定索引的 Set。</summary>

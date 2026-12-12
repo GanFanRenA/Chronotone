@@ -616,6 +616,9 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
   + `clockScale`（目标缩放，1 = 原始大小）+ `hoverTargets`（该 Set 的 `HomeLineTarget[]`，button + I~XII 编号）。
   因此可逐 Set 修改 Clock 的位置和大小，并逐 Set 配置按钮与小时点。
 - 切换用 `SwitchTo(int)` / `Next()` / `Previous()`（供按钮 OnClick 或代码调用）；`duration` 与 `ease` 控制动画。
+- `Update` 监听 Input System 的 `Keyboard.current.escapeKey`（与 `GameplayPauseMenu` 同一套输入）：
+  当前不在第一个 Set 时按 `Esc` 立即回到 Set 0（走同一套平滑切换），已在该 Set 或尚未初始化时无反应；
+  `returnToFirstOnEscape`（Inspector 开关，默认开）可关闭；`ReturnToFirst()` 公开，供按钮等其它入口复用。
 - 切换时：`Clock` 的 `anchoredPosition` 与 `localScale` 平滑插值到目标；旧 Set 的 `CanvasGroup.alpha → 0`、
   新 Set `alpha → 1`，同时旧 Set `interactable/blocksRaycasts = false`、新 Set 置 true（交互立即切换）。
 - 切换瞬间调用 `HomeLineController.SetTargets(新 Set 的 hoverTargets)`，Line 悬停目标跟着换组，并进入「等待首个悬停」状态（不渲染线）。
