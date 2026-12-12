@@ -126,7 +126,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
 | `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时驱动弹跳缩放 |
-| `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定线旁常驻文字原地刷新为最新评价 + 连续 `评价*N` |
+| `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定线旁常驻文字原地刷新最新评价（连续相同 `评价*N` 白色并放大回弹，换评价旧文字滑出淡出） |
 | `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
@@ -492,9 +492,10 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
   节点标记走对象池（`notePoolSize` 个圆形 `Image`，运行时生成并挂在 `Notes` 下），不随音符数量新建/销毁。
 - 订阅 `BasicJudgement.JudgementResolved` / `EmptyPressed` 与 `Player.DeathOccurred`：
   在判定线旁的常驻文字上原地刷新最新评价——`Perfect`（金）/ `Early`·`Late`（Great，蓝）/ `Too Early`·`Too Late`（Bad，红）/
-  `Miss`（红）/ `Empty` 空打（灰），不显示毫秒延迟；连续相同评价累加为「评价*N」（首次显示纯评价，重复才带 `*N`），
-  换一种评价即从 1 重新计数；死亡回溯时清空该文字与连续计数，重生后从下一条评价重新开始。
-  文字由 `Popup` 模板克隆一份并原地常驻（不再向上飘、不淡出）。
+  `Miss`（红）/ `Empty` 空打（灰），不显示毫秒延迟；`*N` 始终白色（RichText 分色），首次显示纯评价、连续相同才带 `*N`。
+  连续相同评价：`*N` 累加且整段文字做一次「放大再快速回弹」（正弦曲线，`popScale`/`popDuration`）。
+  换成不同评价：旧文字作为滑出弹字从原位置向上飘并淡出（`slideRise`/`slideDuration`，对象池 `slidePoolSize` 份），
+  新评价在原位置显示；死亡回溯时清空常驻文字、滑出弹字与连续计数，重生后从下一条评价重新开始。
 - 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示，
   暂停/死亡回溯期间整条隐藏。时间源是 `Player.SongTime`（死亡回溯 `Seek` 后节点会跟着回跳，与轨道同步）。
 

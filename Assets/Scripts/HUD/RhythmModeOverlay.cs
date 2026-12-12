@@ -10,7 +10,8 @@ using UnityEngine.UI;
 /// 判定线在最左（0ms，完美点击时刻），最右为「当前拍 + lookaheadBeats」；
 /// 需要判定（非 auto）的节点按拍从右向左滚动，滚到判定线时即为其正拍。
 /// 判定线旁有一个常驻文字，始终显示最新评价（Perfect / Early·Late / Too Early·Too Late /
-/// Miss / Empty 空打），连续相同评价原地刷新为「评价*N」，不显示毫秒延迟。
+/// Miss / Empty 空打），不显示毫秒延迟；连续相同评价原地刷新为「评价*N」（*N 白色，整段文字放大回弹一下），
+/// 换成不同评价时把旧文字向上滑出并淡出。
 /// 纯显示层：不改变原游戏流程，读取 Player.SongTime 与 BasicJudgement 事件同步运行。
 /// </summary>
 [DisallowMultipleComponent]
@@ -42,6 +43,28 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         public Color Color { get; }
     }
 
+    private sealed class SlidePopup
+    {
+        public GameObject Root;
+        public RectTransform Rect;
+        public TextMeshProUGUI Text;
+        public CanvasGroup CanvasGroup;
+        public float Age;
+        public bool Active;
+
+        public SlidePopup(
+            GameObject root,
+            RectTransform rect,
+            TextMeshProUGUI text,
+            CanvasGroup canvasGroup)
+        {
+            Root = root;
+            Rect = rect;
+            Text = text;
+            CanvasGroup = canvasGroup;
+        }
+    }
+
     [Header("Layout（可在 CanvasPrefab 里拖拽 Bar/Notes/JudgementLine/Popup 调整）")]
     [SerializeField, Min(1f)] private float nodeSize = 26f;
     [SerializeField, Min(1)] private int notePoolSize = 48;
@@ -55,6 +78,13 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         new Color(1f, 0.18f, 0.16f, 1f);
     [SerializeField] private Color emptyColor =
         new Color(0.82f, 0.82f, 0.82f, 1f);
+
+    [Header("Judgement Text（评价文字 / 换评价滑出 / 连续弹跳）")]
+    [SerializeField, Min(0f)] private float slideRise = 30f;
+    [SerializeField, Min(0.05f)] private float slideDuration = 0.9f;
+    [SerializeField, Min(1)] private int slidePoolSize = 4;
+    [SerializeField, Min(0f)] private float popScale = 0.2f;
+    [SerializeField, Min(0.01f)] private float popDuration = 0.15f;
 
     // Prefab 里的布局引用（按名字解析，见 ResolveLayout）。
     private RectTransform barRect;
@@ -75,9 +105,15 @@ public sealed class RhythmModeOverlay : MonoBehaviour
     private bool subscribedDeath;
 
     private readonly List<NoteVisual> notePool = new List<NoteVisual>();
+    private readonly List<SlidePopup> slidePool = new List<SlidePopup>();
+    private Vector2 popupBasePosition;
     private TextMeshProUGUI judgementText;
+    private Vector3 judgementBaseScale = Vector3.one;
     private string currentLabel;
+    private Color currentColor;
     private int consecutiveSameCount;
+    private float popElapsed = -1f;
+    private int nextSlideIndex;
     private bool resetJudgementPending;
 
     private Sprite circleSprite;
@@ -154,6 +190,9 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         popupTemplate = popupTransform != null
             ? popupTransform.GetComponent<TextMeshProUGUI>()
             : null;
+        popupBasePosition = popupTemplate != null
+            ? popupTemplate.rectTransform.anchoredPosition
+            : new Vector2(12f, 6f);
 
         layoutResolved = true;
     }
@@ -261,10 +300,42 @@ public sealed class RhythmModeOverlay : MonoBehaviour
             false);
         judgementObject.name = "JudgementText";
         judgementText = judgementObject.GetComponent<TextMeshProUGUI>();
+        judgementBaseScale = judgementObject.transform.localScale;
         if (judgementText != null)
         {
+            judgementText.richText = true;
             judgementText.raycastTarget = false;
             judgementText.gameObject.SetActive(false);
+        }
+
+        for (int i = 0; i < slidePoolSize; i++)
+        {
+            var slideObject = Instantiate(
+                popupTemplate.gameObject,
+                parent,
+                false);
+            slideObject.name = $"JudgementSlide_{i:00}";
+
+            var slideRect = slideObject.GetComponent<RectTransform>();
+            var slideText = slideObject.GetComponent<TextMeshProUGUI>();
+            var slideGroup = slideObject.GetComponent<CanvasGroup>();
+            if (slideGroup == null)
+                slideGroup = slideObject.AddComponent<CanvasGroup>();
+            if (slideText != null)
+            {
+                slideText.richText = true;
+                slideText.raycastTarget = false;
+            }
+            slideGroup.alpha = 0f;
+            slideGroup.blocksRaycasts = false;
+            slideGroup.interactable = false;
+            slideObject.SetActive(false);
+
+            slidePool.Add(new SlidePopup(
+                slideObject,
+                slideRect,
+                slideText,
+                slideGroup));
         }
     }
 
@@ -316,6 +387,9 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
         for (int i = assigned; i < notePool.Count; i++)
             notePool[i].Root.SetActive(false);
+
+        UpdateJudgementPop(Time.unscaledDeltaTime);
+        UpdateSlidePopups(Time.unscaledDeltaTime);
     }
 
     private int LowerBound(float beat)
@@ -380,7 +454,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
                 break;
         }
 
-        ShowJudgementText(label, color);
+        ShowJudgement(label, color);
     }
 
     private void HandleEmptyPress(int consecutiveCount)
@@ -388,7 +462,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         if (!initialized)
             return;
 
-        ShowJudgementText("Empty", emptyColor);
+        ShowJudgement("Empty", emptyColor);
     }
 
     private void HandleDeath(DeathReason reason)
@@ -398,33 +472,153 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         resetJudgementPending = true;
     }
 
-    /// <summary>常驻判定文字：原地显示最新评价，连续相同评价累加为「评价*N」。</summary>
-    private void ShowJudgementText(string label, Color color)
+    /// <summary>
+    /// 常驻判定文字：原地显示最新评价；连续相同评价累加为「评价*N」并整段放大回弹，
+    /// 换成不同评价时把旧文字作为滑出弹字向上飘、淡出。
+    /// </summary>
+    private void ShowJudgement(string label, Color color)
     {
         if (judgementText == null)
             return;
 
-        if (label == currentLabel)
+        bool sameAsPrevious =
+            currentLabel != null && label == currentLabel;
+
+        if (sameAsPrevious)
+        {
             consecutiveSameCount++;
+            popElapsed = 0f;
+        }
         else
         {
+            if (currentLabel != null)
+            {
+                SpawnSlidePopup(BuildJudgementText(
+                    currentLabel,
+                    currentColor,
+                    consecutiveSameCount));
+            }
+
             currentLabel = label;
+            currentColor = color;
             consecutiveSameCount = 1;
+            popElapsed = -1f;
+            judgementText.rectTransform.localScale =
+                judgementBaseScale;
         }
 
-        judgementText.text = consecutiveSameCount > 1
-            ? $"{label}*{consecutiveSameCount}"
-            : label;
-        judgementText.color = color;
+        ApplyJudgementText();
+    }
+
+    private void ApplyJudgementText()
+    {
+        judgementText.text = BuildJudgementText(
+            currentLabel,
+            currentColor,
+            consecutiveSameCount);
+        judgementText.rectTransform.anchoredPosition =
+            popupBasePosition;
         judgementText.gameObject.SetActive(true);
+    }
+
+    private void SpawnSlidePopup(string text)
+    {
+        if (slidePool.Count == 0)
+            return;
+
+        SlidePopup popup = slidePool[nextSlideIndex];
+        nextSlideIndex = (nextSlideIndex + 1) % slidePool.Count;
+
+        popup.Text.text = text;
+        popup.Rect.anchoredPosition = popupBasePosition;
+        popup.Age = 0f;
+        popup.Active = true;
+        popup.CanvasGroup.alpha = 1f;
+        popup.Root.SetActive(true);
+    }
+
+    private void UpdateSlidePopups(float deltaTime)
+    {
+        for (int i = 0; i < slidePool.Count; i++)
+        {
+            SlidePopup popup = slidePool[i];
+            if (!popup.Active)
+                continue;
+
+            popup.Age += deltaTime;
+            float progress = Mathf.Clamp01(
+                popup.Age / Mathf.Max(0.05f, slideDuration));
+            popup.CanvasGroup.alpha = 1f - progress;
+            popup.Rect.anchoredPosition = new Vector2(
+                popupBasePosition.x,
+                popupBasePosition.y + slideRise * progress);
+
+            if (progress >= 1f)
+            {
+                popup.Active = false;
+                popup.Root.SetActive(false);
+            }
+        }
+    }
+
+    private void UpdateJudgementPop(float deltaTime)
+    {
+        if (judgementText == null)
+            return;
+
+        if (popElapsed < 0f)
+        {
+            judgementText.rectTransform.localScale =
+                judgementBaseScale;
+            return;
+        }
+
+        popElapsed += deltaTime;
+        float progress = Mathf.Clamp01(
+            popElapsed / Mathf.Max(0.001f, popDuration));
+        float curve = Mathf.Sin(progress * Mathf.PI);
+        judgementText.rectTransform.localScale =
+            judgementBaseScale * (1f + popScale * curve);
+
+        if (progress >= 1f)
+        {
+            popElapsed = -1f;
+            judgementText.rectTransform.localScale =
+                judgementBaseScale;
+        }
+    }
+
+    /// <summary>评价文字：label 用评价色，*N 始终白色（RichText 分色）。</summary>
+    private static string BuildJudgementText(
+        string label,
+        Color labelColor,
+        int count)
+    {
+        string colored =
+            $"<color=#{ColorUtility.ToHtmlStringRGB(labelColor)}>{label}</color>";
+        return count > 1
+            ? $"{colored}<color=#FFFFFF>*{count}</color>"
+            : colored;
     }
 
     private void ResetJudgementText()
     {
         currentLabel = null;
+        currentColor = Color.white;
         consecutiveSameCount = 0;
+        popElapsed = -1f;
         if (judgementText != null)
+        {
+            judgementText.rectTransform.localScale =
+                judgementBaseScale;
             judgementText.gameObject.SetActive(false);
+        }
+
+        for (int i = 0; i < slidePool.Count; i++)
+        {
+            slidePool[i].Active = false;
+            slidePool[i].Root.SetActive(false);
+        }
     }
 
     private void SetBarVisible(bool visible)
