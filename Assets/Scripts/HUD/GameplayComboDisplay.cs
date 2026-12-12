@@ -60,8 +60,9 @@ public sealed class GameplayComboDisplay : MonoBehaviour
 
     private BasicJudgement judgement;
     private Vector3 baseLocalScale = Vector3.one;
-    private Vector3 baseLocalPosition;
-    private Quaternion baseLocalRotation;
+    private RectTransform rectTransform;
+    private Vector2 shakeBasePosition;
+    private Quaternion shakeBaseRotation;
     private CanvasGroup comboGroup;
     private bool active;
     private int lastCombo;
@@ -75,8 +76,7 @@ public sealed class GameplayComboDisplay : MonoBehaviour
     private void Awake()
     {
         baseLocalScale = transform.localScale;
-        baseLocalPosition = transform.localPosition;
-        baseLocalRotation = transform.localRotation;
+        rectTransform = transform as RectTransform;
     }
 
     private void Start()
@@ -139,6 +139,9 @@ public sealed class GameplayComboDisplay : MonoBehaviour
         {
             // 连击断开：冻结当前数字，迅速抖动一下再淡出消失。
             breakShakeElapsed = 0f;
+            if (rectTransform != null)
+                shakeBasePosition = rectTransform.anchoredPosition;
+            shakeBaseRotation = transform.localRotation;
         }
         lastCombo = combo;
 
@@ -257,9 +260,10 @@ public sealed class GameplayComboDisplay : MonoBehaviour
         float rotation = Mathf.Sin(angle * 0.7f) *
             breakShakeRotation * decay;
 
-        transform.localPosition = baseLocalPosition +
-            new Vector3(offsetX, offsetY, 0f);
-        transform.localRotation = baseLocalRotation *
+        if (rectTransform != null)
+            rectTransform.anchoredPosition =
+                shakeBasePosition + new Vector2(offsetX, offsetY);
+        transform.localRotation = shakeBaseRotation *
             Quaternion.Euler(0f, 0f, rotation);
 
         if (comboGroup != null)
@@ -276,8 +280,9 @@ public sealed class GameplayComboDisplay : MonoBehaviour
         if (progress >= 1f)
         {
             breakShakeElapsed = -1f;
-            transform.localPosition = baseLocalPosition;
-            transform.localRotation = baseLocalRotation;
+            if (rectTransform != null)
+                rectTransform.anchoredPosition = shakeBasePosition;
+            transform.localRotation = shakeBaseRotation;
             if (comboGroup != null)
                 comboGroup.alpha = 1f;
 
