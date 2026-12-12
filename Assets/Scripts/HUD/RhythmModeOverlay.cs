@@ -9,7 +9,8 @@ using UnityEngine.UI;
 /// 节点容器（Notes）与判定弹字模板（Popup）都在 Prefab 里直接摆好、可拖拽调整布局。
 /// 判定线在最左（0ms，完美点击时刻），最右为「当前拍 + lookaheadBeats」；
 /// 需要判定（非 auto）的节点按拍从右向左滚动，滚到判定线时即为其正拍。
-/// 每次判定在判定线旁弹出「评分 + 延迟」：Perfect 金、Great 蓝、Bad/Miss 红。
+/// 判定线旁有一个常驻文字，始终显示最新评价（Perfect / Early·Late / Too Early·Too Late /
+/// Miss / Empty 空打），连续相同评价原地刷新为「评价*N」，不显示毫秒延迟。
 /// 纯显示层：不改变原游戏流程，读取 Player.SongTime 与 BasicJudgement 事件同步运行。
 /// </summary>
 [DisallowMultipleComponent]
@@ -29,29 +30,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         }
     }
 
-    private sealed class Popup
-    {
-        public GameObject Root;
-        public RectTransform Rect;
-        public TextMeshProUGUI Text;
-        public CanvasGroup CanvasGroup;
-        public float StartX;
-        public float Age;
-        public bool Active;
-
-        public Popup(
-            GameObject root,
-            RectTransform rect,
-            TextMeshProUGUI text,
-            CanvasGroup canvasGroup)
-        {
-            Root = root;
-            Rect = rect;
-            Text = text;
-            CanvasGroup = canvasGroup;
-        }
-    }
-
     private readonly struct RhythmNote
     {
         public RhythmNote(float beat, Color color)
@@ -66,10 +44,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
     [Header("Layout（可在 CanvasPrefab 里拖拽 Bar/Notes/JudgementLine/Popup 调整）")]
     [SerializeField, Min(1f)] private float nodeSize = 26f;
-    [SerializeField, Min(0f)] private float popupRise = 30f;
-    [SerializeField, Min(0.05f)] private float popupDuration = 0.9f;
     [SerializeField, Min(1)] private int notePoolSize = 48;
-    [SerializeField, Min(1)] private int popupPoolSize = 4;
 
     [Header("Colors")]
     [SerializeField] private Color perfectColor =
@@ -78,6 +53,8 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         new Color(0.3f, 0.65f, 1f, 1f);
     [SerializeField] private Color badMissColor =
         new Color(1f, 0.18f, 0.16f, 1f);
+    [SerializeField] private Color emptyColor =
+        new Color(0.82f, 0.82f, 0.82f, 1f);
 
     // Prefab 里的布局引用（按名字解析，见 ResolveLayout）。
     private RectTransform barRect;
@@ -85,7 +62,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
     private RectTransform judgementLineRect;
     private TextMeshProUGUI popupTemplate;
     private GameObject barObject;
-    private Vector2 popupBasePosition;
 
     private Player player;
     private ChartPlayer chartPlayer;
@@ -96,10 +72,13 @@ public sealed class RhythmModeOverlay : MonoBehaviour
     private bool layoutResolved;
     private bool initialized;
     private bool subscribed;
+    private bool subscribedDeath;
 
     private readonly List<NoteVisual> notePool = new List<NoteVisual>();
-    private readonly List<Popup> popupPool = new List<Popup>();
-    private int nextPopupIndex;
+    private TextMeshProUGUI judgementText;
+    private string currentLabel;
+    private int consecutiveSameCount;
+    private bool resetJudgementPending;
 
     private Sprite circleSprite;
     private Texture2D circleTexture;
@@ -132,7 +111,14 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         if (judgement != null)
         {
             judgement.JudgementResolved += HandleJudgement;
+            judgement.EmptyPressed += HandleEmptyPress;
             subscribed = true;
+        }
+
+        if (player != null)
+        {
+            player.DeathOccurred += HandleDeath;
+            subscribedDeath = true;
         }
 
         initialized = true;
@@ -168,9 +154,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         popupTemplate = popupTransform != null
             ? popupTransform.GetComponent<TextMeshProUGUI>()
             : null;
-        popupBasePosition = popupTemplate != null
-            ? popupTemplate.rectTransform.anchoredPosition
-            : new Vector2(12f, 6f);
 
         layoutResolved = true;
     }
@@ -271,29 +254,17 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
         Transform parent = popupTemplate.transform.parent;
         popupTemplate.gameObject.SetActive(false);
-        for (int i = 0; i < popupPoolSize; i++)
+
+        var judgementObject = Instantiate(
+            popupTemplate.gameObject,
+            parent,
+            false);
+        judgementObject.name = "JudgementText";
+        judgementText = judgementObject.GetComponent<TextMeshProUGUI>();
+        if (judgementText != null)
         {
-            var popupObject = Instantiate(
-                popupTemplate.gameObject,
-                parent,
-                false);
-            popupObject.name = $"JudgementPopup_{i:00}";
-
-            var popupRect = popupObject.GetComponent<RectTransform>();
-            var popupText = popupObject.GetComponent<TextMeshProUGUI>();
-            var popupGroup = popupObject.GetComponent<CanvasGroup>();
-            if (popupGroup == null)
-                popupGroup = popupObject.AddComponent<CanvasGroup>();
-            popupGroup.alpha = 0f;
-            popupGroup.blocksRaycasts = false;
-            popupGroup.interactable = false;
-            popupObject.SetActive(false);
-
-            popupPool.Add(new Popup(
-                popupObject,
-                popupRect,
-                popupText,
-                popupGroup));
+            judgementText.raycastTarget = false;
+            judgementText.gameObject.SetActive(false);
         }
     }
 
@@ -305,6 +276,13 @@ public sealed class RhythmModeOverlay : MonoBehaviour
         bool show = player.IsRunning &&
             !player.IsPaused &&
             !player.IsRewinding;
+
+        if (resetJudgementPending)
+        {
+            ResetJudgementText();
+            resetJudgementPending = false;
+        }
+
         SetBarVisible(show);
         if (!show)
             return;
@@ -338,8 +316,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
         for (int i = assigned; i < notePool.Count; i++)
             notePool[i].Root.SetActive(false);
-
-        UpdatePopups(Time.unscaledDeltaTime);
     }
 
     private int LowerBound(float beat)
@@ -379,7 +355,7 @@ public sealed class RhythmModeOverlay : MonoBehaviour
 
     private void HandleJudgement(JudgementResult result)
     {
-        if (!initialized || popupPool.Count == 0)
+        if (!initialized)
             return;
 
         string label;
@@ -391,11 +367,11 @@ public sealed class RhythmModeOverlay : MonoBehaviour
                 color = perfectColor;
                 break;
             case JudgementGrade.Great:
-                label = "Great";
+                label = result.TimeDelta < 0d ? "Early" : "Late";
                 color = greatColor;
                 break;
             case JudgementGrade.Bad:
-                label = "Bad";
+                label = result.TimeDelta < 0d ? "Too Early" : "Too Late";
                 color = badMissColor;
                 break;
             default:
@@ -404,44 +380,51 @@ public sealed class RhythmModeOverlay : MonoBehaviour
                 break;
         }
 
-        Popup popup = popupPool[nextPopupIndex];
-        nextPopupIndex = (nextPopupIndex + 1) % popupPool.Count;
-
-        popup.Text.text =
-            $"{label} {FormatDelayMs(result.TimeDelta)}";
-        popup.Text.color = color;
-        popup.StartX = LaneLeft + popupBasePosition.x;
-        popup.Age = 0f;
-        popup.Active = true;
-        popup.Rect.anchoredPosition = new Vector2(
-            popup.StartX,
-            popupBasePosition.y);
-        popup.CanvasGroup.alpha = 1f;
-        popup.Root.SetActive(true);
+        ShowJudgementText(label, color);
     }
 
-    private void UpdatePopups(float deltaTime)
+    private void HandleEmptyPress(int consecutiveCount)
     {
-        for (int i = 0; i < popupPool.Count; i++)
+        if (!initialized)
+            return;
+
+        ShowJudgementText("Empty", emptyColor);
+    }
+
+    private void HandleDeath(DeathReason reason)
+    {
+        // 死亡回溯会重放同一段：标记在下一帧清空常驻文字与连续计数，
+        // 避免「死亡前 Perfect*3 + 重生后 Perfect」被误累加为 Perfect*4。
+        resetJudgementPending = true;
+    }
+
+    /// <summary>常驻判定文字：原地显示最新评价，连续相同评价累加为「评价*N」。</summary>
+    private void ShowJudgementText(string label, Color color)
+    {
+        if (judgementText == null)
+            return;
+
+        if (label == currentLabel)
+            consecutiveSameCount++;
+        else
         {
-            Popup popup = popupPool[i];
-            if (!popup.Active)
-                continue;
-
-            popup.Age += deltaTime;
-            float progress = Mathf.Clamp01(
-                popup.Age / Mathf.Max(0.05f, popupDuration));
-            popup.CanvasGroup.alpha = 1f - progress;
-            popup.Rect.anchoredPosition = new Vector2(
-                popup.StartX,
-                popupBasePosition.y + popupRise * progress);
-
-            if (progress >= 1f)
-            {
-                popup.Active = false;
-                popup.Root.SetActive(false);
-            }
+            currentLabel = label;
+            consecutiveSameCount = 1;
         }
+
+        judgementText.text = consecutiveSameCount > 1
+            ? $"{label}*{consecutiveSameCount}"
+            : label;
+        judgementText.color = color;
+        judgementText.gameObject.SetActive(true);
+    }
+
+    private void ResetJudgementText()
+    {
+        currentLabel = null;
+        consecutiveSameCount = 0;
+        if (judgementText != null)
+            judgementText.gameObject.SetActive(false);
     }
 
     private void SetBarVisible(bool visible)
@@ -453,8 +436,15 @@ public sealed class RhythmModeOverlay : MonoBehaviour
     private void OnDestroy()
     {
         if (subscribed && judgement != null)
+        {
             judgement.JudgementResolved -= HandleJudgement;
+            judgement.EmptyPressed -= HandleEmptyPress;
+        }
         subscribed = false;
+
+        if (subscribedDeath && player != null)
+            player.DeathOccurred -= HandleDeath;
+        subscribedDeath = false;
 
         if (circleSprite != null)
         {
@@ -467,17 +457,6 @@ public sealed class RhythmModeOverlay : MonoBehaviour
             Destroy(circleTexture);
             circleTexture = null;
         }
-    }
-
-    private static string FormatDelayMs(double timeDelta)
-    {
-        int milliseconds =
-            Mathf.RoundToInt((float)(timeDelta * 1000d));
-        if (milliseconds > 0)
-            return $"+{milliseconds}ms";
-        if (milliseconds < 0)
-            return $"{milliseconds}ms";
-        return "0ms";
     }
 
     private static Sprite CreateCircleSprite()

@@ -126,7 +126,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
 | `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时驱动弹跳缩放 |
-| `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定弹字向上飘并淡出 |
+| `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定线旁常驻文字原地刷新为最新评价 + 连续 `评价*N` |
 | `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
@@ -208,7 +208,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
-| | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
+| | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 常驻判定文字（最新评价 + 连续 `评价*N`，纯显示，不影响流程） |
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色，连击增加时弹跳；纯显示 |
 | | `JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 Canvas 根节点上，判定时全屏四边方形晕影闪一下（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示 |
 | | `ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：Combo>=20 显示、PerfectCombo>=20 金色、>=50 / >=100 / >=200 逐级加密并提速；纯显示 |
@@ -481,8 +481,8 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
 #### `RhythmModeOverlay`
 
 - 挂在 `CanvasPrefab`（`Assets/Prefabs/Scene/Canvas.prefab`）的 `RhythmMode` 节点上，运行时自初始化；
-  布局（条的位置/大小、判定线、节点容器、弹字模板）都在 Prefab 里直接摆好、可拖拽调整。
-  层级约定：`RhythmMode` → `Bar`（Image 背景）→ `Notes`（节点容器，拉伸到 Bar）/ `JudgementLine`（判定线）/ `Popup`（弹字模板）。
+  布局（条的位置/大小、判定线、节点容器、判定文字模板）都在 Prefab 里直接摆好、可拖拽调整。
+  层级约定：`RhythmMode` → `Bar`（Image 背景）→ `Notes`（节点容器，拉伸到 Bar）/ `JudgementLine`（判定线）/ `Popup`（判定文字模板）。
 - `Start` 里读 `GameSettings.RhythmModeEnabled`：未开启时隐藏 `Bar` 并 `enabled = false`；
   开启后自动找 `Player`（→ `chartPlayer` / `BasicJudgement` / `BpmTimeline` / `Nodes`）。
 - 判定线在最左（0ms，完美点击时刻）；窗口为「当前拍 → 当前拍 + `rhythmModeLookaheadBeats`（默认 5）」，
@@ -490,8 +490,11 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
   随时间推进向左滚动，滚到判定线即为其正拍。
 - 只显示需要判定（非 `auto`）的节点；颜色沿用 `NodeAppearanceSet` 的动作配色（alpha 强制 1）。
   节点标记走对象池（`notePoolSize` 个圆形 `Image`，运行时生成并挂在 `Notes` 下），不随音符数量新建/销毁。
-- 订阅 `BasicJudgement.JudgementResolved`：在判定线旁弹出「评分 + 延迟」（`Perfect +12ms` / `Great -8ms` / `Bad/Miss`），
-  颜色 Perfect 金、Great 蓝、Bad/Miss 红；弹字从 `Popup` 模板克隆 `popupPoolSize` 份并向上飘、淡出。
+- 订阅 `BasicJudgement.JudgementResolved` / `EmptyPressed` 与 `Player.DeathOccurred`：
+  在判定线旁的常驻文字上原地刷新最新评价——`Perfect`（金）/ `Early`·`Late`（Great，蓝）/ `Too Early`·`Too Late`（Bad，红）/
+  `Miss`（红）/ `Empty` 空打（灰），不显示毫秒延迟；连续相同评价累加为「评价*N」（首次显示纯评价，重复才带 `*N`），
+  换一种评价即从 1 重新计数；死亡回溯时清空该文字与连续计数，重生后从下一条评价重新开始。
+  文字由 `Popup` 模板克隆一份并原地常驻（不再向上飘、不淡出）。
 - 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示，
   暂停/死亡回溯期间整条隐藏。时间源是 `Player.SongTime`（死亡回溯 `Seek` 后节点会跟着回跳，与轨道同步）。
 
@@ -741,8 +744,8 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 | --- | --- | --- |
 | `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay`、`JudgementVignette` |
 | `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
-| `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole` |
-| `Player.DeathOccurred` | 死亡原因 | `GameplayConsole` |
+| `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole`、`RhythmModeOverlay` |
+| `Player.DeathOccurred` | 死亡原因 | `GameplayConsole`、`RhythmModeOverlay` |
 | `Player.ActionModeChanged` | 行动模式切换 | 目前无订阅者 |
 | `NodeAppearanceSet.Changed` | 配色改动 | Chart Timeline |
 | `ChartPlayer.BakedDataChanged` | 烘焙产物变化（Bake / 清空 / 迁移） | Chart Timeline（立即重算过期提示） |
