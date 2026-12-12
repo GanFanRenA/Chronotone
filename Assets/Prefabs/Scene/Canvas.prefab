@@ -665,6 +665,18 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   bounceScale: 0.16
   bounceDuration: 0.18
+  tierThresholds:
+  - 20
+  - 50
+  - 100
+  - 200
+  tierJumpScale: 0.45
+  tierJumpDuration: 0.3
+  breakShakeDuration: 0.3
+  breakShakeStrength: 12
+  breakShakeRotation: 6
+  breakShakeCycles: 2.5
+  breakFadeStart: 0.5
 --- !u!1 &3220583524498760596
 GameObject:
   m_ObjectHideFlags: 0

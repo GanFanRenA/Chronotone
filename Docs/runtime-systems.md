@@ -125,7 +125,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `StageFlyAnimation` / `StageDisplayAnimation` | **只有在没有 `StageAnimationDriver` 时**才自己每帧 `Update`（回退路径） |
 | `GameplayConsole` | 条目淡入、上浮、淡出、回收；`ConsoleData` 计数按节点去重刷新 |
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
-| `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时驱动弹跳缩放 |
+| `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出 |
 | `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定线旁常驻文字原地刷新最新评价（连续相同 `评价*N` 白色并放大回弹，换评价旧文字滑出淡出） |
 | `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
@@ -209,7 +209,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 常驻判定文字（最新评价 + 连续 `评价*N`，纯显示，不影响流程） |
-| | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色，连击增加时弹跳；纯显示 |
+| | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出；纯显示 |
 | | `JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 Canvas 根节点上，判定时全屏四边方形晕影闪一下（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示 |
 | | `ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：Combo>=20 显示、PerfectCombo>=20 金色、>=50 / >=100 / >=200 逐级加密并提速；纯显示 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
@@ -474,7 +474,10 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
   - `Combo >= 3` 且 `Combo == PerfectCombo`：`ComboNum` 与 `Label`（"Combo"）金色；
   - `Combo >= 3` 且 `Combo != PerfectCombo`：两者白色，且 `PerfectCombo >= 3` 时在 `Label` 下方额外显示金色 `PerfectCombo` 数字；
   - `Combo < 3`：不显示。
-- 连击每增加一次，根节点整体弹跳一次（`localScale` 用 `sin` 曲线放大再回缩，`bounceScale` / `bounceDuration` 可调）。
+- 连击每增加一次，根节点整体弹跳一次（`localScale` 用 `sin` 曲线放大再回缩，`bounceScale` / `bounceDuration` 可调）；
+  跨越升阶阈值（`tierThresholds`，默认 20/50/100/200）时改用更大的 `tierJumpScale` 猛烈弹跳一次。
+- 连击断开（`Combo` 回落）时：冻结当前数字，按 `breakShakeDuration` 迅速抖动（位移 `breakShakeStrength` + 旋转 `breakShakeRotation`，
+  衰减振荡 `breakShakeCycles` 次），并从 `breakFadeStart` 起经 `CanvasGroup` 淡出，结束后隐藏。
 - 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示（与 `RhythmModeOverlay` 一致），
   暂停 / 死亡回溯期间整组隐藏。连击计数本身由 `BasicJudgement` 在判定结算与检查点重置时维护。
 

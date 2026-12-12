@@ -8,9 +8,10 @@ using UnityEngine;
 ///   - Combo >= 3 且 Combo != PerfectCombo：数字与 "Combo" 小字白色，
 ///     且 PerfectCombo >= 3 时在 "Combo" 小字下方额外显示一个金色 PerfectCombo 数字；
 ///   - Combo < 3：不显示。
-/// 连击增加时整体弹跳一次（Scale 放大再快速回缩）。
+/// 连击增加时整体弹跳一次；跨越升阶阈值（20/50/100/200）时猛烈弹跳一次；
+/// 连击断开时数字迅速抖动一下再淡出消失。
 /// 挂到 CanvasPrefab 的 Combo 节点上；文本子物体缺失时会在运行时自动创建，
-/// 布局与字号/颜色/弹跳参数都可在 Inspector 调整。
+/// 布局与字号/颜色/弹跳/抖动参数都可在 Inspector 调整。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GameplayComboDisplay : MonoBehaviour
@@ -38,18 +39,44 @@ public sealed class GameplayComboDisplay : MonoBehaviour
     [SerializeField, Min(0f)] private float bounceScale = 0.16f;
     [SerializeField, Min(0.01f)] private float bounceDuration = 0.18f;
 
+    [Header("Tier Jump（升阶猛烈跳）")]
+    [Tooltip("升阶阈值，与四边粒子档位一致（20/50/100/200）。")]
+    [SerializeField] private int[] tierThresholds = { 20, 50, 100, 200 };
+    [Tooltip("升阶时相对 1 的额外放大比例（比普通弹跳更大更猛）。")]
+    [SerializeField, Min(0f)] private float tierJumpScale = 0.45f;
+    [SerializeField, Min(0.01f)] private float tierJumpDuration = 0.3f;
+
+    [Header("Combo Break Shake（断连抖动）")]
+    [Tooltip("断连后抖动再消失的总时长（秒）。")]
+    [SerializeField, Min(0.01f)] private float breakShakeDuration = 0.3f;
+    [Tooltip("抖动位移幅度（Canvas 单位）。")]
+    [SerializeField, Min(0f)] private float breakShakeStrength = 12f;
+    [Tooltip("抖动旋转幅度（度）。")]
+    [SerializeField, Min(0f)] private float breakShakeRotation = 6f;
+    [Tooltip("抖动振荡次数（越大抖得越碎）。")]
+    [SerializeField, Min(0.1f)] private float breakShakeCycles = 2.5f;
+    [Tooltip("开始淡出的进度（0~1，1 为不淡出直接消失）。")]
+    [SerializeField, Range(0f, 1f)] private float breakFadeStart = 0.5f;
+
     private BasicJudgement judgement;
     private Vector3 baseLocalScale = Vector3.one;
+    private Vector3 baseLocalPosition;
+    private Quaternion baseLocalRotation;
+    private CanvasGroup comboGroup;
     private bool active;
     private int lastCombo;
     private int shownCombo = -1;
     private int shownPerfectCombo = -1;
     private bool shownVisible;
     private float bounceElapsed = -1f;
+    private float tierJumpElapsed = -1f;
+    private float breakShakeElapsed = -1f;
 
     private void Awake()
     {
         baseLocalScale = transform.localScale;
+        baseLocalPosition = transform.localPosition;
+        baseLocalRotation = transform.localRotation;
     }
 
     private void Start()
@@ -80,6 +107,14 @@ public sealed class GameplayComboDisplay : MonoBehaviour
         SetTextActive(comboNumText, false);
         SetTextActive(comboLabelText, false);
         SetTextActive(perfectComboText, false);
+
+        comboGroup = GetComponent<CanvasGroup>();
+        if (comboGroup == null)
+            comboGroup = gameObject.AddComponent<CanvasGroup>();
+        comboGroup.alpha = 1f;
+        comboGroup.interactable = false;
+        comboGroup.blocksRaycasts = false;
+
         active = true;
     }
 
@@ -90,15 +125,34 @@ public sealed class GameplayComboDisplay : MonoBehaviour
 
         int combo = judgement.Combo;
         int perfectCombo = judgement.PerfectCombo;
+        float deltaTime = Time.unscaledDeltaTime;
+
+        // 连击每增加一次就重新触发一次弹跳；跨越升阶阈值则换成猛烈跳。
+        if (combo > lastCombo)
+        {
+            if (CrossesTier(lastCombo, combo))
+                tierJumpElapsed = 0f;
+            else
+                bounceElapsed = 0f;
+        }
+        else if (combo < lastCombo && shownVisible)
+        {
+            // 连击断开：冻结当前数字，迅速抖动一下再淡出消失。
+            breakShakeElapsed = 0f;
+        }
+        lastCombo = combo;
+
+        // 断连抖动进行中：跳过常规显示逻辑，只推进抖动与淡出。
+        if (breakShakeElapsed >= 0f)
+        {
+            UpdateBreakShake(deltaTime);
+            return;
+        }
+
         bool show = combo >= 3 &&
             player.IsRunning &&
             !player.IsPaused &&
             !player.IsRewinding;
-
-        // 连击每增加一次就重新触发一次弹跳。
-        if (combo > lastCombo)
-            bounceElapsed = 0f;
-        lastCombo = combo;
 
         if (show != shownVisible ||
             combo != shownCombo ||
@@ -110,7 +164,7 @@ public sealed class GameplayComboDisplay : MonoBehaviour
             ApplyVisuals(combo, perfectCombo, show);
         }
 
-        UpdateBounce(Time.unscaledDeltaTime);
+        UpdateScaleEffects(deltaTime);
     }
 
     private void ApplyVisuals(int combo, int perfectCombo, bool show)
@@ -150,28 +204,100 @@ public sealed class GameplayComboDisplay : MonoBehaviour
         }
     }
 
-    private void UpdateBounce(float deltaTime)
+    private void UpdateScaleEffects(float deltaTime)
     {
-        if (bounceElapsed < 0f)
+        if (tierJumpElapsed >= 0f)
         {
-            transform.localScale = baseLocalScale;
+            tierJumpElapsed += deltaTime;
+            float progress = Mathf.Clamp01(
+                tierJumpElapsed / Mathf.Max(0.001f, tierJumpDuration));
+            float curve = Mathf.Sin(progress * Mathf.PI);
+            transform.localScale =
+                baseLocalScale * (1f + tierJumpScale * curve);
+
+            if (progress >= 1f)
+            {
+                tierJumpElapsed = -1f;
+                transform.localScale = baseLocalScale;
+            }
             return;
         }
 
-        bounceElapsed += deltaTime;
-        float progress = Mathf.Clamp01(
-            bounceElapsed / Mathf.Max(0.001f, bounceDuration));
+        if (bounceElapsed >= 0f)
+        {
+            bounceElapsed += deltaTime;
+            float progress = Mathf.Clamp01(
+                bounceElapsed / Mathf.Max(0.001f, bounceDuration));
+            float curve = Mathf.Sin(progress * Mathf.PI);
+            transform.localScale =
+                baseLocalScale * (1f + bounceScale * curve);
 
-        // 前半程放大、后半程回缩：整体呈现一次「弹跳」。
-        float curve = Mathf.Sin(progress * Mathf.PI);
-        transform.localScale =
-            baseLocalScale * (1f + bounceScale * curve);
+            if (progress >= 1f)
+            {
+                bounceElapsed = -1f;
+                transform.localScale = baseLocalScale;
+            }
+            return;
+        }
+
+        transform.localScale = baseLocalScale;
+    }
+
+    private void UpdateBreakShake(float deltaTime)
+    {
+        breakShakeElapsed += deltaTime;
+        float progress = Mathf.Clamp01(
+            breakShakeElapsed / Mathf.Max(0.0001f, breakShakeDuration));
+
+        float decay = 1f - progress;
+        float angle = progress * Mathf.PI * 2f * breakShakeCycles;
+        float offsetX = Mathf.Sin(angle) * breakShakeStrength * decay;
+        float offsetY = Mathf.Cos(angle * 1.3f) *
+            breakShakeStrength * 0.6f * decay;
+        float rotation = Mathf.Sin(angle * 0.7f) *
+            breakShakeRotation * decay;
+
+        transform.localPosition = baseLocalPosition +
+            new Vector3(offsetX, offsetY, 0f);
+        transform.localRotation = baseLocalRotation *
+            Quaternion.Euler(0f, 0f, rotation);
+
+        if (comboGroup != null)
+        {
+            float alpha = 1f;
+            if (progress >= breakFadeStart)
+            {
+                float fadeRange = Mathf.Max(0.0001f, 1f - breakFadeStart);
+                alpha = 1f - (progress - breakFadeStart) / fadeRange;
+            }
+            comboGroup.alpha = Mathf.Clamp01(alpha);
+        }
 
         if (progress >= 1f)
         {
-            bounceElapsed = -1f;
-            transform.localScale = baseLocalScale;
+            breakShakeElapsed = -1f;
+            transform.localPosition = baseLocalPosition;
+            transform.localRotation = baseLocalRotation;
+            if (comboGroup != null)
+                comboGroup.alpha = 1f;
+
+            shownVisible = false;
+            shownCombo = 0;
+            shownPerfectCombo = 0;
+            ApplyVisuals(0, 0, false);
         }
+    }
+
+    private bool CrossesTier(int from, int to)
+    {
+        for (int i = 0; i < tierThresholds.Length; i++)
+        {
+            int threshold = tierThresholds[i];
+            if (threshold > from && threshold <= to)
+                return true;
+        }
+
+        return false;
     }
 
     private void EnsureTexts()
