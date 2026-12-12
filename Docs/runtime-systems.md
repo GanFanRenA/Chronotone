@@ -186,9 +186,10 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `HoldRouteVisuals.cs` | 运行时为长按段生成半透明轨迹线 |
 | | `PerfectRouteLine.cs` | 运行时整条轨道线（可选组件） |
 | | `DeathReason.cs` | 死亡原因枚举（HUD 展示用） |
-| `Judgement` | `BasicJudgement.cs` | 判定窗、输入采集、长按状态机、空按/Bad 连击、检查点重置 |
+| `Judgement` | `BasicJudgement.cs` | 判定窗、输入采集、长按状态机、空按/Bad 连击、检查点重置、最高连击累计、结算触发 |
 | | `JudgementResult.cs` | 判定结果结构 + `JudgementGrade` |
 | | `BasicJudgementFeedback.cs` | 判定弹字/碎片/叉号/早晚回声（对象池） |
+| | `GameplayScore.cs` | 结算得分规则（纯函数）：节点分 / 完整度分 / 连击分 + `GameplayScoreResult` |
 | `Charts` | `ChartPlayer.cs` | 关卡元数据、烘焙入口、节点迁移、位置刷新、红线起点 |
 | | `BakedStageData.cs` | 烘焙产物资产（节点 + 采样） |
 | | `BeatMapping.cs` | `BeatAnchor` / `IBeatMappable`（编辑器统一平移拍点） |
@@ -207,6 +208,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
+| | `GameplayResultPanel.cs` | 结算界面：末节点判定后暂停并显示得分详情（总分 / 三个分项 / 各评价数量 / 最高 Combo / 死亡次数）+ 回主菜单按钮 |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 常驻判定文字（最新评价 + 连续 `评价*N`，纯显示，不影响流程） |
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出；纯显示 |
@@ -395,6 +397,7 @@ holdActive / holdNodeIndex / holdKey / holdIsTouch：长按状态
 pendingPresses / pendingReleaseTimes：输入队列（在 FixedUpdate 里消费）
 consecutiveEmptyPresses / consecutiveBads：连续失败计数（阈值 3）
 combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计数；Bad/Miss 清零、ResetFromCheckpoint 清零
+maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（跨回溯累计、只增不减）
 ```
 
 - 输入：`CaptureInput()` 每帧扫描 `Keyboard.current.allKeys` 的 `wasPressedThisFrame` 与 `Touchscreen` 每个触点按下；
@@ -410,6 +413,21 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
 - 自动模式：`Tick` 注入「节点时刻 + `AutoPlayOffset`」的虚拟按下；长按尾用同一偏移作为松开时刻。
 - 检查点：`Pause()` 阻塞判定并清空队列；`ResetFromCheckpoint(nodeIndex)` 把 `judged` 重置为「节点之前已判」并解除阻塞，同时把 `combo`/`perfectCombo` 清零。
 - 连击计数：`Combo`（连续 Perfect/Great）与 `PerfectCombo`（连续 Perfect）对外只读；Perfect 两者 +1，Great 只 `Combo +1` 且 `PerfectCombo` 清零，Bad/Miss 两者清零。
+  `MaxCombo` / `MaxPerfectCombo` 记录本次游玩峰值（跨回溯只增不减，供结算连击分使用）。
+- 结算触发：`ResolveNote` / `ResolveHoldHead` 消费掉最后一个可判定节点且判定非 Miss 时，`TryNotifyCompletion` 触发
+  `AllNotesResolved`；Miss 走死亡回溯、不会结束歌曲。
+
+#### `GameplayScoreCalculator` / `GameplayScoreResult`
+
+结算得分规则（`Assets/Scripts/Judgement/GameplayScore.cs`，纯函数）。总物量 N = 手动触发（非 `auto`）节点数量。
+
+| 分项 | 规则 | 满分 |
+| --- | --- | --- |
+| 节点分 Precision | 每节点 `900000/N`；Perfect ×1、Great ×0.6、Bad/Miss ×0 | 900000（全 Perfect 恰好等于） |
+| 完整度分 Integrity | `50000 − 回溯扣分`，最低 0；第 1 次回溯 −10000，2-3 每次 −2500，4-5 每次 −2000，6-10 每次 −1000，11-20 每次 −500，21-50 每次 −250，51+ 每次 −100 | 50000 |
+| 连击分 Resonance | `(最高Combo + 最高PerfectCombo/5) / N × 50000`，上限 50000 | 50000 |
+
+总分 = 三者之和（满分 1,000,000）。回溯次数 = `Player.ReviveCount`（每次死亡回溯重生 +1）。
 
 #### `JudgementResult`
 
@@ -540,6 +558,19 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
 - 场景里没有 `EventSystem` 时，`Awake` 会补一个 `EventSystem + InputSystemUIInputModule`
   （旧场景只挂了 `GraphicRaycaster`，按钮点不到）。
 - 面板目前只有标题 `PAUSED` 与 `RESUME` 按钮；重开关卡 / 退出等尚未接入。
+
+#### `GameplayResultPanel`
+
+- 挂在 `Canvas` 上；订阅 `BasicJudgement.AllNotesResolved`，触发后暂停游戏并显示 `ResultPanel`（根节点名，默认隐藏）。
+- UI 引用留空时按名字在 `ResultPanel` 下自动查找（也可用 Inspector 引用覆盖）：
+  `TotalScore` / `Precision` / `Integrity` / `Resonance` / `Death` / `Perfect` / `Great` / `Bad` / `Miss` /
+  `MaxCombo` / `MaxPerfectCombo` —— `TextMeshProUGUI`；`BackToMenu` —— `Button`（回到主菜单）。
+- 计分数据来源：订阅 `JudgementResolved` 按节点索引去重累计各评价数量（回溯重判覆盖旧成绩，脱轨 `NoteConsumed==false` 不计入）；
+  `MaxCombo`/`MaxPerfectCombo` 取 `BasicJudgement`；死亡次数取 `Player.ReviveCount`；总物量取手动触发节点数量。
+- 暂停方式：`Player.PausePlayback()` 冻结时钟与音频 → `BasicJudgement.Pause()` 锁判定 → `Time.timeScale = 0`；
+  此后 `Player.IsPaused` 为真，`Esc` / 暂停键因 `CanPause == false` 不再生效（无法再判定、无法再暂停）。
+- `BackToMenu` 点击：先 `Time.timeScale = 1`，再经 `AsyncSceneLoader.LoadScene`（找不到则 `SceneManager.LoadSceneAsync`）
+  加载 `mainMenuSceneName`（默认 `Home`）；场景卸载时 `OnDisable` 兜底恢复 `timeScale = 1`。
 
 #### `ClockShadowController`
 
@@ -746,7 +777,8 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 
 | 事件 | 定义 | 订阅方 |
 | --- | --- | --- |
-| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay`、`JudgementVignette` |
+| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay`、`JudgementVignette`、`GameplayResultPanel` |
+| `BasicJudgement.AllNotesResolved` | 最后一个可判定节点以非 Miss 结算（歌曲结束） | `GameplayResultPanel` |
 | `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
 | `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole`、`RhythmModeOverlay` |
 | `Player.DeathOccurred` | 死亡原因 | `GameplayConsole`、`RhythmModeOverlay` |

@@ -72,8 +72,9 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Player/Player.cs` | 播放生命周期、`SongClock` 调度、节点队列、判定分发、死亡回溯（运动历史 + 检查点 + `Seek`）、行动模式切换 |
 | `Assets/Scripts/Player/PlayerActionMode.cs` | 行动模式基类（Enter/Exit/FixedTick/RespawnTo/SetRewindPose…） |
 | `Assets/Scripts/Player/PhysicsActionMode.cs` | 跟轨时严格跟随唯一完美轨道（`body.simulated=false`），脱轨后自由物理（BoxCast 支撑/阻挡/竖直解算），受阻超窗 / 坠落超距 → 死亡 |
-| `Assets/Scripts/Judgement/BasicJudgement.cs` | 判定窗（perfect/great/bad/miss）、任意键/触摸输入、**长按状态机**、自动模式、过期 Miss、空按/Bad 连击、**Combo/PerfectCombo 连击计数**、检查点重置 |
+| `Assets/Scripts/Judgement/BasicJudgement.cs` | 判定窗（perfect/great/bad/miss）、任意键/触摸输入、**长按状态机**、自动模式、过期 Miss、空按/Bad 连击、**Combo/PerfectCombo 连击计数 + 最高 Combo/PerfectCombo 累计**、检查点重置、**末节点非 Miss 结算触发 `AllNotesResolved`** |
 | `Assets/Scripts/Judgement/JudgementResult.cs` | 判定结果结构（含 `NoteConsumed`/`Derail`）+ `JudgementGrade` |
+| `Assets/Scripts/Judgement/GameplayScore.cs` | 结算得分规则（纯函数）：`GameplayScoreCalculator`（节点分 / 完整度分 / 连击分）+ `GameplayScoreResult`（统计 + 三分项 + 总分，满分 1,000,000） |
 | `Assets/Scripts/Player/DeathReason.cs` | 死亡原因枚举：`Miss` / `ClickTooFast` / `ContinuousBad` / `OutOfTrack` |
 
 ### 2.5 视觉 / 演出反馈
@@ -92,6 +93,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/HUD/JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 `Canvas` 根节点上，运行时创建全屏方形边缘渐变 `Image`（中心透明、仅四边着色，作为 Canvas 首个子物体渲染在其它 HUD 之下）；订阅 `JudgementResolved`，每次判定闪一下（快速升到峰值再淡出），Perfect 金 / Great 蓝 / Bad·Miss 红；纯显示 |
 | `Assets/Scripts/HUD/ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：挂在 CanvasPrefab 的 `Canvas` 根节点上，运行时创建全屏容器 + 圆形粒子对象池；`Combo>=20` 开始从四边向内飘粒子、`PerfectCombo>=20` 金色、`>=50` / `>=100` / `>=200` 逐级提高出生速率与粒子尺寸，且档位越高速度越快、生命周期越短；插在其它 HUD 之上、`PausePanel` 之下；纯显示 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
+| `Assets/Scripts/HUD/GameplayResultPanel.cs` | Canvas 结算界面：最后一个可判定节点非 Miss 结算后暂停（冻结时钟/音频、锁判定、`timeScale=0`），显示总分与详情（Precision / Integrity / Resonance、死亡次数、Perfect / Great / Bad / Miss 数量、最高 Combo / 最高 Perfect Combo）+「回到主菜单」按钮；UI 引用留空时按名字在 `ResultPanel` 下自动查找 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
 | `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 视效事件（屏幕震动 / 镜头锁定 / 镜头旋转 / **镜头缩放**）；运行时按 `Player.SongTime` 求值：震动经 `CinemachineBasicMultiChannelPerlin` 线性衰减，锁定/旋转/缩放直接驱动当前 `CinemachineCamera` |

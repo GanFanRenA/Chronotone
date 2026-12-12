@@ -30,7 +30,7 @@
 | H-01 | 改偏移后误报「需要重新烘焙」 | 高 | ✅ 已修复 |
 | H-02 | 烘焙过期无检测（节点 / BPM / 物理参数） | 高 | ✅ 已修复（Chart Timeline 提示） |
 | H-03 | 检查点位置取自 `NodeData.position`，与轨道/场景可能不一致 | 中 | 未修复（设计假设） |
-| H-04 | 谱面结束后无收尾：角色停在末点、按键算空按致死 | 中 | 未修复 |
+| H-04 | 谱面结束后无收尾：角色停在末点、按键算空按致死 | 中 | ✅ 已修复（结算界面） |
 | H-05 | 初始关闭的碰撞体被烘焙视为「全程不在场」 | 中 | 未修复 |
 | H-06 | 长按 / Linear 邻接只在烘焙时硬报错 | 低 | 未修复（体验） |
 | H-07 | 自动模式长按尾判固定落在 Great 窗 | 中 | 未修复 |
@@ -114,7 +114,7 @@
 
 ---
 
-### H-04 谱面结束后无收尾 · **中**
+### H-04 谱面结束后无收尾 · **中**（已修复）
 
 - **位置**：`Assets/Scripts/Player/PerfectRoute.cs:160-170`（末样本之后返回 `false`）、
   `Assets/Scripts/Player/PhysicsActionMode.cs:288-298`（采样失败即 `body.simulated = false` 并 `return`）、
@@ -133,7 +133,14 @@
   1. `PerfectRoute` 增加 `IsFinishedAt(songTime)`，或在 `TrySampleAt` 末段保持最后样本；
   2. `Player` 在「最后一个节点已消费 + 歌曲结束」时进入 Finished 状态：停时钟、锁输入、发 `ChartCompleted` 事件；
   3. `BasicJudgement` 在没有待判节点时忽略空按（或只显示提示不计数）。
-- **状态**：未修复。
+- **修复**（2026-12-12）：改为在「最后一个可判定节点被消费」时立即收尾（比等歌曲结束更早，玩家打完即停）：
+  1. `BasicJudgement` 新增 `MaxCombo` / `MaxPerfectCombo`（跨回溯累计）与 `AllNotesResolved` 事件：
+     消费掉最后一个可判定节点且判定非 Miss 时触发（Miss 仍走死亡回溯、不会结束）。
+  2. 新增 `GameplayScore.cs`（`GameplayScoreCalculator` / `GameplayScoreResult`）：节点分 900000、完整度分 50000−回溯扣分、连击分 50000 封顶，总分 1,000,000。
+  3. 新增 `GameplayResultPanel.cs`：`AllNotesResolved` 后暂停（`Player.PausePlayback()` + `BasicJudgement.Pause()` + `timeScale=0`），
+     显示总分与详情，并借 `Player.IsPaused` 使 `Esc` / 暂停键失效；「回到主菜单」按钮恢复 `timeScale` 后加载 `Home` 场景。
+  4. 结算面板 UI 由你在 Canvas 预制体里摆好（根节点 `ResultPanel`，见 `runtime-systems.md` §4.7），脚本按名字自动绑定数值文本与 `BackToMenu` 按钮。
+- **状态**：✅ 已修复。
 
 ---
 
