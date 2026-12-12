@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -39,10 +40,15 @@ public sealed class GameplayResultPanel : MonoBehaviour
     [Tooltip("回到主菜单的目标场景名（Build Settings 中的场景名）。")]
     [SerializeField] private string mainMenuSceneName = "Home";
 
+    [Header("Timing")]
+    [Tooltip("最后一个可判定节点判定后、结算界面出现前的等待时间（秒）；期间游戏继续运行，但判定输入已锁定。")]
+    [SerializeField, Min(0f)] private float settlementDelaySeconds = 0.2f;
+
     private readonly Dictionary<int, JudgementGrade> finalGrades =
         new Dictionary<int, JudgementGrade>();
     private bool subscribed;
     private bool showing;
+    private bool pendingCompletion;
 
     private void Start()
     {
@@ -114,7 +120,7 @@ public sealed class GameplayResultPanel : MonoBehaviour
 
     private void HandleCompletion()
     {
-        if (showing)
+        if (showing || pendingCompletion)
             return;
 
         if (resultRoot == null)
@@ -126,6 +132,28 @@ public sealed class GameplayResultPanel : MonoBehaviour
             return;
         }
 
+        pendingCompletion = true;
+
+        // 等待期间先锁判定，避免空按累计致死；时钟 / 音频 / 画面仍继续跑满延迟。
+        if (judgement != null)
+            judgement.Pause();
+
+        StartCoroutine(ShowSettlementAfterDelay());
+    }
+
+    private IEnumerator ShowSettlementAfterDelay()
+    {
+        float remaining = Mathf.Max(0f, settlementDelaySeconds);
+        while (remaining > 0f)
+        {
+            remaining -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        if (this == null)
+            yield break;
+
+        pendingCompletion = false;
         showing = true;
 
         GameplayScoreResult result = ComputeResult();

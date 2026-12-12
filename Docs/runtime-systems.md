@@ -563,7 +563,9 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 - 已在 `Assets/Prefabs/Scene/Canvas.prefab` 里摆好：`Canvas` → `ResultPanel`（默认隐藏）→ `Dim`（全屏遮罩，拦截点击）
   + `Window`（居中面板）→ `Title` / `TotalScore` / `Details` / `BackToMenu`（按钮，子 `Label`）。
-  `GameplayResultPanel` 组件挂在 `Canvas` 根上，订阅 `BasicJudgement.AllNotesResolved`，触发后暂停游戏并显示 `ResultPanel`。
+  `GameplayResultPanel` 组件挂在 `Canvas` 根上，订阅 `BasicJudgement.AllNotesResolved`。
+- `AllNotesResolved` 触发后不立即冻结：先 `BasicJudgement.Pause()` 锁判定（避免等待期间空按致死），
+  等 `settlementDelaySeconds`（默认 0.2s，按 `unscaledDeltaTime`）后再 `Player.PausePlayback()` + `timeScale = 0` 并显示面板。
 - 数值绑定：`TotalScore`（总分）+ `Details`（一块多行文本，`BuildDetails` 拼出 Precision / Integrity / Resonance、
   Perfect / Great / Bad / Miss 数量、Max Combo / Max Perfect、Deaths）。也兼容逐项文本模式（`Precision`/`Integrity`/…
   各自 `TextMeshProUGUI`）：给了 `Details` 就用它，否则回落到逐项文本；引用留空时按名字在 `ResultPanel` 下自动查找。
