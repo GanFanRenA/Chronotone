@@ -54,6 +54,7 @@
 ├─ PerfectRouteLine（可选，运行时画整条轨道）
 └─ RhythmModeOverlay（CanvasPrefab 的 RhythmMode 节点上，运行时自初始化；屏幕下方居中的滚动节奏条）
 └─ GameplayComboDisplay（CanvasPrefab 的 Combo 节点上，运行时自初始化；屏幕中上方的连击提示）
+└─ JudgementVignette（CanvasPrefab 的 Canvas 根节点上，运行时自初始化；判定时全屏边缘晕影闪一下）
 ```
 
 数据流一句话：
@@ -208,6 +209,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 判定评分弹字（纯显示，不影响流程） |
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色，连击增加时弹跳；纯显示 |
+| | `JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 Canvas 根节点上，判定时全屏边缘径向渐变闪一下（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示 |
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈参数 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
@@ -491,6 +493,17 @@ combo / perfectCombo：连续成功（Perfect/Great）/ 连续 Perfect 连击计
 - 纯显示层：不改判定、轨道、物理、计分；只在 `Player.IsRunning && !IsPaused && !IsRewinding` 时显示，
   暂停/死亡回溯期间整条隐藏。时间源是 `Player.SongTime`（死亡回溯 `Seek` 后节点会跟着回跳，与轨道同步）。
 
+#### `JudgementVignette`
+
+- 挂在 `CanvasPrefab`（`Assets/Prefabs/Scene/Canvas.prefab`）的 `Canvas` 根节点上，运行时自初始化；
+  会在运行时创建（或复用名为 `Vignette` 的）全屏 `Image` 子物体，并生成一张中心透明、边缘着色的径向渐变贴图。
+- 晕影作为 Canvas 的第一个子物体，渲染在其它 HUD 之下；`raycastTarget = false`，不拦截任何点击。
+- 订阅 `BasicJudgement.JudgementResolved`：每次判定结算闪一下，`attackDuration`（默认 0.03s）快速升到峰值 alpha，
+  再在 `duration`（默认 0.3s）内线性衰减；颜色 Perfect 金、Great 蓝、Bad/Miss 红。
+- 渐变形状由 `innerRadius` / `outerRadius` 控制（中心透明 → 边缘着色，smoothstep 过渡）；强度由 `peakAlpha` 控制；
+  贴图边长为 `spriteSize`（运行时一次性生成，`HideFlags.DontSave`，不落盘）。
+- 纯显示层：不改判定、轨道、物理、计分；使用 `unscaledDeltaTime`，暂停 / 死亡回溯期间同样会闪并自然淡出。
+
 #### `GameplayPauseMenu`
 
 - 挂在 `Canvas` 上；`PauseButton`（左上角 `32 × 32`，距左/上 `8 / 9`）与 `PausePanel`（全屏遮罩，默认隐藏）都在 Canvas 预制体里。
@@ -709,7 +722,7 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 
 | 事件 | 定义 | 订阅方 |
 | --- | --- | --- |
-| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay` |
+| `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay`、`JudgementVignette` |
 | `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
 | `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole` |
 | `Player.DeathOccurred` | 死亡原因 | `GameplayConsole` |
