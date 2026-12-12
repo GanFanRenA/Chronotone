@@ -186,7 +186,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `HoldRouteVisuals.cs` | 运行时为长按段生成半透明轨迹线 |
 | | `PerfectRouteLine.cs` | 运行时整条轨道线（可选组件） |
 | | `DeathReason.cs` | 死亡原因枚举（HUD 展示用） |
-| `Judgement` | `BasicJudgement.cs` | 判定窗、输入采集、长按状态机、空按/Bad 连击、检查点重置、最高连击累计、结算触发 |
+| `Judgement` | `BasicJudgement.cs` | 判定窗、输入采集、长按状态机、空按/Bad 连击、检查点重置、最高连击累计 |
 | | `JudgementResult.cs` | 判定结果结构 + `JudgementGrade` |
 | | `BasicJudgementFeedback.cs` | 判定弹字/碎片/叉号/早晚回声（对象池） |
 | | `GameplayScore.cs` | 结算得分规则（纯函数）：节点分 / 完整度分 / 连击分 + `GameplayScoreResult` |
@@ -208,7 +208,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
-| | `GameplayResultPanel.cs` | 结算界面：末节点判定后暂停并显示得分详情（总分 / 三个分项 / 各评价数量 / 最高 Combo / 死亡次数）+ 回主菜单按钮 |
+| | `GameplayResultPanel.cs` | 结算界面：最后一个可判定节点后按时间自动结算并显示得分详情（总分 / 三个分项 / 各评价数量 / 最高 Combo / 死亡次数）+ 回主菜单按钮 |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 常驻判定文字（最新评价 + 连续 `评价*N`，纯显示，不影响流程） |
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出；纯显示 |
@@ -414,8 +414,8 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 - 检查点：`Pause()` 阻塞判定并清空队列；`ResetFromCheckpoint(nodeIndex)` 把 `judged` 重置为「节点之前已判」并解除阻塞，同时把 `combo`/`perfectCombo` 清零。
 - 连击计数：`Combo`（连续 Perfect/Great）与 `PerfectCombo`（连续 Perfect）对外只读；Perfect 两者 +1，Great 只 `Combo +1` 且 `PerfectCombo` 清零，Bad/Miss 两者清零。
   `MaxCombo` / `MaxPerfectCombo` 记录本次游玩峰值（跨回溯只增不减，供结算连击分使用）。
-- 结算触发：`ResolveNote` / `ResolveHoldHead` 消费掉最后一个可判定节点且判定非 Miss 时，`TryNotifyCompletion` 触发
-  `AllNotesResolved`；Miss 走死亡回溯、不会结束歌曲。
+- 结束回收：最后一个可判定节点 Miss 时由 `Player.HandleJudgement` 跳过死亡回溯（`NextPendingNodeIndex == -1`），
+  不再卡在「打完反而被拉回去」；真正的结算改由 `GameplayResultPanel` 按时间自动触发（见 §4.7）。
 
 #### `GameplayScoreCalculator` / `GameplayScoreResult`
 
@@ -563,9 +563,11 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 - 已在 `Assets/Prefabs/Scene/Canvas.prefab` 里摆好：`Canvas` → `ResultPanel`（默认隐藏）→ `Dim`（全屏遮罩，拦截点击）
   + `Window`（居中面板）→ `Title` / `TotalScore` / `Details` / `BackToMenu`（按钮，子 `Label`）。
-  `GameplayResultPanel` 组件挂在 `Canvas` 根上，订阅 `BasicJudgement.AllNotesResolved`。
-- `AllNotesResolved` 触发后不立即冻结：先 `BasicJudgement.Pause()` 锁判定（避免等待期间空按致死），
-  等 `settlementDelaySeconds`（默认 0.2s，按 `unscaledDeltaTime`）后再 `Player.PausePlayback()` + `timeScale = 0` 并显示面板。
+  `GameplayResultPanel` 组件挂在 `Canvas` 根上，按「最后一个可判定节点时间 + `settlementDelaySeconds`」自动触发结算。
+- 触发改为按时间：`Update` 检查 `player.SongTime >= 最后一个可判定节点的时间 + settlementDelaySeconds`（默认 0.3s），
+  到点即结算（不要求最后一个节点判定成功，Miss 也结束）；`Player.IsPaused/IsRewinding` 时跳过，避免回溯重置的 SongTime 误触发。
+  最后一个可判定节点被消费后立刻 `BasicJudgement.Pause()` 锁判定，避免等待期间空按致死；最后一个节点 Miss 时
+  `Player.HandleJudgement` 跳过死亡回溯（见 §4.5），交给结算收尾（该节点仍计为 Miss）。
 - 数值绑定：`TotalScore`（总分）+ `Details`（一块多行文本，`BuildDetails` 拼出 Precision / Integrity / Resonance、
   Perfect / Great / Bad / Miss 数量、Max Combo / Max Perfect、Deaths）。也兼容逐项文本模式（`Precision`/`Integrity`/…
   各自 `TextMeshProUGUI`）：给了 `Details` 就用它，否则回落到逐项文本；引用留空时按名字在 `ResultPanel` 下自动查找。
@@ -782,7 +784,6 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 | 事件 | 定义 | 订阅方 |
 | --- | --- | --- |
 | `BasicJudgement.JudgementResolved` | 每次判定结算（含 Miss/Derail） | `Player`、`PlayerVisualFeedback`、`GameplayConsole`、`RhythmModeOverlay`、`JudgementVignette`、`GameplayResultPanel` |
-| `BasicJudgement.AllNotesResolved` | 最后一个可判定节点以非 Miss 结算（歌曲结束） | `GameplayResultPanel` |
 | `BasicJudgement.InputPressed` | 本帧采集到按键/触摸按下（长按期间不触发，因为按下被忽略） | `PlayerVisualFeedback` |
 | `BasicJudgement.EmptyPressed` | 空按，参数为连续次数 | `GameplayConsole`、`RhythmModeOverlay` |
 | `Player.DeathOccurred` | 死亡原因 | `GameplayConsole`、`RhythmModeOverlay` |

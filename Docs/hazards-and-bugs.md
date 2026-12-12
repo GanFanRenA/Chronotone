@@ -133,13 +133,12 @@
   1. `PerfectRoute` 增加 `IsFinishedAt(songTime)`，或在 `TrySampleAt` 末段保持最后样本；
   2. `Player` 在「最后一个节点已消费 + 歌曲结束」时进入 Finished 状态：停时钟、锁输入、发 `ChartCompleted` 事件；
   3. `BasicJudgement` 在没有待判节点时忽略空按（或只显示提示不计数）。
-- **修复**（2026-12-12）：改为在「最后一个可判定节点被消费」时立即收尾（比等歌曲结束更早，玩家打完即停）：
-  1. `BasicJudgement` 新增 `MaxCombo` / `MaxPerfectCombo`（跨回溯累计）与 `AllNotesResolved` 事件：
-     消费掉最后一个可判定节点且判定非 Miss 时触发（Miss 仍走死亡回溯、不会结束）。
+- **修复**（2026-12-12）：改为「最后一个可判定节点的时间 + 0.3s」自动收尾（不要求该节点判定成功）：
+  1. `BasicJudgement` 新增 `MaxCombo` / `MaxPerfectCombo`（跨回溯累计），供结算连击分使用。
   2. 新增 `GameplayScore.cs`（`GameplayScoreCalculator` / `GameplayScoreResult`）：节点分 900000、完整度分 50000−回溯扣分、连击分 50000 封顶，总分 1,000,000。
-  3. 新增 `GameplayResultPanel.cs`：`AllNotesResolved` 后先锁判定、等 `settlementDelaySeconds`（默认 0.2s）再暂停
-     （`Player.PausePlayback()` + `timeScale=0`），显示总分与详情，并借 `Player.IsPaused` 使 `Esc` / 暂停键失效；
-     「回到主菜单」按钮恢复 `timeScale` 后加载 `Home` 场景。
+  3. 新增 `GameplayResultPanel.cs`：按「最后一个可判定节点的时间 + `settlementDelaySeconds`（默认 0.3s）」自动结算
+     （不要求该节点判定成功），先锁判定、到点再 `Player.PausePlayback()` + `timeScale=0`，显示总分与详情，
+     并借 `Player.IsPaused` 使 `Esc` / 暂停键失效；最后一个节点 Miss 时 `Player` 不再回溯。「回到主菜单」按钮恢复 `timeScale` 后加载 `Home` 场景。
   4. 结算面板已在 `Canvas.prefab` 中摆好（`Canvas` → `ResultPanel` → `Dim` / `Window` → `Title` / `TotalScore` / `Details` / `BackToMenu`，见 `runtime-systems.md` §4.7），脚本按名字自动绑定数值文本与 `BackToMenu` 按钮。
 - **状态**：✅ 已修复。
 

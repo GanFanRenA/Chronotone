@@ -65,9 +65,6 @@ public class BasicJudgement : MonoBehaviour
     public event Action InputPressed;
     public event Action<int> EmptyPressed;
 
-    /// <summary>最后一个可判定节点以非 Miss 判定结算（歌曲结束）时触发；Miss 走死亡回溯、不会结束。</summary>
-    public event Action AllNotesResolved;
-
     /// <summary>下一个待判定节点的索引；没有待判节点（已全部消费）时为 -1。</summary>
     public int NextPendingNodeIndex => nextPendingNodeIndex;
 
@@ -404,7 +401,6 @@ public class BasicJudgement : MonoBehaviour
             true));
 
         ApplyGradeToFailureCounters(grade);
-        TryNotifyCompletion(grade);
     }
 
     /// <summary>长按头部的判定（按下即判，随后进入长按状态）。</summary>
@@ -433,7 +429,6 @@ public class BasicJudgement : MonoBehaviour
         holdIsTouch = press.IsTouch;
 
         ApplyGradeToFailureCounters(grade);
-        TryNotifyCompletion(grade);
     }
 
     /// <summary>长按期间松开按键的处理（提前松开 / 尾判 / 自动节点完成）。</summary>
@@ -606,18 +601,6 @@ public class BasicJudgement : MonoBehaviour
             maxCombo = combo;
         if (perfectCombo > maxPerfectCombo)
             maxPerfectCombo = perfectCombo;
-    }
-
-    /// <summary>
-    /// 判定结算后检查是否消费掉最后一个可判定节点；
-    /// 只有 Perfect/Great/Bad 才触发（Miss 走死亡回溯，不会结束歌曲）。
-    /// </summary>
-    private void TryNotifyCompletion(JudgementGrade grade)
-    {
-        if (grade == JudgementGrade.Miss || nextPendingNodeIndex != -1)
-            return;
-
-        AllNotesResolved?.Invoke();
     }
 
     private void ResetFailureCounters()

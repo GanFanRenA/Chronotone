@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -6,8 +5,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// 结算界面：最后一个可判定节点以 Perfect / Great / Bad 结算后（Miss 会走死亡回溯、不会结束），
-/// 暂停游戏并显示得分详情。此时玩家无法再判定，也无法按 Esc 暂停。
+/// 结算界面：最后一个可判定节点的判定时间过后 settlementDelaySeconds（默认 0.3s）自动结算，
+/// 不要求该节点判定成功（Miss 也照常结束）。冻结游戏并显示得分详情，此时玩家无法再判定、也无法按 Esc 暂停。
 /// 挂到 Canvas 上；UI 元素按名字自动查找（也可用序列化引用覆盖）。
 ///
 /// 面板结构约定（放在名为 ResultPanel 的根节点下）：
@@ -41,14 +40,14 @@ public sealed class GameplayResultPanel : MonoBehaviour
     [SerializeField] private string mainMenuSceneName = "Home";
 
     [Header("Timing")]
-    [Tooltip("最后一个可判定节点判定后、结算界面出现前的等待时间（秒）；期间游戏继续运行，但判定输入已锁定。")]
-    [SerializeField, Min(0f)] private float settlementDelaySeconds = 0.2f;
+    [Tooltip("最后一个可判定节点的判定时间过后多久自动结算（秒）；不要求该节点判定成功。")]
+    [SerializeField, Min(0f)] private float settlementDelaySeconds = 0.3f;
 
     private readonly Dictionary<int, JudgementGrade> finalGrades =
         new Dictionary<int, JudgementGrade>();
+    private double lastNodeSongTime = double.NegativeInfinity;
     private bool subscribed;
     private bool showing;
-    private bool pendingCompletion;
 
     private void Start()
     {
@@ -76,6 +75,7 @@ public sealed class GameplayResultPanel : MonoBehaviour
 
         HidePanel();
         WireBackButton();
+        lastNodeSongTime = ComputeLastJudgeableSongTime();
         Subscribe();
     }
 
@@ -94,7 +94,6 @@ public sealed class GameplayResultPanel : MonoBehaviour
             return;
 
         judgement.JudgementResolved += HandleJudgement;
-        judgement.AllNotesResolved += HandleCompletion;
         subscribed = true;
     }
 
@@ -104,7 +103,6 @@ public sealed class GameplayResultPanel : MonoBehaviour
             return;
 
         judgement.JudgementResolved -= HandleJudgement;
-        judgement.AllNotesResolved -= HandleCompletion;
         subscribed = false;
     }
 
@@ -116,44 +114,25 @@ public sealed class GameplayResultPanel : MonoBehaviour
             return;
 
         finalGrades[result.NoteIndex] = result.Grade;
-    }
 
-    private void HandleCompletion()
-    {
-        if (showing || pendingCompletion)
-            return;
-
-        if (resultRoot == null)
-        {
-            // 没有可显示的结算面板时不要暂停，避免「冻结却无 UI」的软锁。
-            Debug.LogError(
-                "GameplayResultPanel: 未配置 ResultPanel，无法显示结算，跳过收尾。",
-                this);
-            return;
-        }
-
-        pendingCompletion = true;
-
-        // 等待期间先锁判定，避免空按累计致死；时钟 / 音频 / 画面仍继续跑满延迟。
-        if (judgement != null)
+        // 消费掉最后一个可判定节点后立刻锁判定，避免等待自动结算期间空按致死。
+        if (judgement != null && judgement.NextPendingNodeIndex == -1)
             judgement.Pause();
-
-        StartCoroutine(ShowSettlementAfterDelay());
     }
 
-    private IEnumerator ShowSettlementAfterDelay()
+    private void Update()
     {
-        float remaining = Mathf.Max(0f, settlementDelaySeconds);
-        while (remaining > 0f)
-        {
-            remaining -= Time.unscaledDeltaTime;
-            yield return null;
-        }
+        if (showing || resultRoot == null)
+            return;
+        if (player == null || judgement == null)
+            return;
+        if (!player.IsRunning || player.IsPaused || player.IsRewinding)
+            return;
+        if (double.IsNegativeInfinity(lastNodeSongTime))
+            return;
+        if (player.SongTime < lastNodeSongTime + settlementDelaySeconds)
+            return;
 
-        if (this == null)
-            yield break;
-
-        pendingCompletion = false;
         showing = true;
 
         GameplayScoreResult result = ComputeResult();
@@ -227,6 +206,33 @@ public sealed class GameplayResultPanel : MonoBehaviour
         }
 
         return count;
+    }
+
+    /// <summary>最后一个可判定节点的歌曲时间（秒）；没有可判定节点时为 -∞。</summary>
+    private double ComputeLastJudgeableSongTime()
+    {
+        ChartPlayer chart = player != null ? player.chartPlayer : null;
+        IReadOnlyList<NodeData> nodes = chart != null
+            ? chart.Nodes
+            : (player != null ? player.Nodes : null);
+        BpmTimeline timeline = chart != null ? chart.BpmTimeline : null;
+
+        if (nodes == null || timeline == null)
+            return double.NegativeInfinity;
+
+        double last = double.NegativeInfinity;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            NodeData node = nodes[i];
+            if (node == null || !node.IsManuallyTriggered)
+                continue;
+
+            double songTime = timeline.BeatToSeconds(node.beat);
+            if (songTime > last)
+                last = songTime;
+        }
+
+        return last;
     }
 
     private void PauseGame()

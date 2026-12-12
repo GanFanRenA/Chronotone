@@ -578,6 +578,9 @@ public class Player : MonoBehaviour
 
         if (result.Grade == JudgementGrade.Miss)
         {
+            // 最后一个可判定节点 Miss：不再回溯，交给结算按时间收尾（该节点仍计为 Miss）。
+            if (basicJudgement.NextPendingNodeIndex == -1)
+                return;
             TriggerDeath(DeathReason.Miss, "Miss，启动回溯");
             return;
         }
