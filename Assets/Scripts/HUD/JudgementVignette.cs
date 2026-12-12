@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 判定晕影（Vignette）：全屏边缘的径向渐变着色层。
+/// 判定晕影（Vignette）：全屏四边的方形着色带（非径向）。
 /// 挂在 CanvasPrefab 的 Canvas 根节点上，运行时自动创建（或复用名为 Vignette 的 Image 子物体）
-/// 一张全屏径向渐变图：中心透明、边缘着色。每次判定结算时闪一下：
+/// 一张全屏方形边缘渐变图：中心透明、仅四边着色。每次判定结算时闪一下：
 ///   - Perfect 金色
 ///   - Great 蓝色
 ///   - Bad / Miss 红色
@@ -26,11 +26,11 @@ public sealed class JudgementVignette : MonoBehaviour
     [SerializeField, Min(0.05f)] private float duration = 0.3f;
 
     [Header("Vignette Shape")]
-    [Tooltip("晕影中心透明区半径（0~1，1 为到边界）。")]
-    [SerializeField, Range(0f, 0.99f)] private float innerRadius = 0.45f;
-    [Tooltip("晕影完全不透明的半径起点（0.5~1）。")]
-    [SerializeField, Range(0.5f, 1f)] private float outerRadius = 0.95f;
-    [Tooltip("径向渐变贴图边长（像素）。")]
+    [Tooltip("晕影中心透明区的归一化边界（0~1，1 为屏幕边缘）：边界内完全透明，只给四边留下着色带。")]
+    [SerializeField, Range(0f, 0.99f)] private float innerEdge = 0.8f;
+    [Tooltip("晕影完全着色的归一化边界（>= innerEdge，通常取 1）。")]
+    [SerializeField, Range(0.5f, 1f)] private float outerEdge = 1f;
+    [Tooltip("贴图边长（像素），值越大四边渐变更细腻。")]
     [SerializeField, Min(32)] private int spriteSize = 256;
 
     private BasicJudgement judgement;
@@ -201,9 +201,9 @@ public sealed class JudgementVignette : MonoBehaviour
         vignetteTexture = texture;
 
         float center = (size - 1) * 0.5f;
-        float maxDistance = Mathf.Max(center, 0.0001f);
-        float inner = Mathf.Clamp(innerRadius, 0f, 0.99f);
-        float outer = Mathf.Clamp(outerRadius, inner + 0.01f, 1f);
+        float half = Mathf.Max(center, 0.0001f);
+        float inner = Mathf.Clamp(innerEdge, 0f, 0.99f);
+        float outer = Mathf.Clamp(outerEdge, inner + 0.01f, 1f);
         float range = Mathf.Max(0.0001f, outer - inner);
 
         var pixels = new Color32[size * size];
@@ -211,12 +211,14 @@ public sealed class JudgementVignette : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                float dx = (x - center) / maxDistance;
-                float dy = (y - center) / maxDistance;
-                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                // 到最近屏幕边缘的归一化距离：取 X/Y 较大者（方形过渡），
+                // 中心为 0、四边为 1，因此只在四边留下方形着色带，不影响视野中心。
+                float nx = Mathf.Abs(x - center) / half;
+                float ny = Mathf.Abs(y - center) / half;
+                float edge = Mathf.Max(nx, ny);
 
-                float t = Mathf.Clamp01((distance - inner) / range);
-                // 中心完全透明、边缘完全着色，smoothstep 过渡。
+                float t = Mathf.Clamp01((edge - inner) / range);
+                // 中心完全透明、四边完全着色，smoothstep 过渡。
                 float alpha = t * t * (3f - 2f * t);
                 byte a = (byte)Mathf.RoundToInt(alpha * 255f);
                 pixels[y * size + x] = new Color32(255, 255, 255, a);

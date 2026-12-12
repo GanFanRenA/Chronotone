@@ -561,8 +561,8 @@ MonoBehaviour:
   peakAlpha: 0.5
   attackDuration: 0.03
   duration: 0.3
-  innerRadius: 0.45
-  outerRadius: 0.95
+  innerEdge: 0.8
+  outerEdge: 1
   spriteSize: 256
 --- !u!1 &9000000000000000001
 GameObject:

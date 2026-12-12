@@ -89,7 +89,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/HUD/GameplayStatPanel.cs` | Canvas 状态面板：复用 StatPanel 现有文本，只显示复活次数（`Player.ReviveCount`）与歌曲时间（`mm:ss.ff`，如 `00:12.34`），不显示字段名 |
 | `Assets/Scripts/HUD/GameplayComboDisplay.cs` | Canvas 中上方的连击提示（Combo 数字 + "Combo" 小字）：`Combo>=3` 才显示；全完美（`Combo==PerfectCombo`）金色，否则白色并在 `PerfectCombo>=3` 时于 "Combo" 下额外显示金色 PerfectCombo 数字；连击增加时整体弹跳一次；纯显示，文本子物体运行时自动创建 |
 | `Assets/Scripts/HUD/RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 `RhythmMode` 节点上，`Bar`/`Notes`/`JudgementLine`/`Popup` 在 Prefab 里可拖拽改布局；判定线在最左（0ms），非 `auto` 节点按拍从右向左滚动（颜色沿用 `NodeAppearanceSet`），判定时在判定线旁弹出「评分 + 延迟」（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示，不影响流程 |
-| `Assets/Scripts/HUD/JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 `Canvas` 根节点上，运行时创建全屏径向渐变 `Image`（中心透明、边缘着色，作为 Canvas 首个子物体渲染在其它 HUD 之下）；订阅 `JudgementResolved`，每次判定闪一下（快速升到峰值再淡出），Perfect 金 / Great 蓝 / Bad·Miss 红；纯显示 |
+| `Assets/Scripts/HUD/JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 `Canvas` 根节点上，运行时创建全屏方形边缘渐变 `Image`（中心透明、仅四边着色，作为 Canvas 首个子物体渲染在其它 HUD 之下）；订阅 `JudgementResolved`，每次判定闪一下（快速升到峰值再淡出），Perfect 金 / Great 蓝 / Bad·Miss 红；纯显示 |
 | `Assets/Scripts/HUD/GameplayPauseMenu.cs` | Canvas 左上角暂停键 + `PausePanel`：点击或按 `Esc` 暂停/恢复；暂停冻结 `SongClock` 与音频、停 `Time.timeScale`、丢弃待结算输入，恢复时重新调度音频并为长按补发松开 |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
 | `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |
