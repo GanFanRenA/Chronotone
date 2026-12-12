@@ -431,6 +431,7 @@ GameObject:
   - component: {fileID: 4433392136533298363}
   - component: {fileID: 6300000000000000001}
   - component: {fileID: 8500000000000000001}
+  - component: {fileID: 8600000000000000001}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -543,6 +544,37 @@ MonoBehaviour:
   pauseButton: {fileID: 6100000000000000005}
   pausePanel: {fileID: 6200000000000000001}
   resumeButton: {fileID: 6200000000000000017}
+--- !u!114 &8600000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2603465083194655720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComboEdgeParticles
+  comboThreshold1: 20
+  comboThreshold2: 50
+  comboThreshold3: 100
+  perfectComboThreshold: 20
+  lv1SpawnRate: 10
+  lv2SpawnRate: 18
+  lv3SpawnRate: 28
+  particleSize: 7
+  lv2SizeScale: 1.2
+  lv3SizeScale: 1.4
+  particleLifetime: 1.2
+  driftSpeedMin: 25
+  driftSpeedMax: 70
+  jitterStrength: 25
+  spawnInset: 6
+  shrinkRatio: 0.4
+  perfectColor: {r: 1, g: 0.843, b: 0, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.85}
+  poolSize: 64
 --- !u!114 &8500000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
