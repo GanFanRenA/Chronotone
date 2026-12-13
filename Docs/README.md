@@ -17,6 +17,7 @@
 | [`runtime-systems.md`](runtime-systems.md) | **运行时系统手册**：每个脚本的职责、公开 API、调用顺序、不变量 | 改玩法/判定/轨道/表现 | 与代码同步（b220acd） |
 | [`bake-and-dataflow.md`](bake-and-dataflow.md) | **烘焙与数据流**：三层数据、偏移模型、红线起点、检查点、JSON 往返、故障排查 | 烘焙报错、时间错位、导入导出 | 与代码同步（b220acd） |
 | [`editor-tooling.md`](editor-tooling.md) | **Chart Timeline 与编辑器工具**：工具栏、lane、快捷键、菜单、Scene 视图叠加 | 制谱、迁移、调演出 | 与代码同步（b220acd） |
+| [`settings-menu.md`](settings-menu.md) | **设置界面搭建说明**：生成步骤、控件命名契约、AudioMixer 约定、开关→HUD 映射 | 做/改设置界面时 | 与代码同步 |
 | [`hazards-and-bugs.md`](hazards-and-bugs.md) | **隐患与 Bug 台账**（H-xx 运行时/数据，D-xx 文档偏差） | 上线前排查、改动前避坑 | 持续维护 |
 
 ### 推荐阅读路线
@@ -49,7 +50,7 @@
 | `Assets/Scripts/Judgement` | 判定与判定反馈 | `runtime-systems.md` §4.5 |
 | `Assets/Scripts/Charts` | 关卡元数据、烘焙资产、舞台动画、视效 | `runtime-systems.md` §4.8、`bake-and-dataflow.md` |
 | `Assets/Scripts/HUD` | 游玩日志 HUD | `runtime-systems.md` §4.9 |
-| `Assets/Scripts/Settings` | 全局设置 | `runtime-systems.md` §4.10 |
+| `Assets/Scripts/Settings` | 全局设置 | `runtime-systems.md` §4.9 |
 | `Assets/Scripts/Camera` | 遗留跟随相机 | `runtime-systems.md` §4.11 |
 | `Assets/Editor` | Chart Timeline 与编辑器工具 | `editor-tooling.md` |
 
