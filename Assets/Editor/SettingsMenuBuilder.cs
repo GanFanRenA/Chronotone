@@ -142,7 +142,7 @@ public static class SettingsMenuBuilder
                 new Vector2(184f, 46f),
                 ButtonColor,
                 LightText,
-                22f,
+                22,
                 new Vector2(0.5f, 1f));
         }
     }
@@ -195,7 +195,7 @@ public static class SettingsMenuBuilder
             new Vector2(180f, 46f),
             ButtonColor,
             LightText,
-            22f,
+            22,
             new Vector2(0.5f, 0f));
     }
 
