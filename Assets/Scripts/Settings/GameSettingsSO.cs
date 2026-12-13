@@ -106,6 +106,29 @@ public sealed class GameSettingsSO : ScriptableObject
     [Tooltip("节奏条显示的未来拍数窗口：判定线（0ms）在最左，最右为当前拍 + 该拍数。")]
     [SerializeField, Min(1f)] private float rhythmModeLookaheadBeats = 5f;
 
+    [Header("Video")]
+    [Tooltip("目标帧率上限；0 表示不限帧。")]
+    [SerializeField, Min(0)] private int targetFrameRate = 60;
+
+    [Tooltip("窗口分辨率；0 表示使用系统当前（原生）分辨率。")]
+    [SerializeField, Min(0)] private int resolutionWidth;
+    [SerializeField, Min(0)] private int resolutionHeight;
+
+    [Tooltip("显示模式：Windowed / FullScreenWindow（无边框全屏）/ ExclusiveFullScreen（独占全屏）。")]
+    [SerializeField] private FullScreenMode displayMode = FullScreenMode.FullScreenWindow;
+
+    [Header("Audio")]
+    [SerializeField, Range(0f, 1f)] private float masterVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
+
+    [Header("HUD Toggles")]
+    [SerializeField] private bool showConsole = true;
+    [SerializeField] private bool showTimeDeath = true;
+    [SerializeField] private bool showCombo = true;
+    [SerializeField] private bool showVignette = true;
+    [SerializeField] private bool showComboLevelUpEffect = true;
+
     public float PerfectWindowSeconds => perfectWindowSeconds;
     public float GreatWindowSeconds => greatWindowSeconds;
     public float BadWindowSeconds => badWindowSeconds;
@@ -196,6 +219,78 @@ public sealed class GameSettingsSO : ScriptableObject
 
     public float RhythmModeLookaheadBeats => rhythmModeLookaheadBeats;
 
+    public int TargetFrameRate
+    {
+        get => targetFrameRate;
+        set => targetFrameRate = Mathf.Max(0, value);
+    }
+
+    public int ResolutionWidth
+    {
+        get => resolutionWidth;
+        set => resolutionWidth = Mathf.Max(0, value);
+    }
+
+    public int ResolutionHeight
+    {
+        get => resolutionHeight;
+        set => resolutionHeight = Mathf.Max(0, value);
+    }
+
+    public FullScreenMode DisplayMode
+    {
+        get => displayMode;
+        set => displayMode = value;
+    }
+
+    public float MasterVolume
+    {
+        get => masterVolume;
+        set => masterVolume = Mathf.Clamp01(value);
+    }
+
+    public float MusicVolume
+    {
+        get => musicVolume;
+        set => musicVolume = Mathf.Clamp01(value);
+    }
+
+    public float SfxVolume
+    {
+        get => sfxVolume;
+        set => sfxVolume = Mathf.Clamp01(value);
+    }
+
+    public bool ShowConsole
+    {
+        get => showConsole;
+        set => showConsole = value;
+    }
+
+    public bool ShowTimeDeath
+    {
+        get => showTimeDeath;
+        set => showTimeDeath = value;
+    }
+
+    public bool ShowCombo
+    {
+        get => showCombo;
+        set => showCombo = value;
+    }
+
+    public bool ShowVignette
+    {
+        get => showVignette;
+        set => showVignette = value;
+    }
+
+    public bool ShowComboLevelUpEffect
+    {
+        get => showComboLevelUpEffect;
+        set => showComboLevelUpEffect = value;
+    }
+
     public static GameSettingsSO LoadDefault()
     {
         if (defaultSettings != null)
@@ -275,5 +370,12 @@ public sealed class GameSettingsSO : ScriptableObject
 
         rhythmModeLookaheadBeats =
             Mathf.Max(1f, rhythmModeLookaheadBeats);
+
+        targetFrameRate = Mathf.Max(0, targetFrameRate);
+        resolutionWidth = Mathf.Max(0, resolutionWidth);
+        resolutionHeight = Mathf.Max(0, resolutionHeight);
+        masterVolume = Mathf.Clamp01(masterVolume);
+        musicVolume = Mathf.Clamp01(musicVolume);
+        sfxVolume = Mathf.Clamp01(sfxVolume);
     }
 }
