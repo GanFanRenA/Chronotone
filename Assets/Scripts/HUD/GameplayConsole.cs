@@ -93,6 +93,12 @@ public sealed class GameplayConsole : MonoBehaviour
             return;
         }
 
+        if (!GameSettingsSO.LoadDefault().ShowConsole)
+        {
+            enabled = false;
+            return;
+        }
+
         if (player == null)
             player = FindFirstObjectByType<Player>();
 

@@ -98,6 +98,12 @@ public sealed class ComboEdgeParticles : MonoBehaviour
             return;
         }
 
+        if (!GameSettingsSO.LoadDefault().ShowComboLevelUpEffect)
+        {
+            enabled = false;
+            return;
+        }
+
         EnsureContainer();
         BuildPool();
         initialized = true;

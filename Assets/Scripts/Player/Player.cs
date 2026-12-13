@@ -36,6 +36,7 @@ public class Player : MonoBehaviour
 
     private IReadOnlyList<NodeData> nodes;
     private AudioSource audioSource;
+    private AudioSource sfxSource;
     private BasicJudgement basicJudgement;
     private BasicJudgementFeedback basicJudgementFeedback;
     private SpriteRenderer playerRenderer;
@@ -231,6 +232,8 @@ public class Player : MonoBehaviour
         audioSource.Stop();
         audioSource.clip = clip;
         audioSource.time = 0f;
+
+        ConfigureAudioRouting();
 
         // 先倒数 3 秒（期间加载音频、预热引擎并锁输入），再正式播放。
         StartCoroutine(CountdownThenBeginPlayback(clip));
@@ -608,6 +611,41 @@ public class Player : MonoBehaviour
         trackReleaseNodeIndex = -1;
     }
 
+    /// <summary>
+    /// 把音乐与判定音效路由到 AudioMixer 的 Music / SFX 分组，并准备好独立的 SFX 音源。
+    /// 若 mixer 未配置（Resources 里没有 MainMixer），则静默降级为默认输出，不影响播放。
+    /// </summary>
+    private void ConfigureAudioRouting()
+    {
+        if (GameAudio.MusicGroup != null)
+            audioSource.outputAudioMixerGroup = GameAudio.MusicGroup;
+
+        sfxSource = ResolveSfxSource();
+        if (sfxSource != null)
+        {
+            sfxSource.playOnAwake = false;
+            sfxSource.loop = false;
+            if (GameAudio.SfxGroup != null)
+                sfxSource.outputAudioMixerGroup = GameAudio.SfxGroup;
+        }
+    }
+
+    /// <summary>复用 Player 下已有的 SFX 音源，否则创建一个持久音源（判定等短音效专用）。</summary>
+    private AudioSource ResolveSfxSource()
+    {
+        Transform child = transform.Find("SFX");
+        if (child != null)
+        {
+            AudioSource existing = child.GetComponent<AudioSource>();
+            if (existing != null)
+                return existing;
+        }
+
+        var sfxObject = new GameObject("SFX");
+        sfxObject.transform.SetParent(transform, false);
+        return sfxObject.AddComponent<AudioSource>();
+    }
+
     private void PlayJudgementSuccessSound()
     {
         AudioClip clip = GameSettings.JudgementSuccessClip;
@@ -623,8 +661,8 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (audioSource != null)
-            audioSource.PlayOneShot(clip);
+        if (sfxSource != null)
+            sfxSource.PlayOneShot(clip);
     }
 
     private void ReleaseTrack(int nodeIndex, double songTime)

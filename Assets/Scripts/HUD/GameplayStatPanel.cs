@@ -37,6 +37,12 @@ public sealed class GameplayStatPanel : MonoBehaviour
             return;
         }
 
+        if (!GameSettingsSO.LoadDefault().ShowTimeDeath)
+        {
+            enabled = false;
+            return;
+        }
+
         if (player == null)
             player = FindFirstObjectByType<Player>();
 

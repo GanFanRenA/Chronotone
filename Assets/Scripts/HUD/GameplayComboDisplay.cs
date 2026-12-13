@@ -98,6 +98,12 @@ public sealed class GameplayComboDisplay : MonoBehaviour
             return;
         }
 
+        if (!GameSettingsSO.LoadDefault().ShowCombo)
+        {
+            enabled = false;
+            return;
+        }
+
         EnsureTexts();
 
         lastCombo = judgement.Combo;

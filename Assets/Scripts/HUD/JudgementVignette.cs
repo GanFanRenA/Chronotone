@@ -57,6 +57,12 @@ public sealed class JudgementVignette : MonoBehaviour
             return;
         }
 
+        if (!GameSettingsSO.LoadDefault().ShowVignette)
+        {
+            enabled = false;
+            return;
+        }
+
         EnsureVignetteImage();
 
         judgement.JudgementResolved += HandleJudgement;
