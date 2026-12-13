@@ -111,17 +111,15 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 
 `Assets/Scripts/Settings/GameSettingsSO.cs`（`Resources/GameSettings.asset`）：
 判定窗、自动模式与偏移、预调度提前量、**设备偏移**、死亡回溯参数、物理参数（跳跃/重力/角速度/快坠/坠落死亡距离/层掩码/受阻窗口/碰撞皮肤/地面探测）、判定反馈尺寸与成功音效、**节奏模式**（滚动节奏条开关与前瞻拍数），
-以及本轮的 **视频**（目标帧率 / 分辨率 / 显示模式）、**音频**（Master / Music / SFX 音量）、**HUD 开关**（Console / Time&Death / Combo / Vignette / Combo Level Up Effect）。
+以及本轮的 **视频**（目标帧率 / 分辨率 / 显示模式）、**HUD 开关**（Console / Time&Death / Combo / Vignette / Combo Level Up Effect）。
 
 设置界面相关新增：
 
 | 文件 | 内容 |
 | --- | --- |
-| `Assets/Scripts/Settings/GameSettingsStore.cs` | PlayerPrefs 持久化（前缀 `Chronotone.Settings.`）+ 启动恢复偏好 + `ApplyVideo` / `ApplyAudio` |
-| `Assets/Scripts/Settings/GameAudio.cs` | AudioMixer 访问点：加载 `Resources/MainMixer`、缓存 Music/SFX 分组、写 Master/Music/SFX 音量（线性→dB） |
+| `Assets/Scripts/Settings/GameSettingsStore.cs` | PlayerPrefs 持久化（前缀 `Chronotone.Settings.`）+ 启动恢复偏好 + `ApplyVideo` |
 | `Assets/Scripts/HUD/SettingsPanelController.cs` | Home 设置面板控制器：开合 + 四页签 + 控件绑定 → 写回 `GameSettingsSO` → 持久化并应用 |
 | `Assets/Editor/SettingsMenuBuilder.cs` | 编辑器菜单 `Tools/Chronotone/Build Settings Panel`：在 Home 场景 Canvas 下一次性生成整个设置面板 UI |
-| `Assets/Resources/MainMixer.mixer` | Master / Music / SFX 三组 + `MasterVolume` / `MusicVolume` / `SfxVolume` 三个暴露参数 |
 
 > 搭建步骤与命名契约见 [`settings-menu.md`](settings-menu.md)。
 

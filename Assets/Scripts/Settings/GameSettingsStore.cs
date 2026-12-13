@@ -4,8 +4,8 @@ using UnityEngine;
 /// 运行时设置的持久化与应用层。
 ///
 /// <see cref="GameSettingsSO"/> 是唯一的数据来源（.asset 存设计期默认值）；本类负责把
-/// 「玩家可调的偏好」在 PlayerPrefs 与 <see cref="GameSettingsSO"/> 之间同步，并把视频 /
-/// 音频设置真正作用到引擎（<see cref="ApplyVideo"/> / <see cref="ApplyAudio"/>）。
+/// 「玩家可调的偏好」在 PlayerPrefs 与 <see cref="GameSettingsSO"/> 之间同步，并把视频
+/// 设置真正作用到引擎（<see cref="ApplyVideo"/>）。声音（Sound）待后续实现。
 ///
 /// 进入 Play Mode（或发布版启动）时，<see cref="OnRuntimeInitialize"/> 会把已保存的偏好
 /// 覆盖到 <see cref="GameSettingsSO.LoadDefault"/> 上，再应用到引擎，保证跨会话生效。
@@ -18,9 +18,6 @@ public static class GameSettingsStore
     private const string ResolutionWidthKey = Prefix + "ResolutionWidth";
     private const string ResolutionHeightKey = Prefix + "ResolutionHeight";
     private const string DisplayModeKey = Prefix + "DisplayMode";
-    private const string MasterVolumeKey = Prefix + "MasterVolume";
-    private const string MusicVolumeKey = Prefix + "MusicVolume";
-    private const string SfxVolumeKey = Prefix + "SfxVolume";
     private const string AutoPlayKey = Prefix + "AutoPlay";
     private const string ConsoleKey = Prefix + "Console";
     private const string TimeDeathKey = Prefix + "TimeDeath";
@@ -47,12 +44,6 @@ public static class GameSettingsStore
             settings.ResolutionHeight = PlayerPrefs.GetInt(ResolutionHeightKey);
         if (PlayerPrefs.HasKey(DisplayModeKey))
             settings.DisplayMode = (FullScreenMode)PlayerPrefs.GetInt(DisplayModeKey);
-        if (PlayerPrefs.HasKey(MasterVolumeKey))
-            settings.MasterVolume = PlayerPrefs.GetFloat(MasterVolumeKey);
-        if (PlayerPrefs.HasKey(MusicVolumeKey))
-            settings.MusicVolume = PlayerPrefs.GetFloat(MusicVolumeKey);
-        if (PlayerPrefs.HasKey(SfxVolumeKey))
-            settings.SfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey);
 
         if (PlayerPrefs.HasKey(AutoPlayKey))
             settings.AutoModeEnabled = PlayerPrefs.GetInt(AutoPlayKey) != 0;
@@ -82,9 +73,6 @@ public static class GameSettingsStore
         PlayerPrefs.SetInt(ResolutionWidthKey, settings.ResolutionWidth);
         PlayerPrefs.SetInt(ResolutionHeightKey, settings.ResolutionHeight);
         PlayerPrefs.SetInt(DisplayModeKey, (int)settings.DisplayMode);
-        PlayerPrefs.SetFloat(MasterVolumeKey, settings.MasterVolume);
-        PlayerPrefs.SetFloat(MusicVolumeKey, settings.MusicVolume);
-        PlayerPrefs.SetFloat(SfxVolumeKey, settings.SfxVolume);
 
         PlayerPrefs.SetInt(AutoPlayKey, settings.AutoModeEnabled ? 1 : 0);
         PlayerPrefs.SetInt(ConsoleKey, settings.ShowConsole ? 1 : 0);
@@ -134,26 +122,12 @@ public static class GameSettingsStore
 #endif
     }
 
-    /// <summary>把音频设置作用到 AudioMixer（mixer 未配置时静默跳过）。</summary>
-    public static void ApplyAudio(GameSettingsSO settings)
-    {
-        if (settings == null)
-            return;
-
-        GameAudio.TryLoadFromResources();
-        GameAudio.ApplyVolumes(
-            settings.MasterVolume,
-            settings.MusicVolume,
-            settings.SfxVolume);
-    }
-
-    /// <summary>启动时恢复偏好并应用视频 / 音频（在任何场景加载前执行）。</summary>
+    /// <summary>启动时恢复偏好并应用视频（在任何场景加载前执行）。</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void OnRuntimeInitialize()
     {
         GameSettingsSO settings = GameSettingsSO.LoadDefault();
         ApplyPreferences(settings);
-        ApplyAudio(settings);
         ApplyVideo(settings);
     }
 }

@@ -117,11 +117,6 @@ public sealed class GameSettingsSO : ScriptableObject
     [Tooltip("显示模式：Windowed / FullScreenWindow（无边框全屏）/ ExclusiveFullScreen（独占全屏）。")]
     [SerializeField] private FullScreenMode displayMode = FullScreenMode.FullScreenWindow;
 
-    [Header("Audio")]
-    [SerializeField, Range(0f, 1f)] private float masterVolume = 1f;
-    [SerializeField, Range(0f, 1f)] private float musicVolume = 1f;
-    [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
-
     [Header("HUD Toggles")]
     [SerializeField] private bool showConsole = true;
     [SerializeField] private bool showTimeDeath = true;
@@ -243,24 +238,6 @@ public sealed class GameSettingsSO : ScriptableObject
         set => displayMode = value;
     }
 
-    public float MasterVolume
-    {
-        get => masterVolume;
-        set => masterVolume = Mathf.Clamp01(value);
-    }
-
-    public float MusicVolume
-    {
-        get => musicVolume;
-        set => musicVolume = Mathf.Clamp01(value);
-    }
-
-    public float SfxVolume
-    {
-        get => sfxVolume;
-        set => sfxVolume = Mathf.Clamp01(value);
-    }
-
     public bool ShowConsole
     {
         get => showConsole;
@@ -374,8 +351,5 @@ public sealed class GameSettingsSO : ScriptableObject
         targetFrameRate = Mathf.Max(0, targetFrameRate);
         resolutionWidth = Mathf.Max(0, resolutionWidth);
         resolutionHeight = Mathf.Max(0, resolutionHeight);
-        masterVolume = Mathf.Clamp01(masterVolume);
-        musicVolume = Mathf.Clamp01(musicVolume);
-        sfxVolume = Mathf.Clamp01(sfxVolume);
     }
 }

@@ -19,7 +19,7 @@ using UnityEngine.UI;
 ///      └─ ...
 ///
 /// 每次控件变化 → 写回 <see cref="GameSettingsSO"/> → <see cref="GameSettingsStore.Save"/> 持久化，
-/// 视频 / 音频立即应用（<see cref="GameSettingsStore.ApplyVideo"/> / <see cref="GameSettingsStore.ApplyAudio"/>）。
+/// 视频立即应用（<see cref="GameSettingsStore.ApplyVideo"/>）；声音（Sound）待后续实现。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SettingsPanelController : MonoBehaviour
@@ -39,14 +39,6 @@ public sealed class SettingsPanelController : MonoBehaviour
     [SerializeField] private TMP_Dropdown fpsDropdown;
     [SerializeField] private TMP_Dropdown resolutionDropdown;
     [SerializeField] private TMP_Dropdown displayModeDropdown;
-
-    [Header("Sound Page")]
-    [SerializeField] private Slider masterSlider;
-    [SerializeField] private Slider musicSlider;
-    [SerializeField] private Slider sfxSlider;
-    [SerializeField] private TextMeshProUGUI masterValue;
-    [SerializeField] private TextMeshProUGUI musicValue;
-    [SerializeField] private TextMeshProUGUI sfxValue;
 
     [Header("Feature Page")]
     [SerializeField] private Toggle autoPlayToggle;
@@ -100,7 +92,6 @@ public sealed class SettingsPanelController : MonoBehaviour
             }
         }
 
-        BuildResolutionOptions();
         PopulateControls();
         WireControls();
         SwitchToTab(0);
@@ -233,14 +224,6 @@ public sealed class SettingsPanelController : MonoBehaviour
             resolutionDropdown.value = index >= 0 ? index : 0;
         }
 
-        if (masterSlider != null)
-            masterSlider.value = settings.MasterVolume;
-        if (musicSlider != null)
-            musicSlider.value = settings.MusicVolume;
-        if (sfxSlider != null)
-            sfxSlider.value = settings.SfxVolume;
-        RefreshVolumeLabels();
-
         if (autoPlayToggle != null)
             autoPlayToggle.isOn = settings.AutoModeEnabled;
         if (consoleToggle != null)
@@ -271,13 +254,6 @@ public sealed class SettingsPanelController : MonoBehaviour
             resolutionDropdown.onValueChanged.AddListener(OnResolutionChanged);
         if (displayModeDropdown != null)
             displayModeDropdown.onValueChanged.AddListener(OnDisplayModeChanged);
-
-        if (masterSlider != null)
-            masterSlider.onValueChanged.AddListener(OnVolumeChanged);
-        if (musicSlider != null)
-            musicSlider.onValueChanged.AddListener(OnVolumeChanged);
-        if (sfxSlider != null)
-            sfxSlider.onValueChanged.AddListener(OnVolumeChanged);
 
         if (autoPlayToggle != null)
             autoPlayToggle.onValueChanged.AddListener(OnFeatureChanged);
@@ -332,20 +308,6 @@ public sealed class SettingsPanelController : MonoBehaviour
         GameSettingsStore.Save(settings);
     }
 
-    private void OnVolumeChanged(float _)
-    {
-        if (applying || settings == null)
-            return;
-
-        settings.MasterVolume = masterSlider != null ? masterSlider.value : settings.MasterVolume;
-        settings.MusicVolume = musicSlider != null ? musicSlider.value : settings.MusicVolume;
-        settings.SfxVolume = sfxSlider != null ? sfxSlider.value : settings.SfxVolume;
-
-        RefreshVolumeLabels();
-        GameSettingsStore.ApplyAudio(settings);
-        GameSettingsStore.Save(settings);
-    }
-
     private void OnFeatureChanged(bool _)
     {
         if (applying || settings == null)
@@ -361,16 +323,6 @@ public sealed class SettingsPanelController : MonoBehaviour
         settings.RulerMode = rulerToggle != null && rulerToggle.isOn;
 
         GameSettingsStore.Save(settings);
-    }
-
-    private void RefreshVolumeLabels()
-    {
-        if (masterValue != null)
-            masterValue.text = Percent(masterSlider != null ? masterSlider.value : 1f);
-        if (musicValue != null)
-            musicValue.text = Percent(musicSlider != null ? musicSlider.value : 1f);
-        if (sfxValue != null)
-            sfxValue.text = Percent(sfxSlider != null ? sfxSlider.value : 1f);
     }
 
     // ------------------------------------------------------------------ 名字解析兜底
@@ -398,19 +350,6 @@ public sealed class SettingsPanelController : MonoBehaviour
             resolutionDropdown = FindComponent<TMP_Dropdown>(panel, "ResolutionDropdown");
         if (displayModeDropdown == null)
             displayModeDropdown = FindComponent<TMP_Dropdown>(panel, "DisplayModeDropdown");
-
-        if (masterSlider == null)
-            masterSlider = FindComponent<Slider>(panel, "MasterSlider");
-        if (musicSlider == null)
-            musicSlider = FindComponent<Slider>(panel, "MusicSlider");
-        if (sfxSlider == null)
-            sfxSlider = FindComponent<Slider>(panel, "SfxSlider");
-        if (masterValue == null)
-            masterValue = FindComponent<TextMeshProUGUI>(panel, "MasterValue");
-        if (musicValue == null)
-            musicValue = FindComponent<TextMeshProUGUI>(panel, "MusicValue");
-        if (sfxValue == null)
-            sfxValue = FindComponent<TextMeshProUGUI>(panel, "SfxValue");
 
         if (autoPlayToggle == null)
             autoPlayToggle = FindComponent<Toggle>(panel, "ToggleAutoPlay");
@@ -532,8 +471,4 @@ public sealed class SettingsPanelController : MonoBehaviour
         return 0;
     }
 
-    private static string Percent(float value)
-    {
-        return $"{Mathf.RoundToInt(Mathf.Clamp01(value) * 100f)}%";
-    }
 }

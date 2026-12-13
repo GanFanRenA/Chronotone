@@ -214,10 +214,9 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `GameplayComboDisplay.cs` | 连击提示：Combo 数字 + "Combo" 小字，全完美金色 / 否则白色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出；纯显示 |
 | | `JudgementVignette.cs` | 判定晕影：挂在 CanvasPrefab 的 Canvas 根节点上，判定时全屏四边方形晕影闪一下（Perfect 金 / Great 蓝 / Bad·Miss 红）；纯显示 |
 | | `ComboEdgeParticles.cs` | 连击里程碑四边飘散粒子：Combo>=20 显示、PerfectCombo>=20 金色、>=50 / >=100 / >=200 逐级加密并提速；纯显示 |
-| | `SettingsPanelController.cs` | Home 设置面板控制器：面板开合、四页签切换、下拉/滑块/开关控件 → 写回 `GameSettingsSO` → 持久化并应用 |
-| `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈 + 视频/音频/HUD 开关参数 |
-| | `GameSettingsStore.cs` | PlayerPrefs 持久化 + 启动恢复偏好 + 视频/音频应用 |
-| | `GameAudio.cs` | AudioMixer 访问点：加载 `Resources/MainMixer`、缓存 Music/SFX 分组、写 Master/Music/SFX 音量（线性→dB） |
+| | `SettingsPanelController.cs` | Home 设置面板控制器：面板开合、四页签切换、下拉/开关控件 → 写回 `GameSettingsSO` → 持久化并应用视频 |
+| `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈 + 视频/HUD 开关参数 |
+| | `GameSettingsStore.cs` | PlayerPrefs 持久化 + 启动恢复偏好 + 视频应用 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
 
 ---
@@ -715,7 +714,6 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 | Judgement Feedback | `sizeMultiplier` 1 / `worldUnitsPerReferencePixel` 0.01 / 菱形与碎片尺寸 / `crossSize` / `judgementSuccessClip` | 判定弹字与音效 |
 | Rhythm Mode | `rhythmModeEnabled` false / `rhythmModeLookaheadBeats` 5 | 开启后游玩时显示滚动节奏条（纯显示）；窗口为「当前拍 + 前瞻拍数」 |
 | Video | `targetFrameRate` 60（0=不限帧）/ `resolutionWidth`·`resolutionHeight` 0（0=原生）/ `displayMode` `FullScreenWindow` | 设置面板的视频项，经 `GameSettingsStore.ApplyVideo` 作用到引擎 |
-| Audio | `masterVolume` / `musicVolume` / `sfxVolume` 均 1（0~1） | 设置面板音量，经 `GameAudio` 写回 AudioMixer 的 Master / Music / SFX 参数 |
 | HUD Toggles | `showConsole` / `showTimeDeath` / `showCombo` / `showVignette` / `showComboLevelUpEffect` 均 true | 对应 HUD 在各自 `Start` 读取并自行禁用 |
 
 > 物理参数同时被「烘焙」和「运行时自由物理」读取。烘焙产物不会随参数更新；
@@ -724,20 +722,14 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 #### `GameSettingsStore`（持久化与应用）
 
 - `PlayerPrefs`（前缀 `Chronotone.Settings.`）存运行时偏好；`ApplyPreferences` 只在键存在时覆盖 `.asset` 默认值。
-- `Save` 全量写回；`ApplyVideo`（fps / 分辨率 / 显示模式，分辨率与全屏切换仅发布版生效）、`ApplyAudio`（写 mixer 音量）。
-- `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`：进入 Play Mode / 发布版启动时恢复偏好并应用视频 / 音频。
-
-#### `GameAudio`（AudioMixer）
-
-- 约定 mixer 在 `Assets/Resources/MainMixer.mixer`，含 Master / Music / SFX 三组，暴露 `MasterVolume` / `MusicVolume` / `SfxVolume`。
-- `TryLoadFromResources` 自动加载；`MusicGroup` / `SfxGroup` 供 `Player` / `ClockTickOnHover` 把音源路由到对应分组；`ApplyVolumes` 把 0~1 线性转 dB（0→-80dB，1→0dB）。
-- mixer 缺失时所有方法静默降级，不影响原有播放。
+- `Save` 全量写回；`ApplyVideo`（fps / 分辨率 / 显示模式，分辨率与全屏切换仅发布版生效）。
+- `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`：进入 Play Mode / 发布版启动时恢复偏好并应用视频。
 
 #### `SettingsPanelController`（Home 覆盖面板）
 
 - 挂在 Canvas 上；运行时按名字解析面板控件（由 `SettingsMenuBuilder` 生成，或手工命名一致），绑定开合 / 页签 / 控件事件。
 - 视频 / 音频改动即时应用并 `Save`；功能开关只 `Save`（由各 HUD 在 `Start` 读取）。
-- 四个页签：Visual（FPS / Resolution / Display Mode）、Sound（Master / Music / SFX）、Feature（8 个开关）、Latency（占位「Coming soon」）。
+- 四个页签：Visual（FPS / Resolution / Display Mode）、Sound（占位）、Feature（8 个开关）、Latency（占位「Coming soon」）。
 
 #### `SettingsMenuBuilder`（编辑器工具，`Assets/Editor`）
 

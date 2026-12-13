@@ -1,16 +1,17 @@
 # 设置界面（Settings Menu）搭建说明
 
 > 状态：代码与资源已就绪。设置面板由编辑器工具一次性生成到 Home 场景里，
-> 本文件记录「生成步骤 / 控件命名契约 / AudioMixer 约定 / 与各系统的关系」。
+> 本文件记录「生成步骤 / 控件命名契约 / 与各系统的关系」。
+> **声音（Sound）与延迟（Latency）暂未实现**，对应页签为「Coming soon」占位。
 
 ---
 
 ## 1. 一句话概括
 
 - 点 Home 菜单的 `Setting` 按钮 → 打开一个全屏**覆盖面板**（不切场景）。
-- 面板四页签：`Visual`（画面：FPS / 分辨率 / 显示模式）、`Sound`（声音：Master / Music / SFX）、
-  `Feature`（功能开关 8 项）、`Latency`（延迟，暂未做，占位「Coming soon」）。
-- 改动即时写入 `GameSettingsSO` → 经 `GameSettingsStore` 持久化到 `PlayerPrefs` 并应用。
+- 面板四页签：`Visual`（画面：FPS / 分辨率 / 显示模式）、`Sound`（声音，占位）、
+  `Feature`（功能开关 8 项）、`Latency`（延迟，占位）。
+- 改动即时写入 `GameSettingsSO` → 经 `GameSettingsStore` 持久化到 `PlayerPrefs`，视频即时应用。
 
 ---
 
@@ -37,29 +38,11 @@
 | 页签 | `TabVisual` / `TabSound` / `TabFeature` / `TabLatency` | Button |
 | 页面 | `VisualPage` / `SoundPage` / `FeaturePage` / `LatencyPage` | GameObject |
 | Visual | `FpsDropdown` / `ResolutionDropdown` / `DisplayModeDropdown` | TMP_Dropdown |
-| Sound | `MasterSlider`+`MasterValue` / `MusicSlider`+`MusicValue` / `SfxSlider`+`SfxValue` | Slider + TextMeshProUGUI |
 | Feature | `ToggleAutoPlay` / `ToggleConsole` / `ToggleTimeDeath` / `ToggleCombo` / `ToggleVignette` / `ToggleComboLevelUpEffect` / `ToggleRhythmMode` / `ToggleRuler` | Toggle |
 
 ---
 
-## 4. AudioMixer 约定
-
-- mixer 资产：`Assets/Resources/MainMixer.mixer`（已随仓库提交，含三组 + 三个暴露参数）。
-- 分组：`Master`（父）→ `Music`、`SFX`（两个子）。
-- 暴露参数：`MasterVolume`、`MusicVolume`、`SfxVolume`（单位 dB）。
-- 运行时：`GameAudio.TryLoadFromResources()` 自动加载；`Player` 把音乐源路由到 `Music`、判定音效专用源路由到 `SFX`，
-  `ClockTickOnHover`（Home 悬停音效）路由到 `SFX`；三路音量由 mixer 参数控制。
-
-**万一 mixer 没导入成功，手动重建（约 1 分钟）：**
-
-1. `Assets/Resources` 右键 → Create → Audio Mixer，命名 `MainMixer`。
-2. 打开 mixer 窗口，给 `Master` 加两个子组 `Music`、`SFX`。
-3. 右键每组音量 → Expose，命名为 `MasterVolume` / `MusicVolume` / `SfxVolume`（顺序无所谓，名字必须一致）。
-4. 删除旧 `.mixer` 与 `.meta`，保留新的（.meta 会自动生成）。
-
----
-
-## 5. 功能开关 → HUD 映射
+## 4. 功能开关 → HUD 映射
 
 | 开关（英文标签） | 设置字段 | 门控对象 |
 | --- | --- | --- |
@@ -77,7 +60,8 @@
 
 ---
 
-## 6. 延迟设置（Latency）
+## 5. 待实现
 
-占位页签，尚未实现。后续做「延迟设置」时，复用 `GameSettingsSO.DeviceOffsetMilliseconds`
-（已在 `GameSettingsStore` 的框架内，补一个滑块 / 步进控件 + 持久化键即可）。
+- **Sound（声音）**：Master / Music / SFX 三个音量（后续做时接入 AudioMixer 或直接 `AudioSource.volume`）。
+- **Latency（延迟）**：复用 `GameSettingsSO.DeviceOffsetMilliseconds`
+  （已在 `GameSettingsStore` 框架内，补一个滑块 / 步进控件 + 持久化键即可）。

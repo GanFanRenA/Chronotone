@@ -60,10 +60,6 @@ public sealed class ClockTickOnHover : MonoBehaviour
         if (audio == null)
             return;
 
-        // 归入 SFX 分组，让悬停音效跟随「SFX 音量」；mixer 未配置时静默跳过。
-        if (audio.outputAudioMixerGroup == null && GameAudio.SfxGroup != null)
-            audio.outputAudioMixerGroup = GameAudio.SfxGroup;
-
         // 覆盖语义：先停掉上一个音效，再播新的，避免多次悬停叠加。
         audio.Stop();
         audio.PlayOneShot(tickClip);

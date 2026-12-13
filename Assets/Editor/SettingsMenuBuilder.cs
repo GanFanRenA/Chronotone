@@ -37,7 +37,6 @@ public static class SettingsMenuBuilder
     private static TMP_FontAsset font;
     private static Sprite backgroundSprite;
     private static Sprite uiSprite;
-    private static Sprite knobSprite;
     private static Sprite checkmarkSprite;
     private static Sprite arrowSprite;
 
@@ -118,9 +117,9 @@ public static class SettingsMenuBuilder
         GameObject latencyPage = CreatePage("LatencyPage", content.transform);
 
         BuildVisualPage(visualPage.transform);
-        BuildSoundPage(soundPage.transform);
+        BuildComingSoonPage(soundPage.transform);
         BuildFeaturePage(featurePage.transform);
-        BuildLatencyPage(latencyPage.transform);
+        BuildComingSoonPage(latencyPage.transform);
 
         BuildBackButton(panel.transform);
 
@@ -156,14 +155,6 @@ public static class SettingsMenuBuilder
         CreateLabeledDropdownRow(page, "Display Mode", "DisplayModeDropdown", ref y);
     }
 
-    private static void BuildSoundPage(Transform page)
-    {
-        float y = -40f;
-        CreateLabeledSliderRow(page, "Master", "MasterSlider", "MasterValue", ref y);
-        CreateLabeledSliderRow(page, "Music", "MusicSlider", "MusicValue", ref y);
-        CreateLabeledSliderRow(page, "SFX", "SfxSlider", "SfxValue", ref y);
-    }
-
     private static void BuildFeaturePage(Transform page)
     {
         string[] names =
@@ -186,9 +177,9 @@ public static class SettingsMenuBuilder
         }
     }
 
-    private static void BuildLatencyPage(Transform page)
+    private static void BuildComingSoonPage(Transform page)
     {
-        GameObject text = CreateUI("LatencyHint", page);
+        GameObject text = CreateUI("ComingSoonHint", page);
         RectTransform rect = (RectTransform)text.transform;
         Stretch(rect);
         AddText(text, "Coming soon", 30f, LightText, TextAlignmentOptions.Center);
@@ -219,20 +210,6 @@ public static class SettingsMenuBuilder
             new Vector2(280f, y),
             new Vector2(480f, 46f));
         y -= 92f;
-    }
-
-    private static void CreateLabeledSliderRow(Transform page, string label, string sliderName, string valueName, ref float y)
-    {
-        CreateLabel(page, label, new Vector2(20f, y), new Vector2(160f, 40f), TextAlignmentOptions.Left);
-        CreateSlider(sliderName, page, new Vector2(200f, y), new Vector2(400f, 24f));
-
-        GameObject value = CreateUI(valueName, page);
-        RectTransform valueRect = (RectTransform)value.transform;
-        SetRect(valueRect, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(0f, 1f), new Vector2(620f, y), new Vector2(160f, 40f));
-        AddText(value, "100%", 24f, LightText, TextAlignmentOptions.Right);
-
-        y -= 76f;
     }
 
     // ------------------------------------------------------------------ 基础控件
@@ -375,68 +352,6 @@ public static class SettingsMenuBuilder
         return dropdown;
     }
 
-    private static Slider CreateSlider(string name, Transform parent, Vector2 pos, Vector2 size)
-    {
-        GameObject go = CreateUI(name, parent);
-        RectTransform rect = (RectTransform)go.transform;
-        SetRect(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), pos, size);
-
-        Slider slider = go.AddComponent<Slider>();
-        slider.direction = Slider.Direction.LeftToRight;
-        slider.minValue = 0f;
-        slider.maxValue = 1f;
-        slider.value = 1f;
-        slider.wholeNumbers = false;
-
-        // 背景
-        GameObject bgGo = CreateUI("Background", go.transform);
-        RectTransform bgRect = (RectTransform)bgGo.transform;
-        bgRect.anchorMin = new Vector2(0f, 0.25f);
-        bgRect.anchorMax = new Vector2(1f, 0.75f);
-        bgRect.offsetMin = Vector2.zero;
-        bgRect.offsetMax = Vector2.zero;
-        Image bgImg = AddImage(bgGo, backgroundSprite, new Color(0.4f, 0.42f, 0.48f, 1f));
-        bgImg.type = Image.Type.Sliced;
-        bgImg.raycastTarget = true;
-
-        // 填充区
-        GameObject fillAreaGo = CreateUI("Fill Area", go.transform);
-        RectTransform fillAreaRect = (RectTransform)fillAreaGo.transform;
-        fillAreaRect.anchorMin = new Vector2(0f, 0.25f);
-        fillAreaRect.anchorMax = new Vector2(1f, 0.75f);
-        fillAreaRect.offsetMin = new Vector2(5f, 0f);
-        fillAreaRect.offsetMax = new Vector2(-15f, 0f);
-
-        // 填充
-        GameObject fillGo = CreateUI("Fill", fillAreaGo.transform);
-        Stretch((RectTransform)fillGo.transform);
-        Image fillImg = AddImage(fillGo, uiSprite, SelectedColor);
-        fillImg.type = Image.Type.Sliced;
-        fillImg.raycastTarget = false;
-
-        // 滑柄区
-        GameObject handleAreaGo = CreateUI("Handle Slide Area", go.transform);
-        RectTransform handleAreaRect = (RectTransform)handleAreaGo.transform;
-        handleAreaRect.anchorMin = Vector2.zero;
-        handleAreaRect.anchorMax = Vector2.one;
-        handleAreaRect.offsetMin = new Vector2(10f, 0f);
-        handleAreaRect.offsetMax = new Vector2(-10f, 0f);
-
-        // 滑柄
-        GameObject handleGo = CreateUI("Handle", handleAreaGo.transform);
-        RectTransform handleRect = (RectTransform)handleGo.transform;
-        SetRect(handleRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22f, 22f));
-        Image handleImg = AddImage(handleGo, knobSprite, White);
-        handleImg.type = Image.Type.Simple;
-        handleImg.raycastTarget = true;
-
-        slider.fillRect = fillAreaRect;
-        slider.handleRect = handleAreaRect;
-        slider.targetGraphic = handleImg;
-        return slider;
-    }
-
     private static Toggle CreateToggle(string name, Transform parent, string label, Vector2 pos, Vector2 size)
     {
         GameObject go = CreateUI(name, parent);
@@ -571,7 +486,6 @@ public static class SettingsMenuBuilder
 
         backgroundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
         uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-        knobSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         checkmarkSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Checkmark.psd");
         arrowSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/DropdownArrow.psd");
 
