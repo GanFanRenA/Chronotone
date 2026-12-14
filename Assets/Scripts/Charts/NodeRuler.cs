@@ -11,7 +11,7 @@ using UnityEngine;
 public static class NodeRuler
 {
     /// <summary>Beat 差可化简成的分母集合（即 1/2、1/3、1/4、1/8、1/16）。</summary>
-    private static readonly int[] BeatDenominators = { 2, 3, 4, 8, 16 };
+    private static readonly int[] BeatDenominators = { 2, 3, 4, 6, 8, 16 };
 
     /// <summary>相邻两个节点之间的一段曼哈顿折线（不含 Z，绘制时由调用方补齐）。</summary>
     public readonly struct Segment

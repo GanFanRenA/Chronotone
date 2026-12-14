@@ -158837,7 +158837,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.6858363
+      value: 5.6881886
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -158963,7 +158963,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.6858363
+      value: 5.6881886
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -159609,6 +159609,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 810976598458553641, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 16.400002
+      objectReference: {fileID: 0}
+    - target: {fileID: 810976598458553641, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -1.2000008
+      objectReference: {fileID: 0}
     - target: {fileID: 1863843280717441556, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 27.200012
@@ -159617,10 +159625,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3402149390882311139, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -19.399994
+      objectReference: {fileID: 0}
     - target: {fileID: 5449900794643679610, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 519420037}
+    - target: {fileID: 9000000000000000002, guid: 4af92b3900d0a64458b1d58454a92efb, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -47.220398
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
