@@ -50,7 +50,7 @@
 │
 ├─ GameplayConsole（Canvas 的 Console 上，滚动日志；同级 ConsoleData 计数条）
 ├─ GameplayStatPanel（Canvas 的 StatPanel 上，Revive / Time 状态）
-├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel）
+├─ GameplayPauseMenu（Canvas 上的暂停键 + PausePanel：Resume / Restart / Quit）
 ├─ PerfectRouteLine（可选，运行时画整条轨道）
 └─ RhythmModeOverlay（CanvasPrefab 的 RhythmMode 节点上，运行时自初始化；屏幕下方居中的滚动节奏条）
 └─ GameplayComboDisplay（CanvasPrefab 的 Combo 节点上，运行时自初始化；屏幕中上方的连击提示）
@@ -127,7 +127,7 @@ NodeMarker(场景) --Bake--> NodeData[] + PerfectRouteSample[] --写入--> Baked
 | `GameplayStatPanel` | 每帧刷新 `Revive`（`Player.ReviveCount`）与 `Time`（`mm:ss.ff`） |
 | `GameplayComboDisplay` | 每帧读 `BasicJudgement.Combo/PerfectCombo`，按阈值显示/换色；连击增加时弹跳、跨升阶阈值猛烈跳、断连时抖动淡出 |
 | `RhythmModeOverlay` | 每帧按 `Player.SongTime → beat` 定位窗口内节点，节点从右向左滚动；判定线旁常驻文字原地刷新最新评价（连续相同 `评价*N` 白色并放大回弹，换评价旧文字滑出淡出） |
-| `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频 |
+| `GameplayPauseMenu` | `Esc` / 暂停键切换面板；暂停时停 `Time.timeScale`，恢复时重排音频；Restart / Quit 经 `AsyncSceneLoader` 异步切换场景 |
 | `BasicJudgementFeedback` | 弹字/碎片/叉号/早晚回声动画 |
 | `PlayerVisualFeedback`（LateUpdate） | 输入脉冲、Perfect 锁定、早晚反应、命中后回轨滑动 |
 | `PlayerGroundTrail`（LateUpdate） | 着地移动时溅出方块拖尾 |
@@ -207,7 +207,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
-| | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale` |
+| | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale`；面板内 Restart 异步重载当前关卡、Quit 异步返回主菜单 |
 | | `GameplayResultPanel.cs` | 结算界面：最后一个可判定节点后按时间自动结算并显示得分详情（总分 / 三个分项 / 各评价数量 / 最高 Combo / 死亡次数）+ 回主菜单按钮 |
 | | `GameplayCountdown.cs` | 开局 3 → 2 → 1 倒数显示（文本缺失时运行时兜底创建），归零后隐藏；开播时机由 `Player` 的倒数协程掌握 |
 | | `RhythmModeOverlay.cs` | 节奏模式滚动条：挂在 CanvasPrefab 的 RhythmMode 节点上，判定线 + 非 auto 节点滚动 + 常驻判定文字（最新评价 + 连续 `评价*N`，纯显示，不影响流程） |
@@ -559,7 +559,12 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 - 死亡回溯期间（`Player.CanPause == false`）忽略暂停请求。
 - 场景里没有 `EventSystem` 时，`Awake` 会补一个 `EventSystem + InputSystemUIInputModule`
   （旧场景只挂了 `GraphicRaycaster`，按钮点不到）。
-- 面板目前只有标题 `PAUSED` 与 `RESUME` 按钮；重开关卡 / 退出等尚未接入。
+- 面板按钮：`Resume`（恢复）、`Restart`（异步重载当前关卡，曲子从头开始）、`Quit`（异步返回主菜单，
+  场景名由 `mainMenuSceneName` 配置，默认 `Home`）。三个按钮都在 Canvas 预制体里，引用留空时按名字自动查找。
+- `Restart` / `Quit` 统一走 `StartAsyncLoad`：先用 `Application.CanStreamedLevelBeLoaded` 校验场景在 Build Settings 中；
+  优先调用 Canvas 上的 `AsyncSceneLoader.LoadScene`（带加载遮罩，异步加载），找不到时退回 `SceneManager.LoadSceneAsync`。
+  加载前恢复 `Time.timeScale = 1` 并收掉暂停面板，同时用 `leaving` 锁住 `Esc` / 暂停键，防止加载期间重复触发；
+  暂停状态保留，音频与时钟仍冻结，直到新场景激活。
 
 #### `GameplayResultPanel`
 
@@ -640,7 +645,9 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 #### `AsyncSceneLoader`
 
-- 挂在 Home 场景的 `Canvas` 上；点击「进入场景」按钮后淡入全屏遮罩并播放旋转加载动画，同时异步加载目标场景。
+- 挂在 Home 场景的 `Canvas` 上，也挂在游玩用的 `Canvas.prefab`（`Assets/Prefabs/Scene/Canvas.prefab`）根节点上；
+  点击「进入场景」按钮（或由 `GameplayPauseMenu` 的 Restart / Quit 调用 `LoadScene`）后淡入全屏遮罩并播放旋转加载动画，
+  同时异步加载目标场景。
 - 映射用 `mappings`（`SceneMapping[]`：`buttonName` + `sceneName`）显式声明：命中则加载 `sceneName`；
   未列出的按钮按自身名字自动匹配场景（普通按钮 Back / Next / Setting 等因匹配不到场景而静默跳过）。
   当前配置：`CityBlue → CityBlue`、`Doomer → Glaxiation`、`HotAbnormal → HotAbnormal(Remix)`、`LamentRain → LamentRain`。
@@ -653,6 +660,7 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
   不依赖美术资源；圆环 Sprite 由 `CreateRingSprite` 程序化生成（带简单抗锯齿）。参数可在 Inspector 调：
   `overlayColor` / `fadeInDuration` / `minShowDuration` / `spinnerRadius` / `ringThickness` / `spinSpeed` / `spinnerColor`。
 - `LoadScene(string)` 公开，也可由按钮 onClick 直接以字符串参数调用；`IsLoading` 防重入，重复点击会被忽略。
+  `GameplayPauseMenu`（Restart / Quit）与 `GameplayResultPanel`（BackToMenu）都优先经它做异步切换。
 
 ---
 
