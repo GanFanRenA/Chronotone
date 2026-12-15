@@ -15,9 +15,9 @@ MonoBehaviour:
   perfectWindowSeconds: 0.06
   greatWindowSeconds: 0.15
   badWindowSeconds: 0.24
-  autoModeEnabled: 1
+  autoModeEnabled: 0
   autoPlayOffsetMilliseconds: 0
-  sisyphusMode: 1
+  sisyphusMode: 0
   scheduleLeadSeconds: 0.15
   deviceOffsetMilliseconds: 0
   respawnDelaySeconds: 0.35
@@ -57,3 +57,12 @@ MonoBehaviour:
   rulerBracketColor: {r: 0.85, g: 0.5, b: 1, a: 0.9}
   rhythmModeEnabled: 1
   rhythmModeLookaheadBeats: 5
+  targetFrameRate: 60
+  resolutionWidth: 0
+  resolutionHeight: 0
+  displayMode: 1
+  showConsole: 1
+  showTimeDeath: 1
+  showCombo: 1
+  showVignette: 1
+  showComboLevelUpEffect: 1
