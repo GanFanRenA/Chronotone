@@ -49,6 +49,8 @@ public sealed class StageVfxDriver : MonoBehaviour
              "上一个锁定结束后不恢复跟随，而是直接平滑过渡到下一个锁定的保持开始；0 表示禁用该过渡。")]
     [Min(0f)]
     [SerializeField] private float cameraLockBridgeMaxGapBeats = 1f;
+    /// <summary>供 Chart Timeline「镜头取景」预览读取同一阈值，保证预览与运行时一致。</summary>
+    public float CameraLockBridgeMaxGapBeats => cameraLockBridgeMaxGapBeats;
 
     private Player resolvedPlayer;
     private bool warnedMissingNoise;

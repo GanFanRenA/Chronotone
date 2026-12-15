@@ -81,19 +81,31 @@ public partial class ChartTimelineWindow
             playerPosition.x - screenPosition.x * width,
             playerPosition.y - screenPosition.y * height);
 
-        StageVfxEvent activeLock = FindCameraLockAt(songTime);
-        bool locked = activeLock != null;
-        Vector2 center = locked
-            ? ResolveLockedCameraCenter(
-                activeLock,
-                songTime,
-                followCenter,
-                route,
-                player,
-                width,
-                height,
-                screenPosition)
-            : followCenter;
+        Vector2 center;
+        bool locked;
+        StageVfxEvent activeLock;
+
+        // 两个锁定之间的「直接过渡」与 StageVfxDriver 保持一致。
+        if (TryResolveCameraLockBridge(songTime, out center, out activeLock))
+        {
+            locked = true;
+        }
+        else
+        {
+            activeLock = FindCameraLockAt(songTime);
+            locked = activeLock != null;
+            center = locked
+                ? ResolveLockedCameraCenter(
+                    activeLock,
+                    songTime,
+                    followCenter,
+                    route,
+                    player,
+                    width,
+                    height,
+                    screenPosition)
+                : followCenter;
+        }
 
         float restAngle = virtualCamera != null
             ? virtualCamera.transform.eulerAngles.z
@@ -612,6 +624,122 @@ public partial class ChartTimelineWindow
         }
 
         return lockCenter;
+    }
+
+    /// <summary>
+    /// 与 StageVfxDriver 的「两个锁定直接过渡」保持一致：当 songTime 落在
+    /// [上一个锁定完全结束, 下一个锁定保持开始) 的窗口内、且两者空档不超过阈值时，
+    /// 从上一个锁定位置平滑过渡到下一个锁定位置，供 Scene 预览还原运行时效果。
+    /// </summary>
+    private bool TryResolveCameraLockBridge(
+        double songTime,
+        out Vector2 center,
+        out StageVfxEvent toLock)
+    {
+        center = Vector2.zero;
+        toLock = null;
+        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
+            return false;
+
+        IReadOnlyList<StageVfxEvent> events = targetPlayer.VfxEvents;
+        if (events == null)
+            return false;
+
+        BpmTimeline timeline = targetPlayer.BpmTimeline;
+        float maxGap = ResolveCameraLockBridgeMaxGapBeats();
+
+        // 过渡起点 P：最近一个已完全结束的锁定。
+        StageVfxEvent from = null;
+        double fromLeaveEnd = 0d;
+        foreach (StageVfxEvent e in events)
+        {
+            if (e == null ||
+                e.kind != StageVfxEventKind.CameraLock ||
+                e.durationBeats <= 0f)
+            {
+                continue;
+            }
+
+            double leaveEnd = timeline.BeatToSeconds(
+                e.beat +
+                Mathf.Max(0f, e.enterBeats) +
+                Mathf.Max(0f, e.durationBeats) +
+                Mathf.Max(0f, e.leaveBeats));
+            if (leaveEnd > songTime)
+                continue;
+
+            if (from == null || leaveEnd > fromLeaveEnd)
+            {
+                from = e;
+                fromLeaveEnd = leaveEnd;
+            }
+        }
+
+        if (from == null)
+            return false;
+
+        // 过渡终点 N：P 完全结束后、空档不超过阈值的最早锁定。
+        float fromLeaveEndBeat = from.beat +
+            Mathf.Max(0f, from.enterBeats) +
+            Mathf.Max(0f, from.durationBeats) +
+            Mathf.Max(0f, from.leaveBeats);
+        StageVfxEvent to = null;
+        float toBeat = float.PositiveInfinity;
+        foreach (StageVfxEvent e in events)
+        {
+            if (e == null ||
+                e.kind != StageVfxEventKind.CameraLock ||
+                e.durationBeats <= 0f ||
+                e.beat <= fromLeaveEndBeat)
+            {
+                continue;
+            }
+
+            float gap = e.beat - fromLeaveEndBeat;
+            if (gap > maxGap)
+                continue;
+
+            if (e.beat < toBeat)
+            {
+                toBeat = e.beat;
+                to = e;
+            }
+        }
+
+        if (to == null)
+            return false;
+
+        double toHoldStart = timeline.BeatToSeconds(
+            to.beat + Mathf.Max(0f, to.enterBeats));
+        if (songTime >= toHoldStart)
+            return false;
+
+        // 仅在真正处于空档、或正处于 N 的进入期间才桥接；避免把重叠锁定误判为过渡。
+        StageVfxEvent active = FindCameraLockAt(songTime);
+        if (active != null && active != to)
+            return false;
+
+        double span = toHoldStart - fromLeaveEnd;
+        float t = span <= 0d
+            ? 1f
+            : Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - fromLeaveEnd) / span)));
+        center = Vector2.Lerp(
+            new Vector2(from.positionX, from.positionY),
+            new Vector2(to.positionX, to.positionY),
+            t);
+        toLock = to;
+        return true;
+    }
+
+    /// <summary>
+    /// 读取场景 StageVfxDriver 上配置的「接近阈值」，与运行时保持一致；
+    /// 找不到组件时回退到默认 1 拍。
+    /// </summary>
+    private static float ResolveCameraLockBridgeMaxGapBeats()
+    {
+        StageVfxDriver driver = Object.FindFirstObjectByType<StageVfxDriver>();
+        return driver != null ? driver.CameraLockBridgeMaxGapBeats : 1f;
     }
 
     /// <summary>
