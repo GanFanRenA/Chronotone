@@ -168,11 +168,11 @@ public partial class ChartTimelineWindow
 
         EditorGUI.BeginChangeCheck();
 
-        float newBeat = EditorGUI.FloatField(new Rect(x, y, fieldWidth, 18f), "起点", seg.beat);
+        float newBeat = EditorGUI.DelayedFloatField(new Rect(x, y, fieldWidth, 18f), "起点", seg.beat);
         x += fieldWidth + gap;
-        float newBpm = EditorGUI.FloatField(new Rect(x, y, fieldWidth, 18f), "BPM", seg.bpm);
+        float newBpm = EditorGUI.DelayedFloatField(new Rect(x, y, fieldWidth, 18f), "BPM", seg.bpm);
         x += fieldWidth + gap;
-        float newSpeed = EditorGUI.FloatField(new Rect(x, y, fieldWidth, 18f), "速度", seg.speed);
+        float newSpeed = EditorGUI.DelayedFloatField(new Rect(x, y, fieldWidth, 18f), "速度", seg.speed);
 
         EditorGUIUtility.labelWidth = previousLabelWidth;
 
@@ -185,6 +185,8 @@ public partial class ChartTimelineWindow
             seg.speed = Mathf.Max(0f, newSpeed);
             NormalizeBpmSegmentBeat(selectedBpmSegmentIndex);
             CommitBpmEdit(Mathf.Max(0f, Mathf.Min(oldBeat, seg.beat)));
+            // 修改完成后自动关闭详情面板，不再占用空间。
+            selectedBpmSegmentIndex = -1;
         }
     }
 

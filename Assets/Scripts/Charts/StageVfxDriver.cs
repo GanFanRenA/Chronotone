@@ -49,6 +49,10 @@ public sealed class StageVfxDriver : MonoBehaviour
     private Transform cameraLockOriginalFollow;
     private StageVfxEvent cameraLockCurrent;
     private Vector3 cameraLockEnterStartPosition;
+    private StageVfxEvent cameraLockPrevious;
+    private double cameraLockPreviousEnd;
+    private float cameraLockPreviousLeave;
+    private Vector3 cameraLockPreviousPosition;
     private Camera cameraLockOutputCamera;
     private bool cameraRotationRestAngleCaptured;
     private float cameraRotationRestAngle;
@@ -147,10 +151,27 @@ public sealed class StageVfxDriver : MonoBehaviour
                 cameraLockOriginalFollow = cam.Follow;
                 cameraLockEnterStartPosition = camera.transform.position;
                 cameraLockCurrent = active;
+                cameraLockPrevious = null;
+                cameraLockPreviousLeave = 0f;
             }
             else if (active != cameraLockCurrent)
             {
-                // 重叠事件接管：以当前相机位置作为新事件的进入起点。
+                // 重叠事件接管：记住上一个锁定，用于「离开 → 进入」的平滑衔接。
+                cameraLockPrevious = cameraLockCurrent;
+                if (cameraLockPrevious != null)
+                {
+                    cameraLockPreviousEnd =
+                        chartPlayer.BpmTimeline.BeatToSeconds(
+                            cameraLockPrevious.beat +
+                            cameraLockPrevious.durationBeats);
+                    cameraLockPreviousLeave =
+                        Mathf.Max(0f, cameraLockPrevious.leaveSeconds);
+                    cameraLockPreviousPosition = new Vector3(
+                        cameraLockPrevious.positionX,
+                        cameraLockPrevious.positionY,
+                        camera.transform.position.z);
+                }
+
                 cameraLockEnterStartPosition = camera.transform.position;
                 cameraLockCurrent = active;
             }
@@ -167,6 +188,8 @@ public sealed class StageVfxDriver : MonoBehaviour
             cameraLocking = false;
             cameraLockOriginalFollow = null;
             cameraLockCurrent = null;
+            cameraLockPrevious = null;
+            cameraLockPreviousLeave = 0f;
         }
     }
 
@@ -182,6 +205,13 @@ public sealed class StageVfxDriver : MonoBehaviour
 
         Vector3 lockPosition = new Vector3(
             e.positionX, e.positionY, currentCameraPosition.z);
+
+        // 连续两个锁定交叠时，把上一个的离开与当前的进入交叉淡化，避免生硬卡顿。
+        if (TryComputeCameraLockCrossfade(
+                e, songTime, currentCameraPosition, out Vector3 crossfadeResult))
+        {
+            return crossfadeResult;
+        }
 
         double enterEnd = start + enter;
         double leaveEnd = end + leave;
@@ -210,6 +240,81 @@ public sealed class StageVfxDriver : MonoBehaviour
         }
 
         return lockPosition;
+    }
+
+    /// <summary>
+    /// 连续两个镜头锁定（上一个在离开、当前在进入）交叠时，把上一锁定的离开曲线
+    /// 与当前锁定的进入曲线按交叠区间交叉淡化，消除切换瞬间的速度跳变。
+    /// </summary>
+    private bool TryComputeCameraLockCrossfade(
+        StageVfxEvent current,
+        double songTime,
+        Vector3 currentCameraPosition,
+        out Vector3 result)
+    {
+        result = currentCameraPosition;
+        if (cameraLockPrevious == null || cameraLockPreviousLeave <= 0f)
+            return false;
+
+        double currentStart =
+            chartPlayer.BpmTimeline.BeatToSeconds(current.beat);
+        float currentEnter = Mathf.Max(0f, current.enterSeconds);
+        double currentEnterEnd = currentStart + currentEnter;
+
+        double previousLeaveStart = cameraLockPreviousEnd;
+        double previousLeaveEnd =
+            cameraLockPreviousEnd + cameraLockPreviousLeave;
+
+        bool currentEntering =
+            currentEnter > 0f &&
+            songTime >= currentStart &&
+            songTime < currentEnterEnd;
+        bool previousLeaving =
+            songTime >= previousLeaveStart &&
+            songTime < previousLeaveEnd;
+        if (!currentEntering || !previousLeaving)
+            return false;
+
+        double overlapStart = System.Math.Max(previousLeaveStart, currentStart);
+        double overlapEnd = System.Math.Min(previousLeaveEnd, currentEnterEnd);
+        if (overlapEnd <= overlapStart)
+            return false;
+
+        Vector3 followPosition = cameraLockOriginalFollow != null
+            ? new Vector3(
+                cameraLockOriginalFollow.position.x,
+                cameraLockOriginalFollow.position.y,
+                currentCameraPosition.z)
+            : new Vector3(
+                cameraLockPreviousPosition.x,
+                cameraLockPreviousPosition.y,
+                currentCameraPosition.z);
+
+        Vector3 lockPosition = new Vector3(
+            current.positionX,
+            current.positionY,
+            currentCameraPosition.z);
+
+        float tPrevious = Mathf.SmoothStep(
+            0f,
+            1f,
+            Mathf.Clamp01((float)((songTime - previousLeaveStart) /
+                                  cameraLockPreviousLeave)));
+        Vector3 previousLeavePosition = Vector3.Lerp(
+            cameraLockPreviousPosition, followPosition, tPrevious);
+
+        float tCurrent = Mathf.SmoothStep(
+            0f,
+            1f,
+            Mathf.Clamp01((float)((songTime - currentStart) / currentEnter)));
+        Vector3 currentEnterPosition = Vector3.Lerp(
+            followPosition, lockPosition, tCurrent);
+
+        float weight = Mathf.Clamp01(
+            (float)((songTime - overlapStart) / (overlapEnd - overlapStart)));
+        result = Vector3.Lerp(
+            previousLeavePosition, currentEnterPosition, weight);
+        return true;
     }
 
     private StageVfxEvent FindActiveCameraLock(double songTime)

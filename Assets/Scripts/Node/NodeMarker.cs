@@ -240,9 +240,22 @@ public class NodeMarker : MonoBehaviour, IBeatMappable
     public static event System.Action<NodeMarker> EditorChanged;
 
     private float lastValidatedBeat = float.NaN;
+    private NodeAction lastObservedAction;
+    private bool actionObserved;
 
     private void OnValidate()
     {
+        // 直线运动默认目标 Y = 节点自身 Y（而非 0）：
+        // 仅在动作从非 Linear 切到 Linear 的这一次设置，之后尊重用户手填的值（含 0 / 负数）。
+        if (actionObserved &&
+            lastObservedAction != NodeAction.Linear &&
+            action == NodeAction.Linear)
+        {
+            strength = transform.position.y;
+        }
+        lastObservedAction = action;
+        actionObserved = true;
+
         // 直线运动的 Strength 是目标 Y，负数与 0 都有效；其余动作仍要求非负力度。
         if (strength < 0f && action != NodeAction.Linear)
             strength = 0f;

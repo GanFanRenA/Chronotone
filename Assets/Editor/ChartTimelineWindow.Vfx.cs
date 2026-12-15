@@ -508,44 +508,44 @@ public partial class ChartTimelineWindow
 
         // 第一行：拍点 + 随类型而变的字段。
         float x = rect.x + left;
-        newBeat = EditorGUI.FloatField(
+        newBeat = EditorGUI.DelayedFloatField(
             new Rect(x, rect.y + row1Y, fieldWidth, 18f), "拍点", e.beat);
         x += fieldWidth + gap;
 
         switch (e.kind)
         {
             case StageVfxEventKind.ScreenShake:
-                newDuration = EditorGUI.FloatField(
+                newDuration = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
                 x += fieldWidth + gap;
-                newValueA = EditorGUI.FloatField(
+                newValueA = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "强度", e.strength);
                 x += fieldWidth + gap;
-                newValueB = EditorGUI.FloatField(
+                newValueB = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "频率", e.frequency);
                 break;
 
             case StageVfxEventKind.CameraLock:
-                newDuration = EditorGUI.FloatField(
+                newDuration = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
                 x += fieldWidth + gap;
-                newValueA = EditorGUI.FloatField(
+                newValueA = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "X", e.positionX);
                 x += fieldWidth + gap;
-                newValueB = EditorGUI.FloatField(
+                newValueB = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "Y", e.positionY);
 
                 // 第二行：进入/离开时间（秒）。
                 x = rect.x + left;
-                newValueC = EditorGUI.FloatField(
+                newValueC = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入", e.enterSeconds);
                 x += fieldWidth + gap;
-                newValueD = EditorGUI.FloatField(
+                newValueD = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开", e.leaveSeconds);
                 break;
 
             case StageVfxEventKind.CameraRotate:
-                newValueA = EditorGUI.FloatField(
+                newValueA = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "旋转到", e.rotationAngle);
                 x += fieldWidth + gap;
                 newCounterClockwise = EditorGUI.Toggle(
@@ -553,17 +553,17 @@ public partial class ChartTimelineWindow
                     new GUIContent("逆时针", "勾选为逆时针旋转，取消勾选为顺时针旋转"),
                     e.counterClockwise);
                 x += fieldWidth + gap;
-                newValueB = EditorGUI.FloatField(
+                newValueB = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长秒", e.rotationDuration);
                 break;
 
             case StageVfxEventKind.CameraZoom:
-                newValueA = EditorGUI.FloatField(
+                newValueA = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f),
                     new GUIContent("尺寸", "正交相机尺寸 orthographicSize，数值越大视野越大"),
                     e.orthographicSize);
                 x += fieldWidth + gap;
-                newDuration = EditorGUI.FloatField(
+                newDuration = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f),
                     new GUIContent("时长拍", "从当前尺寸过渡到目标尺寸所用的拍数"),
                     e.durationBeats);
@@ -605,6 +605,8 @@ public partial class ChartTimelineWindow
                     break;
             }
             CommitVfxEdit();
+            // 修改完成后自动关闭详情面板，不再占用空间。
+            ClearVfxSelection();
         }
     }
 
@@ -983,6 +985,13 @@ public partial class ChartTimelineWindow
         // 缩放事件默认取当前相机尺寸，避免刚添加就改变画面。
         if (kind == StageVfxEventKind.CameraZoom)
             e.orthographicSize = ResolveDefaultZoomSize();
+        // 镜头锁定默认坐标 = 该拍上相机的跟随取景中心（标准路径）。
+        if (kind == StageVfxEventKind.CameraLock)
+        {
+            Vector2 followCenter = ResolveCameraFollowCenterAt(beat);
+            e.positionX = followCenter.x;
+            e.positionY = followCenter.y;
+        }
         targetPlayer.VfxEventsEditable.Add(e);
         ClearNodeSelectionForVfx();
         ReplaceVfxSelection(new[] { e });

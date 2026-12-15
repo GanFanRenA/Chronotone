@@ -201,6 +201,8 @@ public partial class ChartTimelineWindow : EditorWindow
         SceneView.duringSceneGui += DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
         SceneView.duringSceneGui += DrawCameraFraming;
+        SceneView.duringSceneGui -= HandleCameraLockDrag;
+        SceneView.duringSceneGui += HandleCameraLockDrag;
         SceneView.duringSceneGui -= DrawNodeRuler;
         SceneView.duringSceneGui += DrawNodeRuler;
         windowVisible = true;
@@ -224,6 +226,7 @@ public partial class ChartTimelineWindow : EditorWindow
         SceneView.duringSceneGui -= DrawTrajectoryPreview;
         SceneView.duringSceneGui -= DrawTrackLine;
         SceneView.duringSceneGui -= DrawCameraFraming;
+        SceneView.duringSceneGui -= HandleCameraLockDrag;
         SceneView.duringSceneGui -= DrawNodeRuler;
         StopPlayback();
         DisposeAnimationMoveTargets();
@@ -420,6 +423,14 @@ public partial class ChartTimelineWindow : EditorWindow
             HandleVfxInput(vfxRect);
             HandleAnimationInput(animationRect);
         }
+        // 详情面板打开时，点击面板以外的区域会结束正在编辑的字段并提交（与 Enter 一样视为完成）。
+        if ((selectedBpmSegmentIndex >= 0 || HasSelectedVfx) &&
+            Event.current.type == EventType.MouseDown &&
+            !detailRect.Contains(Event.current.mousePosition))
+        {
+            GUIUtility.keyboardControl = 0;
+        }
+
         if (selectedBpmSegmentIndex >= 0)
             DrawBpmDetailPanel(detailRect);
         else

@@ -11,6 +11,12 @@ public partial class ChartTimelineWindow
     private static readonly Color CameraPlayerColor =
         new Color(1f, 1f, 1f, 0.9f);
 
+    /// <summary>锁定手柄吸附节点的世界距离阈值。</summary>
+    private const float LockNodeSnapDistance = 1.5f;
+    private static readonly int CameraLockHandleHash =
+        "ChartTimeline.CameraLockHandle".GetHashCode();
+    private bool cameraLockDragRecorded;
+
     private static GUIStyle cameraFramingLabelStyle;
 
     private static GUIStyle CameraFramingLabelStyle
@@ -110,6 +116,127 @@ public partial class ChartTimelineWindow
             activeLock);
     }
 
+    /// <summary>
+    /// Scene 视图里的镜头锁定手柄：锁定期间可拖动锁定中心直接改坐标；
+    /// 拖到某个节点附近时吸附到该节点位置（等价于把 Node 拖到锁定框中心）。
+    /// </summary>
+    private void HandleCameraLockDrag(SceneView sceneView)
+    {
+        Event e = Event.current;
+        if (e == null ||
+            Application.isPlaying ||
+            !showCameraFraming ||
+            targetPlayer == null ||
+            targetPlayer.BpmTimeline == null)
+        {
+            return;
+        }
+
+        if (e.type != EventType.Layout &&
+            e.type != EventType.Repaint &&
+            e.type != EventType.MouseDown &&
+            e.type != EventType.MouseDrag &&
+            e.type != EventType.MouseUp)
+        {
+            return;
+        }
+
+        double songTime = targetPlayer.BpmTimeline.BeatToSeconds(
+            Mathf.Max(0f, playheadBeat));
+        StageVfxEvent activeLock = FindCameraLockAt(songTime);
+        if (activeLock == null)
+            return;
+
+        Camera outputCamera = ResolveCameraFramingOutputCamera();
+        float cameraZ = outputCamera != null
+            ? outputCamera.transform.position.z
+            : -10f;
+
+        Vector3 handlePosition = new Vector3(
+            activeLock.positionX,
+            activeLock.positionY,
+            cameraZ);
+
+        float handleSize =
+            HandleUtility.GetHandleSize(handlePosition) * 0.12f;
+        int controlId = GUIUtility.GetControlID(
+            CameraLockHandleHash, FocusType.Passive);
+
+        Color previousColor = Handles.color;
+        Handles.color = CameraLockColor;
+
+        EditorGUI.BeginChangeCheck();
+        var fmh_172_13_639329471285198531 = Quaternion.identity; Vector3 rawPosition = Handles.FreeMoveHandle(
+            controlId,
+            handlePosition,
+            handleSize,
+            Vector3.zero,
+            Handles.CircleHandleCap);
+        bool changed = EditorGUI.EndChangeCheck();
+
+        NodeMarker snapTarget = FindNearestNodeForLock(rawPosition);
+        Vector3 targetPosition = snapTarget != null
+            ? new Vector3(
+                snapTarget.transform.position.x,
+                snapTarget.transform.position.y,
+                cameraZ)
+            : rawPosition;
+
+        if (changed)
+        {
+            if (!cameraLockDragRecorded)
+            {
+                Undo.RecordObject(targetPlayer, "Move Camera Lock");
+                cameraLockDragRecorded = true;
+            }
+
+            activeLock.positionX = targetPosition.x;
+            activeLock.positionY = targetPosition.y;
+            targetPlayer.MarkDirty();
+            EditorUtility.SetDirty(targetPlayer);
+            ValidateVfxSelection();
+            RequestRepaint();
+            SceneView.RepaintAll();
+        }
+
+        if (snapTarget != null)
+        {
+            Vector3 nodePosition = snapTarget.transform.position;
+            float radius =
+                HandleUtility.GetHandleSize(nodePosition) * 0.09f;
+            Handles.DrawWireDisc(nodePosition, Vector3.forward, radius);
+        }
+
+        Handles.color = previousColor;
+
+        if (e.type == EventType.MouseUp && e.button == 0)
+            cameraLockDragRecorded = false;
+    }
+
+    private NodeMarker FindNearestNodeForLock(Vector3 position)
+    {
+        NodeMarker[] markers = GetMarkers();
+        NodeMarker best = null;
+        float bestDistance = LockNodeSnapDistance;
+        foreach (NodeMarker marker in markers)
+        {
+            if (marker == null)
+                continue;
+
+            Vector3 nodePosition = marker.transform.position;
+            float dx = nodePosition.x - position.x;
+            float dy = nodePosition.y - position.y;
+            float distance = Mathf.Sqrt(dx * dx + dy * dy);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = marker;
+            }
+        }
+
+        return best;
+    }
+
     private static Camera ResolveCameraFramingOutputCamera()
     {
         CinemachineBrain brain =
@@ -194,6 +321,41 @@ public partial class ChartTimelineWindow
         return composer != null && composer.enabled
             ? composer.Composition.ScreenPosition
             : Vector2.zero;
+    }
+
+    /// <summary>
+    /// 计算给定拍点上「标准路径」的镜头跟随中心（未锁定时相机应聚焦的位置）。
+    /// 用于给镜头锁定事件提供默认坐标。
+    /// </summary>
+    private Vector2 ResolveCameraFollowCenterAt(float beat)
+    {
+        Camera outputCamera = ResolveCameraFramingOutputCamera();
+        Player player = targetPlayer != null
+            ? targetPlayer.ResolvePlayer()
+            : null;
+        CinemachineCamera virtualCamera =
+            ResolveCameraFramingVirtualCamera(player);
+
+        float orthoSize =
+            ResolveCameraFramingOrthoSize(outputCamera, virtualCamera);
+        float aspect = ResolveCameraFramingAspect(outputCamera);
+        float width = orthoSize * 2f * aspect;
+        float height = orthoSize * 2f;
+
+        double songTime = targetPlayer != null &&
+                          targetPlayer.BpmTimeline != null
+            ? targetPlayer.BpmTimeline.BeatToSeconds(Mathf.Max(0f, beat))
+            : 0d;
+
+        PerfectRoute route = BuildCameraFramingRoute(player);
+        Vector2 playerPosition =
+            ResolvePlayerPositionAt(route, songTime, player);
+        Vector2 screenPosition =
+            ResolveCameraFramingScreenPosition(virtualCamera);
+
+        return new Vector2(
+            playerPosition.x - screenPosition.x * width,
+            playerPosition.y - screenPosition.y * height);
     }
 
     private PerfectRoute BuildCameraFramingRoute(Player player)
@@ -288,6 +450,58 @@ public partial class ChartTimelineWindow
         return best;
     }
 
+    /// <summary>
+    /// 找到给定「当前锁定」之前、且 songTime 正落在其离开窗口内的最近一个锁定，
+    /// 用于连续锁定的「离开 → 进入」平滑衔接。
+    /// </summary>
+    private StageVfxEvent FindPreviousCameraLockAt(
+        StageVfxEvent current,
+        double songTime)
+    {
+        if (current == null ||
+            targetPlayer == null ||
+            targetPlayer.BpmTimeline == null)
+        {
+            return null;
+        }
+
+        IReadOnlyList<StageVfxEvent> events = targetPlayer.VfxEvents;
+        if (events == null)
+            return null;
+
+        BpmTimeline timeline = targetPlayer.BpmTimeline;
+        double currentStart = timeline.BeatToSeconds(current.beat);
+
+        StageVfxEvent best = null;
+        double bestStart = double.NegativeInfinity;
+        foreach (StageVfxEvent e in events)
+        {
+            if (e == null ||
+                e.kind != StageVfxEventKind.CameraLock ||
+                e.durationBeats <= 0f)
+            {
+                continue;
+            }
+
+            double start = timeline.BeatToSeconds(e.beat);
+            if (start >= currentStart)
+                continue;
+
+            double end = timeline.BeatToSeconds(e.beat + e.durationBeats);
+            double leave = Mathf.Max(0f, e.leaveSeconds);
+            if (songTime < end || songTime >= end + leave)
+                continue;
+
+            if (start > bestStart)
+            {
+                bestStart = start;
+                best = e;
+            }
+        }
+
+        return best;
+    }
+
     private Vector2 ResolveLockedCameraCenter(
         StageVfxEvent e,
         double songTime,
@@ -307,6 +521,49 @@ public partial class ChartTimelineWindow
         Vector2 lockCenter = new Vector2(e.positionX, e.positionY);
         double enterEnd = start + enter;
         double leaveEnd = end + leave;
+
+        // 连续两个锁定交叠时，把上一个的离开与当前的进入交叉淡化，避免生硬卡顿。
+        StageVfxEvent previous = FindPreviousCameraLockAt(e, songTime);
+        if (previous != null && enter > 0f && songTime < enterEnd)
+        {
+            double previousEnd = timeline.BeatToSeconds(
+                previous.beat + previous.durationBeats);
+            float previousLeave = Mathf.Max(0f, previous.leaveSeconds);
+            double previousLeaveStart = previousEnd;
+            double previousLeaveEnd = previousEnd + previousLeave;
+            if (songTime >= previousLeaveStart && songTime < previousLeaveEnd)
+            {
+                double overlapStart =
+                    System.Math.Max(previousLeaveStart, start);
+                double overlapEnd =
+                    System.Math.Min(previousLeaveEnd, enterEnd);
+                if (overlapEnd > overlapStart)
+                {
+                    Vector2 previousLock = new Vector2(
+                        previous.positionX, previous.positionY);
+                    float tPrevious = Mathf.SmoothStep(
+                        0f,
+                        1f,
+                        Mathf.Clamp01((float)((songTime - previousLeaveStart) /
+                                              previousLeave)));
+                    Vector2 previousLeavePosition = Vector2.Lerp(
+                        previousLock, followCenter, tPrevious);
+
+                    float tCurrent = Mathf.SmoothStep(
+                        0f,
+                        1f,
+                        Mathf.Clamp01((float)((songTime - start) / enter)));
+                    Vector2 currentEnterPosition = Vector2.Lerp(
+                        followCenter, lockCenter, tCurrent);
+
+                    float weight = Mathf.Clamp01(
+                        (float)((songTime - overlapStart) /
+                                (overlapEnd - overlapStart)));
+                    return Vector2.Lerp(
+                        previousLeavePosition, currentEnterPosition, weight);
+                }
+            }
+        }
 
         if (enter > 0f && songTime < enterEnd)
         {
