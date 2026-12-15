@@ -541,6 +541,8 @@ public partial class ChartTimelineWindow
                     continue;
 
                 float endBeat = VfxEndBeat(e);
+                if (e.kind == StageVfxEventKind.CameraLock)
+                    endBeat = CameraLockLeaveEndBeat(e);
                 if (endBeat > maxBeat)
                     maxBeat = endBeat;
             }

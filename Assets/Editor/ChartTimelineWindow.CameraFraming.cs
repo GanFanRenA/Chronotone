@@ -434,8 +434,10 @@ public partial class ChartTimelineWindow
             if (songTime < start)
                 continue;
 
+            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
             double end = timeline.BeatToSeconds(
-                e.beat + e.durationBeats);
+                timeline.SecondsToBeat((float)holdStart) +
+                Mathf.Max(0f, e.durationBeats));
             double leave = Mathf.Max(0f, e.leaveSeconds);
             if (songTime >= end + leave)
                 continue;
@@ -487,7 +489,10 @@ public partial class ChartTimelineWindow
             if (start >= currentStart)
                 continue;
 
-            double end = timeline.BeatToSeconds(e.beat + e.durationBeats);
+            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
+            double end = timeline.BeatToSeconds(
+                timeline.SecondsToBeat((float)holdStart) +
+                Mathf.Max(0f, e.durationBeats));
             double leave = Mathf.Max(0f, e.leaveSeconds);
             if (songTime < end || songTime >= end + leave)
                 continue;
@@ -514,20 +519,28 @@ public partial class ChartTimelineWindow
     {
         BpmTimeline timeline = targetPlayer.BpmTimeline;
         double start = timeline.BeatToSeconds(e.beat);
-        double end = timeline.BeatToSeconds(e.beat + e.durationBeats);
         float enter = Mathf.Max(0f, e.enterSeconds);
         float leave = Mathf.Max(0f, e.leaveSeconds);
+        // durationBeats 只表示「实际锁定（保持）」时长：缓入在前、缓出在后。
+        double holdStart = start + enter;
+        double end = timeline.BeatToSeconds(
+            timeline.SecondsToBeat((float)holdStart) +
+            Mathf.Max(0f, e.durationBeats));
 
         Vector2 lockCenter = new Vector2(e.positionX, e.positionY);
-        double enterEnd = start + enter;
+        double enterEnd = holdStart;
         double leaveEnd = end + leave;
 
         // 连续两个锁定交叠时，把上一个的离开与当前的进入交叉淡化，避免生硬卡顿。
         StageVfxEvent previous = FindPreviousCameraLockAt(e, songTime);
         if (previous != null && enter > 0f && songTime < enterEnd)
         {
+            double previousStart = timeline.BeatToSeconds(previous.beat);
+            double previousHoldStart = previousStart +
+                Mathf.Max(0f, previous.enterSeconds);
             double previousEnd = timeline.BeatToSeconds(
-                previous.beat + previous.durationBeats);
+                timeline.SecondsToBeat((float)previousHoldStart) +
+                Mathf.Max(0f, previous.durationBeats));
             float previousLeave = Mathf.Max(0f, previous.leaveSeconds);
             double previousLeaveStart = previousEnd;
             double previousLeaveEnd = previousEnd + previousLeave;

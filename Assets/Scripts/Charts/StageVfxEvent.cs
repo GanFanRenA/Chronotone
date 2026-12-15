@@ -25,7 +25,7 @@ public sealed class StageVfxEvent
     [Tooltip("视效类型。")]
     public StageVfxEventKind kind = StageVfxEventKind.ScreenShake;
 
-    [Tooltip("事件持续时长（拍）：屏幕震动 / 镜头锁定的持续时长，镜头缩放的过渡时长。")]
+    [Tooltip("事件持续时长（拍）：屏幕震动持续时长；镜头锁定的「保持」时长（不含缓入/缓出）；镜头缩放的过渡时长。")]
     [FormerlySerializedAs("duration")]
     [Min(0f)]
     public float durationBeats = 1f;

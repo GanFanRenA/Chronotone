@@ -160,10 +160,16 @@ public sealed class StageVfxDriver : MonoBehaviour
                 cameraLockPrevious = cameraLockCurrent;
                 if (cameraLockPrevious != null)
                 {
+                    double previousStart =
+                        chartPlayer.BpmTimeline.BeatToSeconds(
+                            cameraLockPrevious.beat);
+                    double previousHoldStart = previousStart +
+                        Mathf.Max(0f, cameraLockPrevious.enterSeconds);
                     cameraLockPreviousEnd =
                         chartPlayer.BpmTimeline.BeatToSeconds(
-                            cameraLockPrevious.beat +
-                            cameraLockPrevious.durationBeats);
+                            chartPlayer.BpmTimeline.SecondsToBeat(
+                                (float)previousHoldStart) +
+                            Mathf.Max(0f, cameraLockPrevious.durationBeats));
                     cameraLockPreviousLeave =
                         Mathf.Max(0f, cameraLockPrevious.leaveSeconds);
                     cameraLockPreviousPosition = new Vector3(
@@ -199,9 +205,13 @@ public sealed class StageVfxDriver : MonoBehaviour
         Vector3 currentCameraPosition)
     {
         double start = chartPlayer.BpmTimeline.BeatToSeconds(e.beat);
-        double end = chartPlayer.BpmTimeline.BeatToSeconds(e.beat + e.durationBeats);
         float enter = Mathf.Max(0f, e.enterSeconds);
         float leave = Mathf.Max(0f, e.leaveSeconds);
+        // durationBeats 只表示「实际锁定（保持）」时长：缓入在前、缓出在后，均不占 duration。
+        double holdStart = start + enter;
+        double end = chartPlayer.BpmTimeline.BeatToSeconds(
+            chartPlayer.BpmTimeline.SecondsToBeat((float)holdStart) +
+            Mathf.Max(0f, e.durationBeats));
 
         Vector3 lockPosition = new Vector3(
             e.positionX, e.positionY, currentCameraPosition.z);
@@ -340,8 +350,10 @@ public sealed class StageVfxDriver : MonoBehaviour
             if (songTime < start)
                 continue;
 
+            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
             double end = chartPlayer.BpmTimeline.BeatToSeconds(
-                e.beat + e.durationBeats);
+                chartPlayer.BpmTimeline.SecondsToBeat((float)holdStart) +
+                Mathf.Max(0f, e.durationBeats));
             double leave = Mathf.Max(0f, e.leaveSeconds);
             if (songTime >= end + leave)
                 continue;

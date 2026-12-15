@@ -31,9 +31,13 @@ public partial class ChartTimelineWindow
         public bool IsSpan;
         public float StartBeat;
         public float EndBeat;
+        public float EnterStartBeat;
+        public float LeaveEndBeat;
         public int Row;
         public float X;
         public float EndX;
+        public float EnterX;
+        public float LeaveEndX;
         public float CenterY;
         public Rect DotRect;
         public Rect EndDotRect;
@@ -211,7 +215,38 @@ public partial class ChartTimelineWindow
             return e.beat;
         }
 
+        // 镜头锁定的时长条只表示「实际锁定（保持）」，缓入缓出另画延伸段。
+        if (e.kind == StageVfxEventKind.CameraLock)
+            return CameraLockHoldEndBeat(e);
+
         return e.beat + Mathf.Max(0f, e.durationBeats);
+    }
+
+    /// <summary>镜头锁定「实际锁定（保持）」开始的拍点：触发 beat + 缓入时长。</summary>
+    private float CameraLockHoldStartBeat(StageVfxEvent e)
+    {
+        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
+            return e.beat;
+        float start = targetPlayer.BpmTimeline.BeatToSeconds(e.beat);
+        return targetPlayer.BpmTimeline.SecondsToBeat(
+            start + Mathf.Max(0f, e.enterSeconds));
+    }
+
+    /// <summary>镜头锁定「实际锁定（保持）」结束的拍点。</summary>
+    private float CameraLockHoldEndBeat(StageVfxEvent e)
+    {
+        return CameraLockHoldStartBeat(e) + Mathf.Max(0f, e.durationBeats);
+    }
+
+    /// <summary>镜头锁定「缓出」结束的拍点（用于时间轴延伸段显示）。</summary>
+    private float CameraLockLeaveEndBeat(StageVfxEvent e)
+    {
+        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
+            return CameraLockHoldEndBeat(e);
+        float holdEnd = targetPlayer.BpmTimeline.BeatToSeconds(
+            CameraLockHoldEndBeat(e));
+        return targetPlayer.BpmTimeline.SecondsToBeat(
+            holdEnd + Mathf.Max(0f, e.leaveSeconds));
     }
 
     // ---- 绘制 ----
@@ -246,6 +281,31 @@ public partial class ChartTimelineWindow
                 VfxBarThickness);
             EditorGUI.DrawRect(barRect, bar);
             GUI.Label(barRect, new GUIContent(string.Empty, VfxTooltip(p.Event)));
+        }
+
+        // 镜头锁定的缓入/缓出延伸段（浅色，表示不占 duration 的部分）。
+        foreach (PositionedVfxEvent p in positionedVfxEvents)
+        {
+            if (!IsVfxEventVisible(p, content))
+                continue;
+
+            Color c = ColorForVfxKind(p.Event.kind);
+            Color ext = new Color(c.r, c.g, c.b, 0.16f);
+            float barY = p.CenterY - VfxBarThickness * 0.5f;
+
+            if (p.EnterX < p.X - 0.5f)
+            {
+                EditorGUI.DrawRect(
+                    new Rect(p.EnterX, barY, p.X - p.EnterX, VfxBarThickness),
+                    ext);
+            }
+
+            if (p.LeaveEndX > p.EndX + 0.5f)
+            {
+                EditorGUI.DrawRect(
+                    new Rect(p.EndX, barY, p.LeaveEndX - p.EndX, VfxBarThickness),
+                    ext);
+            }
         }
 
         // 再画点（起点 + 区间末端）。
@@ -322,12 +382,17 @@ public partial class ChartTimelineWindow
             if (e == null)
                 continue;
 
+            bool isCameraLock = e.kind == StageVfxEventKind.CameraLock;
             var p = new PositionedVfxEvent
             {
                 Event = e,
                 Index = i,
-                StartBeat = e.beat,
-                EndBeat = VfxEndBeat(e)
+                StartBeat = isCameraLock ? CameraLockHoldStartBeat(e) : e.beat,
+                EndBeat = VfxEndBeat(e),
+                EnterStartBeat = e.beat,
+                LeaveEndBeat = isCameraLock
+                    ? CameraLockLeaveEndBeat(e)
+                    : VfxEndBeat(e)
             };
             p.IsSpan = p.EndBeat - p.StartBeat > VfxBeatEpsilon;
             positionedVfxEvents.Add(p);
@@ -392,6 +457,8 @@ public partial class ChartTimelineWindow
             p.EndX = p.IsSpan
                 ? content.x + (p.EndBeat - scrollBeat) * pixelsPerBeat
                 : p.X;
+            p.EnterX = content.x + (p.EnterStartBeat - scrollBeat) * pixelsPerBeat;
+            p.LeaveEndX = content.x + (p.LeaveEndBeat - scrollBeat) * pixelsPerBeat;
             p.CenterY = content.y + VfxLanePaddingY - vfxScrollY +
                 p.Row * VfxRowHeight + VfxRowHeight * 0.5f;
             p.DotRect = new Rect(
@@ -527,7 +594,7 @@ public partial class ChartTimelineWindow
 
             case StageVfxEventKind.CameraLock:
                 newDuration = EditorGUI.DelayedFloatField(
-                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.durationBeats);
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "保持拍", e.durationBeats);
                 x += fieldWidth + gap;
                 newValueA = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "X", e.positionX);
@@ -637,7 +704,7 @@ public partial class ChartTimelineWindow
 
         if (e.kind == StageVfxEventKind.CameraLock)
         {
-            return $"镜头锁定 · beat {e.beat:0.###} → {e.beat + e.durationBeats:0.###} · " +
+            return $"镜头锁定 · beat {e.beat:0.###} · 保持 {e.durationBeats:0.###} 拍 · " +
                    $"X {e.positionX:0.##} · Y {e.positionY:0.##} · " +
                    $"进入 {e.enterSeconds:0.##}s · 离开 {e.leaveSeconds:0.##}s";
         }
