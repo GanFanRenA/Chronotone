@@ -90978,7 +90978,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.9738393
+      value: 4.978389
       objectReference: {fileID: 0}
     - target: {fileID: 7294152543696632431, guid: 0a1f3dd567529184a978ba4907b90bed, type: 3}
       propertyPath: m_LocalPosition.y
@@ -91104,7 +91104,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.9738393
+      value: 4.978389
       objectReference: {fileID: 0}
     - target: {fileID: 2083556314462620411, guid: 308f53c7bc90d934da039c89d7e48eb2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -91203,11 +91203,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: -3
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 5.25
     kind: 2
@@ -91216,11 +91216,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: -6
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 5.5
     kind: 2
@@ -91229,11 +91229,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: -9
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 6
     kind: 2
@@ -91242,11 +91242,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 1
-    rotationDuration: 1
+    rotationBeats: 1
     orthographicSize: 5
   - beat: 9
     kind: 2
@@ -91255,11 +91255,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 3
     counterClockwise: 1
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 9.25
     kind: 2
@@ -91268,11 +91268,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 6
     counterClockwise: 1
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 9.5
     kind: 2
@@ -91281,11 +91281,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 9
     counterClockwise: 1
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 10
     kind: 2
@@ -91294,11 +91294,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 1
+    rotationBeats: 1
     orthographicSize: 5
   - beat: 13
     kind: 3
@@ -91307,11 +91307,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 7.5
   - beat: 13.25
     kind: 3
@@ -91320,11 +91320,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 8
   - beat: 13.5
     kind: 3
@@ -91333,11 +91333,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 8.5
   - beat: 17
     kind: 3
@@ -91346,11 +91346,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 6
   - beat: 17.25
     kind: 3
@@ -91359,11 +91359,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 4.5
   - beat: 17.5
     kind: 3
@@ -91372,11 +91372,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 3
   - beat: 14
     kind: 3
@@ -91385,11 +91385,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 7
   - beat: 18
     kind: 3
@@ -91398,11 +91398,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 7
   - beat: 48.5
     kind: 1
@@ -91411,11 +91411,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 205
     positionY: 35
-    enterSeconds: 0.5
-    leaveSeconds: 0.3
+    enterBeats: 0.5
+    leaveBeats: 0.3
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 64
     kind: 1
@@ -91424,11 +91424,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 267
     positionY: 6.179368
-    enterSeconds: 0.3
-    leaveSeconds: 0.3
+    enterBeats: 0.3
+    leaveBeats: 0.3
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 62
     kind: 3
@@ -91437,11 +91437,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 3
   - beat: 63
     kind: 3
@@ -91450,11 +91450,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 7
   - beat: 37
     kind: 1
@@ -91463,11 +91463,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 157
     positionY: 20.0205
-    enterSeconds: 0.3
-    leaveSeconds: 0.3
+    enterBeats: 0.3
+    leaveBeats: 0.3
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 5
   - beat: 58.5
     kind: 3
@@ -91476,11 +91476,11 @@ MonoBehaviour:
     frequency: 1
     positionX: 0
     positionY: 0
-    enterSeconds: 0
-    leaveSeconds: 0
+    enterBeats: 0
+    leaveBeats: 0
     rotationAngle: 0
     counterClockwise: 0
-    rotationDuration: 0
+    rotationBeats: 0
     orthographicSize: 4.5
   nodeDataVersion: 2
 --- !u!114 &3966886579063229550
@@ -91500,6 +91500,7 @@ MonoBehaviour:
   brain: {fileID: 519420034}
   perlin: {fileID: 1616485066}
   cameraLockCamera: {fileID: 1616485068}
+  cameraLockBridgeMaxGapBeats: 1
 --- !u!1001 &4300098268631248491
 PrefabInstance:
   m_ObjectHideFlags: 0
