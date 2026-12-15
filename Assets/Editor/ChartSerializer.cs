@@ -123,7 +123,7 @@ public static class ChartSerializer
     {
         var doc = new ChartDocument
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             song = new ChartSongInfo
             {
                 id = BuildDocumentId(player),
@@ -177,11 +177,11 @@ public static class ChartSerializer
                     frequency = e.frequency,
                     positionX = e.positionX,
                     positionY = e.positionY,
-                    enterSeconds = e.enterSeconds,
-                    leaveSeconds = e.leaveSeconds,
+                    enterBeats = e.enterBeats,
+                    leaveBeats = e.leaveBeats,
                     rotationAngle = e.rotationAngle,
                     counterClockwise = e.counterClockwise,
-                    rotationDuration = e.rotationDuration,
+                    rotationBeats = e.rotationBeats,
                     orthographicSize = e.orthographicSize
                 });
             }
@@ -329,11 +329,11 @@ public static class ChartSerializer
                 frequency = vfx.frequency,
                 positionX = vfx.positionX,
                 positionY = vfx.positionY,
-                enterSeconds = vfx.enterSeconds,
-                leaveSeconds = vfx.leaveSeconds,
+                enterBeats = vfx.enterBeats,
+                leaveBeats = vfx.leaveBeats,
                 rotationAngle = vfx.rotationAngle,
                 counterClockwise = vfx.counterClockwise,
-                rotationDuration = vfx.rotationDuration,
+                rotationBeats = vfx.rotationBeats,
                 orthographicSize = vfx.orthographicSize
             });
         }

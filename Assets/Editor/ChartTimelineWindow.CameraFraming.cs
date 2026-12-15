@@ -434,12 +434,12 @@ public partial class ChartTimelineWindow
             if (songTime < start)
                 continue;
 
-            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
-            double end = timeline.BeatToSeconds(
-                timeline.SecondsToBeat((float)holdStart) +
-                Mathf.Max(0f, e.durationBeats));
-            double leave = Mathf.Max(0f, e.leaveSeconds);
-            if (songTime >= end + leave)
+            float enterBeats = Mathf.Max(0f, e.enterBeats);
+            float durationBeats = Mathf.Max(0f, e.durationBeats);
+            float leaveBeats = Mathf.Max(0f, e.leaveBeats);
+            double leaveEnd = timeline.BeatToSeconds(
+                e.beat + enterBeats + durationBeats + leaveBeats);
+            if (songTime >= leaveEnd)
                 continue;
 
             if (start > bestStart)
@@ -489,12 +489,14 @@ public partial class ChartTimelineWindow
             if (start >= currentStart)
                 continue;
 
-            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
-            double end = timeline.BeatToSeconds(
-                timeline.SecondsToBeat((float)holdStart) +
-                Mathf.Max(0f, e.durationBeats));
-            double leave = Mathf.Max(0f, e.leaveSeconds);
-            if (songTime < end || songTime >= end + leave)
+            float enterBeats = Mathf.Max(0f, e.enterBeats);
+            float durationBeats = Mathf.Max(0f, e.durationBeats);
+            float leaveBeats = Mathf.Max(0f, e.leaveBeats);
+            double holdEnd = timeline.BeatToSeconds(
+                e.beat + enterBeats + durationBeats);
+            double leaveEnd = timeline.BeatToSeconds(
+                e.beat + enterBeats + durationBeats + leaveBeats);
+            if (songTime < holdEnd || songTime >= leaveEnd)
                 continue;
 
             if (start > bestStart)
@@ -519,53 +521,54 @@ public partial class ChartTimelineWindow
     {
         BpmTimeline timeline = targetPlayer.BpmTimeline;
         double start = timeline.BeatToSeconds(e.beat);
-        float enter = Mathf.Max(0f, e.enterSeconds);
-        float leave = Mathf.Max(0f, e.leaveSeconds);
+        float enterBeats = Mathf.Max(0f, e.enterBeats);
+        float leaveBeats = Mathf.Max(0f, e.leaveBeats);
+        float durationBeats = Mathf.Max(0f, e.durationBeats);
         // durationBeats 只表示「实际锁定（保持）」时长：缓入在前、缓出在后。
-        double holdStart = start + enter;
+        double holdStart = timeline.BeatToSeconds(e.beat + enterBeats);
         double end = timeline.BeatToSeconds(
-            timeline.SecondsToBeat((float)holdStart) +
-            Mathf.Max(0f, e.durationBeats));
+            e.beat + enterBeats + durationBeats);
+        double leaveEnd = timeline.BeatToSeconds(
+            e.beat + enterBeats + durationBeats + leaveBeats);
 
         Vector2 lockCenter = new Vector2(e.positionX, e.positionY);
-        double enterEnd = holdStart;
-        double leaveEnd = end + leave;
 
         // 连续两个锁定交叠时，把上一个的离开与当前的进入交叉淡化，避免生硬卡顿。
         StageVfxEvent previous = FindPreviousCameraLockAt(e, songTime);
-        if (previous != null && enter > 0f && songTime < enterEnd)
+        if (previous != null && enterBeats > 0f && songTime < holdStart)
         {
-            double previousStart = timeline.BeatToSeconds(previous.beat);
-            double previousHoldStart = previousStart +
-                Mathf.Max(0f, previous.enterSeconds);
-            double previousEnd = timeline.BeatToSeconds(
-                timeline.SecondsToBeat((float)previousHoldStart) +
-                Mathf.Max(0f, previous.durationBeats));
-            float previousLeave = Mathf.Max(0f, previous.leaveSeconds);
-            double previousLeaveStart = previousEnd;
-            double previousLeaveEnd = previousEnd + previousLeave;
+            float previousEnterBeats = Mathf.Max(0f, previous.enterBeats);
+            float previousDurationBeats =
+                Mathf.Max(0f, previous.durationBeats);
+            float previousLeaveBeats = Mathf.Max(0f, previous.leaveBeats);
+            double previousLeaveStart = timeline.BeatToSeconds(
+                previous.beat + previousEnterBeats + previousDurationBeats);
+            double previousLeaveEnd = timeline.BeatToSeconds(
+                previous.beat + previousEnterBeats +
+                previousDurationBeats + previousLeaveBeats);
             if (songTime >= previousLeaveStart && songTime < previousLeaveEnd)
             {
                 double overlapStart =
                     System.Math.Max(previousLeaveStart, start);
                 double overlapEnd =
-                    System.Math.Min(previousLeaveEnd, enterEnd);
+                    System.Math.Min(previousLeaveEnd, holdStart);
                 if (overlapEnd > overlapStart)
                 {
                     Vector2 previousLock = new Vector2(
                         previous.positionX, previous.positionY);
-                    float tPrevious = Mathf.SmoothStep(
-                        0f,
-                        1f,
-                        Mathf.Clamp01((float)((songTime - previousLeaveStart) /
-                                              previousLeave)));
+                    double previousSpan = previousLeaveEnd - previousLeaveStart;
+                    float tPrevious = previousSpan <= 0d
+                        ? 1f
+                        : Mathf.SmoothStep(
+                            0f, 1f, Mathf.Clamp01((float)((songTime - previousLeaveStart) / previousSpan)));
                     Vector2 previousLeavePosition = Vector2.Lerp(
                         previousLock, followCenter, tPrevious);
 
-                    float tCurrent = Mathf.SmoothStep(
-                        0f,
-                        1f,
-                        Mathf.Clamp01((float)((songTime - start) / enter)));
+                    double currentSpan = holdStart - start;
+                    float tCurrent = currentSpan <= 0d
+                        ? 1f
+                        : Mathf.SmoothStep(
+                            0f, 1f, Mathf.Clamp01((float)((songTime - start) / currentSpan)));
                     Vector2 currentEnterPosition = Vector2.Lerp(
                         followCenter, lockCenter, tCurrent);
 
@@ -578,7 +581,7 @@ public partial class ChartTimelineWindow
             }
         }
 
-        if (enter > 0f && songTime < enterEnd)
+        if (enterBeats > 0f && songTime < holdStart)
         {
             // 进入过渡：从「锁定开始瞬间的跟随位置」平滑到锁定坐标。
             Vector2 startPlayer =
@@ -586,23 +589,25 @@ public partial class ChartTimelineWindow
             Vector2 enterStart = new Vector2(
                 startPlayer.x - screenPosition.x * width,
                 startPlayer.y - screenPosition.y * height);
-            float t = Mathf.SmoothStep(
-                0f,
-                1f,
-                Mathf.Clamp01((float)((songTime - start) / enter)));
+            double span = holdStart - start;
+            float t = span <= 0d
+                ? 1f
+                : Mathf.SmoothStep(
+                    0f, 1f, Mathf.Clamp01((float)((songTime - start) / span)));
             return Vector2.Lerp(enterStart, lockCenter, t);
         }
 
         if (songTime < end)
             return lockCenter;
 
-        if (leave > 0f && songTime < leaveEnd)
+        if (leaveBeats > 0f && songTime < leaveEnd)
         {
             // 离开过渡：从锁定坐标平滑回当前时刻的跟随位置。
-            float t = Mathf.SmoothStep(
-                0f,
-                1f,
-                Mathf.Clamp01((float)((songTime - end) / leave)));
+            double span = leaveEnd - end;
+            float t = span <= 0d
+                ? 1f
+                : Mathf.SmoothStep(
+                    0f, 1f, Mathf.Clamp01((float)((songTime - end) / span)));
             return Vector2.Lerp(lockCenter, followCenter, t);
         }
 
@@ -685,22 +690,23 @@ public partial class ChartTimelineWindow
             if (songTime < start)
                 break;
 
-            float duration = Mathf.Max(0f, e.rotationDuration);
+            float rotationBeats = Mathf.Max(0f, e.rotationBeats);
             float target = ResolveCameraRotationTarget(
                 angle,
                 e.rotationAngle,
                 e.counterClockwise);
-            double end = start + duration;
+            double end = timeline.BeatToSeconds(e.beat + rotationBeats);
 
             if (songTime <= end)
             {
-                float t = duration <= 0f
+                double span = end - start;
+                float t = span <= 0d
                     ? 1f
                     : Mathf.SmoothStep(
                         0f,
                         1f,
                         Mathf.Clamp01(
-                            (float)((songTime - start) / duration)));
+                            (float)((songTime - start) / span)));
                 return Mathf.Lerp(angle, target, t);
             }
 

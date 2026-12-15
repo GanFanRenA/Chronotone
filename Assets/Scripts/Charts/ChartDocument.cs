@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 
 /// <summary>
@@ -10,7 +11,7 @@ using Newtonsoft.Json.Serialization;
 /// </summary>
 public sealed class ChartDocument
 {
-    public int schemaVersion = 1;
+    public int schemaVersion = 2;
     public ChartSongInfo song = new ChartSongInfo();
     public List<ChartBpmSegment> bpm = new List<ChartBpmSegment>();
     public List<ChartNode> nodes = new List<ChartNode>();
@@ -59,11 +60,11 @@ public sealed class ChartVfxEvent
     public float frequency = 1f;
     public float positionX;
     public float positionY;
-    public float enterSeconds;
-    public float leaveSeconds;
+    public float enterBeats;
+    public float leaveBeats;
     public float rotationAngle;
     public bool counterClockwise;
-    public float rotationDuration;
+    public float rotationBeats;
     public float orthographicSize = 5f;
 }
 
@@ -81,6 +82,41 @@ public static class ChartJson
     public static string Serialize(ChartDocument document) =>
         JsonConvert.SerializeObject(document, Settings);
 
-    public static ChartDocument Deserialize(string json) =>
-        JsonConvert.DeserializeObject<ChartDocument>(json, Settings);
+    public static ChartDocument Deserialize(string json)
+    {
+        JObject root = JObject.Parse(json);
+        Migrate(root);
+        return root.ToObject<ChartDocument>(JsonSerializer.Create(Settings));
+    }
+
+    private static void Migrate(JObject root)
+    {
+        int version = root.Value<int?>("schemaVersion") ?? 0;
+        if (version >= 2)
+            return;
+
+        // v1 → v2：镜头事件的秒数单位改为 beat 单位（字段改名，数值不变）。
+        if (root["vfx"] is JArray vfx)
+        {
+            foreach (JToken token in vfx)
+            {
+                if (!(token is JObject item))
+                    continue;
+                Rename(item, "enterSeconds", "enterBeats");
+                Rename(item, "leaveSeconds", "leaveBeats");
+                Rename(item, "rotationDuration", "rotationBeats");
+            }
+        }
+
+        root["schemaVersion"] = 2;
+    }
+
+    private static void Rename(JObject item, string from, string to)
+    {
+        JToken value = item[from];
+        if (value == null)
+            return;
+        item[to] = value;
+        item.Remove(from);
+    }
 }

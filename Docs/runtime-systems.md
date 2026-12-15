@@ -696,8 +696,8 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 | 类型 | 关键字段 | 运行时 |
 | --- | --- | --- |
 | `ScreenShake` | `strength`、`frequency`、`durationBeats` | 窗口内线性衰减写 `CinemachineBasicMultiChannelPerlin.AmplitudeGain/FrequencyGain` |
-| `CameraLock` | `positionX/Y`、`durationBeats`（= 保持时长，不含缓入/缓出）、`enterSeconds`（缓入）、`leaveSeconds`（缓出） | 暂存 `Follow` 并置空；`SmoothStep` 缓入（进入）→ 保持 `durationBeats` → `SmoothStep` 缓出（离开），结束后恢复；连续两个锁定交叠（上一个离开 / 当前进入）时按交叠区间交叉淡化，消除切换跳变 |
-| `CameraRotate` | `rotationAngle`（绝对）、`counterClockwise`、`rotationDuration`（秒） | 从当前角转到「连续目标角」，方向由 ccw 决定 |
+| `CameraLock` | `positionX/Y`、`durationBeats`（= 保持时长，不含缓入/缓出）、`enterBeats`（缓入）、`leaveBeats`（缓出） | 暂存 `Follow` 并置空；`SmoothStep` 缓入（进入）→ 保持 `durationBeats` → `SmoothStep` 缓出（离开），结束后恢复；连续两个锁定交叠（上一个离开 / 当前进入）时按交叠区间交叉淡化，消除切换跳变 |
+| `CameraRotate` | `rotationAngle`（绝对）、`counterClockwise`、`rotationBeats`（拍） | 从当前角转到「连续目标角」，方向由 ccw 决定 |
 | `CameraZoom` | `orthographicSize`、`durationBeats` | 在过渡拍数内改 `CinemachineCamera.Lens.OrthographicSize`，结束后保持 |
 
 - 全部按 `SongTime` 求值（幂等），因此死亡回溯会自动回到正确状态。

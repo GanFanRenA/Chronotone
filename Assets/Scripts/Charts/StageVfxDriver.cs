@@ -11,11 +11,11 @@ using UnityEngine;
 /// 并为其 NoiseProfile 赋值一个 NoiseSettings（例如 6D Shake 预设）。
 ///
 /// 镜头锁定（CameraLock）通过暂时解除当前 CinemachineCamera 的 Follow 并把相机
-/// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow；进入/离开时间
-/// 控制相机平滑移动到/离开锁定位置的耗时（0 为瞬间到位）。
+/// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow；进入/离开拍数
+/// 控制相机平滑移动到/离开锁定位置的时长（0 为瞬间到位）。
 ///
 /// 镜头旋转（CameraRotate）是独立事件，只旋转、不影响位置：相机从当前朝向平滑
-/// 旋转到绝对目标角度，耗时 rotationDuration（秒），方向由 counterClockwise 决定。
+/// 旋转到绝对目标角度，耗时 rotationBeats（拍），方向由 counterClockwise 决定。
 ///
 /// 镜头缩放（CameraZoom）同样是独立事件：在 durationBeats 拍内把当前 CinemachineCamera
 /// 的正交尺寸（Lens.OrthographicSize）从当前值平滑过渡到目标 orthographicSize，
@@ -51,7 +51,7 @@ public sealed class StageVfxDriver : MonoBehaviour
     private Vector3 cameraLockEnterStartPosition;
     private StageVfxEvent cameraLockPrevious;
     private double cameraLockPreviousEnd;
-    private float cameraLockPreviousLeave;
+    private double cameraLockPreviousLeaveEnd;
     private Vector3 cameraLockPreviousPosition;
     private Camera cameraLockOutputCamera;
     private bool cameraRotationRestAngleCaptured;
@@ -152,7 +152,7 @@ public sealed class StageVfxDriver : MonoBehaviour
                 cameraLockEnterStartPosition = camera.transform.position;
                 cameraLockCurrent = active;
                 cameraLockPrevious = null;
-                cameraLockPreviousLeave = 0f;
+                cameraLockPreviousLeaveEnd = 0d;
             }
             else if (active != cameraLockCurrent)
             {
@@ -160,18 +160,20 @@ public sealed class StageVfxDriver : MonoBehaviour
                 cameraLockPrevious = cameraLockCurrent;
                 if (cameraLockPrevious != null)
                 {
-                    double previousStart =
-                        chartPlayer.BpmTimeline.BeatToSeconds(
-                            cameraLockPrevious.beat);
-                    double previousHoldStart = previousStart +
-                        Mathf.Max(0f, cameraLockPrevious.enterSeconds);
+                    float previousEnter =
+                        Mathf.Max(0f, cameraLockPrevious.enterBeats);
+                    float previousDuration =
+                        Mathf.Max(0f, cameraLockPrevious.durationBeats);
+                    float previousLeave =
+                        Mathf.Max(0f, cameraLockPrevious.leaveBeats);
                     cameraLockPreviousEnd =
                         chartPlayer.BpmTimeline.BeatToSeconds(
-                            chartPlayer.BpmTimeline.SecondsToBeat(
-                                (float)previousHoldStart) +
-                            Mathf.Max(0f, cameraLockPrevious.durationBeats));
-                    cameraLockPreviousLeave =
-                        Mathf.Max(0f, cameraLockPrevious.leaveSeconds);
+                            cameraLockPrevious.beat +
+                            previousEnter + previousDuration);
+                    cameraLockPreviousLeaveEnd =
+                        chartPlayer.BpmTimeline.BeatToSeconds(
+                            cameraLockPrevious.beat +
+                            previousEnter + previousDuration + previousLeave);
                     cameraLockPreviousPosition = new Vector3(
                         cameraLockPrevious.positionX,
                         cameraLockPrevious.positionY,
@@ -195,7 +197,7 @@ public sealed class StageVfxDriver : MonoBehaviour
             cameraLockOriginalFollow = null;
             cameraLockCurrent = null;
             cameraLockPrevious = null;
-            cameraLockPreviousLeave = 0f;
+            cameraLockPreviousLeaveEnd = 0d;
         }
     }
 
@@ -205,13 +207,16 @@ public sealed class StageVfxDriver : MonoBehaviour
         Vector3 currentCameraPosition)
     {
         double start = chartPlayer.BpmTimeline.BeatToSeconds(e.beat);
-        float enter = Mathf.Max(0f, e.enterSeconds);
-        float leave = Mathf.Max(0f, e.leaveSeconds);
+        float enterBeats = Mathf.Max(0f, e.enterBeats);
+        float leaveBeats = Mathf.Max(0f, e.leaveBeats);
+        float durationBeats = Mathf.Max(0f, e.durationBeats);
         // durationBeats 只表示「实际锁定（保持）」时长：缓入在前、缓出在后，均不占 duration。
-        double holdStart = start + enter;
+        double holdStart = chartPlayer.BpmTimeline.BeatToSeconds(
+            e.beat + enterBeats);
         double end = chartPlayer.BpmTimeline.BeatToSeconds(
-            chartPlayer.BpmTimeline.SecondsToBeat((float)holdStart) +
-            Mathf.Max(0f, e.durationBeats));
+            e.beat + enterBeats + durationBeats);
+        double leaveEnd = chartPlayer.BpmTimeline.BeatToSeconds(
+            e.beat + enterBeats + durationBeats + leaveBeats);
 
         Vector3 lockPosition = new Vector3(
             e.positionX, e.positionY, currentCameraPosition.z);
@@ -223,23 +228,26 @@ public sealed class StageVfxDriver : MonoBehaviour
             return crossfadeResult;
         }
 
-        double enterEnd = start + enter;
-        double leaveEnd = end + leave;
-
-        if (enter > 0f && songTime < enterEnd)
+        if (enterBeats > 0f && songTime < holdStart)
         {
-            float t = Mathf.SmoothStep(
-                0f, 1f, Mathf.Clamp01((float)((songTime - start) / enter)));
+            double span = holdStart - start;
+            float t = span <= 0d
+                ? 1f
+                : Mathf.SmoothStep(
+                    0f, 1f, Mathf.Clamp01((float)((songTime - start) / span)));
             return Vector3.Lerp(cameraLockEnterStartPosition, lockPosition, t);
         }
 
         if (songTime < end)
             return lockPosition;
 
-        if (leave > 0f && songTime < leaveEnd)
+        if (leaveBeats > 0f && songTime < leaveEnd)
         {
-            float t = Mathf.SmoothStep(
-                0f, 1f, Mathf.Clamp01((float)((songTime - end) / leave)));
+            double span = leaveEnd - end;
+            float t = span <= 0d
+                ? 1f
+                : Mathf.SmoothStep(
+                    0f, 1f, Mathf.Clamp01((float)((songTime - end) / span)));
             Vector3 leaveTarget = cameraLockOriginalFollow != null
                 ? new Vector3(
                     cameraLockOriginalFollow.position.x,
@@ -263,20 +271,23 @@ public sealed class StageVfxDriver : MonoBehaviour
         out Vector3 result)
     {
         result = currentCameraPosition;
-        if (cameraLockPrevious == null || cameraLockPreviousLeave <= 0f)
+        if (cameraLockPrevious == null ||
+            cameraLockPreviousLeaveEnd <= cameraLockPreviousEnd)
+        {
             return false;
+        }
 
         double currentStart =
             chartPlayer.BpmTimeline.BeatToSeconds(current.beat);
-        float currentEnter = Mathf.Max(0f, current.enterSeconds);
-        double currentEnterEnd = currentStart + currentEnter;
+        float currentEnterBeats = Mathf.Max(0f, current.enterBeats);
+        double currentEnterEnd = chartPlayer.BpmTimeline.BeatToSeconds(
+            current.beat + currentEnterBeats);
 
         double previousLeaveStart = cameraLockPreviousEnd;
-        double previousLeaveEnd =
-            cameraLockPreviousEnd + cameraLockPreviousLeave;
+        double previousLeaveEnd = cameraLockPreviousLeaveEnd;
 
         bool currentEntering =
-            currentEnter > 0f &&
+            currentEnterBeats > 0f &&
             songTime >= currentStart &&
             songTime < currentEnterEnd;
         bool previousLeaving =
@@ -305,18 +316,19 @@ public sealed class StageVfxDriver : MonoBehaviour
             current.positionY,
             currentCameraPosition.z);
 
-        float tPrevious = Mathf.SmoothStep(
-            0f,
-            1f,
-            Mathf.Clamp01((float)((songTime - previousLeaveStart) /
-                                  cameraLockPreviousLeave)));
+        double previousSpan = previousLeaveEnd - previousLeaveStart;
+        float tPrevious = previousSpan <= 0d
+            ? 1f
+            : Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - previousLeaveStart) / previousSpan)));
         Vector3 previousLeavePosition = Vector3.Lerp(
             cameraLockPreviousPosition, followPosition, tPrevious);
 
-        float tCurrent = Mathf.SmoothStep(
-            0f,
-            1f,
-            Mathf.Clamp01((float)((songTime - currentStart) / currentEnter)));
+        double currentSpan = currentEnterEnd - currentStart;
+        float tCurrent = currentSpan <= 0d
+            ? 1f
+            : Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - currentStart) / currentSpan)));
         Vector3 currentEnterPosition = Vector3.Lerp(
             followPosition, lockPosition, tCurrent);
 
@@ -350,12 +362,12 @@ public sealed class StageVfxDriver : MonoBehaviour
             if (songTime < start)
                 continue;
 
-            double holdStart = start + Mathf.Max(0f, e.enterSeconds);
-            double end = chartPlayer.BpmTimeline.BeatToSeconds(
-                chartPlayer.BpmTimeline.SecondsToBeat((float)holdStart) +
-                Mathf.Max(0f, e.durationBeats));
-            double leave = Mathf.Max(0f, e.leaveSeconds);
-            if (songTime >= end + leave)
+            float enterBeats = Mathf.Max(0f, e.enterBeats);
+            float durationBeats = Mathf.Max(0f, e.durationBeats);
+            float leaveBeats = Mathf.Max(0f, e.leaveBeats);
+            double leaveEnd = chartPlayer.BpmTimeline.BeatToSeconds(
+                e.beat + enterBeats + durationBeats + leaveBeats);
+            if (songTime >= leaveEnd)
                 continue;
 
             if (start > bestStart)
@@ -371,7 +383,7 @@ public sealed class StageVfxDriver : MonoBehaviour
     /// <summary>
     /// 镜头旋转：独立事件（只旋转、不影响位置），相机仍跟随 Player。
     /// 按触发时间顺序把每个旋转事件解释为「从当前朝向旋转到绝对目标角度」，
-    /// 耗时 rotationDuration（秒）；0 表示瞬间到位。SongTime 回跳时每帧重算，自动回到正确状态。
+    /// 耗时 rotationBeats（拍）；0 表示瞬间到位。SongTime 回跳时每帧重算，自动回到正确状态。
     /// </summary>
     private void ApplyCameraRotation(double songTime)
     {
@@ -412,17 +424,19 @@ public sealed class StageVfxDriver : MonoBehaviour
             if (songTime < start)
                 break;
 
-            float duration = Mathf.Max(0f, e.rotationDuration);
+            float rotationBeats = Mathf.Max(0f, e.rotationBeats);
             float target = ResolveRotationTarget(
                 angle, e.rotationAngle, e.counterClockwise);
-            double end = start + duration;
+            double end = chartPlayer.BpmTimeline.BeatToSeconds(
+                e.beat + rotationBeats);
 
             if (songTime <= end)
             {
-                float t = duration <= 0f
+                double span = end - start;
+                float t = span <= 0d
                     ? 1f
                     : Mathf.SmoothStep(
-                        0f, 1f, Mathf.Clamp01((float)((songTime - start) / duration)));
+                        0f, 1f, Mathf.Clamp01((float)((songTime - start) / span)));
                 return Mathf.Lerp(angle, target, t);
             }
 

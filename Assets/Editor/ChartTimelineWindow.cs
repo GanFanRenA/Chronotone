@@ -26,11 +26,11 @@ public struct VfxClipboardEntry
     public float frequency;
     public float positionX;
     public float positionY;
-    public float enterSeconds;
-    public float leaveSeconds;
+    public float enterBeats;
+    public float leaveBeats;
     public float rotationAngle;
     public bool counterClockwise;
-    public float rotationDuration;
+    public float rotationBeats;
     public float orthographicSize;
 }
 

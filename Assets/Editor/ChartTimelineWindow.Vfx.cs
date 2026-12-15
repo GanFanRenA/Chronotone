@@ -196,8 +196,8 @@ public partial class ChartTimelineWindow
     }
 
     /// <summary>
-    /// 事件在时间轴上的结束拍。镜头旋转用 rotationDuration（秒）换算成拍长，
-    /// 其余类型用 durationBeats；因此 rotationDuration 会改变旋转事件在时间轴上的显示长度。
+    /// 事件在时间轴上的结束拍。镜头旋转用 rotationBeats 直接得到结束拍，
+    /// 其余类型用 durationBeats；因此 rotationBeats 会改变旋转事件在时间轴上的显示长度。
     /// </summary>
     private float VfxEndBeat(StageVfxEvent e)
     {
@@ -205,15 +205,7 @@ public partial class ChartTimelineWindow
             return 0f;
 
         if (e.kind == StageVfxEventKind.CameraRotate)
-        {
-            if (targetPlayer != null && targetPlayer.BpmTimeline != null)
-            {
-                float startSeconds = targetPlayer.BpmTimeline.BeatToSeconds(e.beat);
-                return targetPlayer.BpmTimeline.SecondsToBeat(
-                    startSeconds + Mathf.Max(0f, e.rotationDuration));
-            }
-            return e.beat;
-        }
+            return e.beat + Mathf.Max(0f, e.rotationBeats);
 
         // 镜头锁定的时长条只表示「实际锁定（保持）」，缓入缓出另画延伸段。
         if (e.kind == StageVfxEventKind.CameraLock)
@@ -222,14 +214,10 @@ public partial class ChartTimelineWindow
         return e.beat + Mathf.Max(0f, e.durationBeats);
     }
 
-    /// <summary>镜头锁定「实际锁定（保持）」开始的拍点：触发 beat + 缓入时长。</summary>
+    /// <summary>镜头锁定「实际锁定（保持）」开始的拍点：触发 beat + 缓入拍数。</summary>
     private float CameraLockHoldStartBeat(StageVfxEvent e)
     {
-        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
-            return e.beat;
-        float start = targetPlayer.BpmTimeline.BeatToSeconds(e.beat);
-        return targetPlayer.BpmTimeline.SecondsToBeat(
-            start + Mathf.Max(0f, e.enterSeconds));
+        return e.beat + Mathf.Max(0f, e.enterBeats);
     }
 
     /// <summary>镜头锁定「实际锁定（保持）」结束的拍点。</summary>
@@ -241,12 +229,7 @@ public partial class ChartTimelineWindow
     /// <summary>镜头锁定「缓出」结束的拍点（用于时间轴延伸段显示）。</summary>
     private float CameraLockLeaveEndBeat(StageVfxEvent e)
     {
-        if (targetPlayer == null || targetPlayer.BpmTimeline == null)
-            return CameraLockHoldEndBeat(e);
-        float holdEnd = targetPlayer.BpmTimeline.BeatToSeconds(
-            CameraLockHoldEndBeat(e));
-        return targetPlayer.BpmTimeline.SecondsToBeat(
-            holdEnd + Mathf.Max(0f, e.leaveSeconds));
+        return CameraLockHoldEndBeat(e) + Mathf.Max(0f, e.leaveBeats);
     }
 
     // ---- 绘制 ----
@@ -602,13 +585,13 @@ public partial class ChartTimelineWindow
                 newValueB = EditorGUI.DelayedFloatField(
                     new Rect(x, rect.y + row1Y, fieldWidth, 18f), "Y", e.positionY);
 
-                // 第二行：进入/离开时间（秒）。
+                // 第二行：进入/离开时长（拍）。
                 x = rect.x + left;
                 newValueC = EditorGUI.DelayedFloatField(
-                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入", e.enterSeconds);
+                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "进入拍", e.enterBeats);
                 x += fieldWidth + gap;
                 newValueD = EditorGUI.DelayedFloatField(
-                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开", e.leaveSeconds);
+                    new Rect(x, rect.y + row2Y, fieldWidth, 18f), "离开拍", e.leaveBeats);
                 break;
 
             case StageVfxEventKind.CameraRotate:
@@ -621,7 +604,7 @@ public partial class ChartTimelineWindow
                     e.counterClockwise);
                 x += fieldWidth + gap;
                 newValueB = EditorGUI.DelayedFloatField(
-                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长秒", e.rotationDuration);
+                    new Rect(x, rect.y + row1Y, fieldWidth, 18f), "时长拍", e.rotationBeats);
                 break;
 
             case StageVfxEventKind.CameraZoom:
@@ -656,14 +639,14 @@ public partial class ChartTimelineWindow
                     e.durationBeats = Mathf.Max(0f, newDuration);
                     e.positionX = newValueA;
                     e.positionY = newValueB;
-                    e.enterSeconds = Mathf.Max(0f, newValueC);
-                    e.leaveSeconds = Mathf.Max(0f, newValueD);
+                    e.enterBeats = Mathf.Max(0f, newValueC);
+                    e.leaveBeats = Mathf.Max(0f, newValueD);
                     break;
 
                 case StageVfxEventKind.CameraRotate:
                     e.rotationAngle = newValueA;
                     e.counterClockwise = newCounterClockwise;
-                    e.rotationDuration = Mathf.Max(0f, newValueB);
+                    e.rotationBeats = Mathf.Max(0f, newValueB);
                     break;
 
                 case StageVfxEventKind.CameraZoom:
@@ -706,13 +689,13 @@ public partial class ChartTimelineWindow
         {
             return $"镜头锁定 · beat {e.beat:0.###} · 保持 {e.durationBeats:0.###} 拍 · " +
                    $"X {e.positionX:0.##} · Y {e.positionY:0.##} · " +
-                   $"进入 {e.enterSeconds:0.##}s · 离开 {e.leaveSeconds:0.##}s";
+                   $"进入 {e.enterBeats:0.##} 拍 · 离开 {e.leaveBeats:0.##} 拍";
         }
 
         if (e.kind == StageVfxEventKind.CameraRotate)
         {
             return $"镜头旋转 · beat {e.beat:0.###} · 旋转到 {e.rotationAngle:0.##}° · " +
-                   $"{(e.counterClockwise ? "逆时针" : "顺时针")} · 时长 {e.rotationDuration:0.##}s";
+                   $"{(e.counterClockwise ? "逆时针" : "顺时针")} · 时长 {e.rotationBeats:0.##} 拍";
         }
 
         if (e.kind == StageVfxEventKind.CameraZoom)
@@ -1046,7 +1029,7 @@ public partial class ChartTimelineWindow
             beat = beat,
             kind = kind
         };
-        // 镜头旋转事件不使用 durationBeats（其时间轴显示长度由 rotationDuration 决定），置 0。
+        // 镜头旋转事件不使用 durationBeats（其时间轴显示长度由 rotationBeats 决定），置 0。
         if (kind == StageVfxEventKind.CameraRotate)
             e.durationBeats = 0f;
         // 缩放事件默认取当前相机尺寸，避免刚添加就改变画面。
@@ -1131,11 +1114,11 @@ public partial class ChartTimelineWindow
                 frequency = e.frequency,
                 positionX = e.positionX,
                 positionY = e.positionY,
-                enterSeconds = e.enterSeconds,
-                leaveSeconds = e.leaveSeconds,
+                enterBeats = e.enterBeats,
+                leaveBeats = e.leaveBeats,
                 rotationAngle = e.rotationAngle,
                 counterClockwise = e.counterClockwise,
-                rotationDuration = e.rotationDuration,
+                rotationBeats = e.rotationBeats,
                 orthographicSize = e.orthographicSize
             });
         }
@@ -1177,11 +1160,11 @@ public partial class ChartTimelineWindow
                 frequency = entry.frequency,
                 positionX = entry.positionX,
                 positionY = entry.positionY,
-                enterSeconds = entry.enterSeconds,
-                leaveSeconds = entry.leaveSeconds,
+                enterBeats = entry.enterBeats,
+                leaveBeats = entry.leaveBeats,
                 rotationAngle = entry.rotationAngle,
                 counterClockwise = entry.counterClockwise,
-                rotationDuration = entry.rotationDuration,
+                rotationBeats = entry.rotationBeats,
                 orthographicSize = entry.orthographicSize
             };
             events.Add(e);
@@ -1331,21 +1314,14 @@ public partial class ChartTimelineWindow
                 delta = Mathf.Round(delta / snap) * snap;
 
             float newDurationBeats = vfxDragStartDurationBeats;
-            float newRotationDuration = vfxDragEvent.rotationDuration;
+            float newRotationBeats = vfxDragEvent.rotationBeats;
 
             if (vfxDragResizeIsRotate)
             {
-                // 旋转事件按「结束拍」反推 rotationDuration（秒）。
-                if (targetPlayer != null && targetPlayer.BpmTimeline != null)
-                {
-                    float newEndBeat = Mathf.Max(
-                        vfxDragStartBeat, vfxDragStartEndBeat + delta);
-                    float startSeconds =
-                        targetPlayer.BpmTimeline.BeatToSeconds(vfxDragStartBeat);
-                    newRotationDuration = Mathf.Max(
-                        0f,
-                        targetPlayer.BpmTimeline.BeatToSeconds(newEndBeat) - startSeconds);
-                }
+                // 旋转事件按「结束拍」直接得到 rotationBeats（拍）。
+                float newEndBeat = Mathf.Max(
+                    vfxDragStartBeat, vfxDragStartEndBeat + delta);
+                newRotationBeats = Mathf.Max(0f, newEndBeat - vfxDragStartBeat);
             }
             else
             {
@@ -1353,7 +1329,7 @@ public partial class ChartTimelineWindow
             }
 
             if (Mathf.Approximately(vfxDragEvent.durationBeats, newDurationBeats) &&
-                Mathf.Approximately(vfxDragEvent.rotationDuration, newRotationDuration))
+                Mathf.Approximately(vfxDragEvent.rotationBeats, newRotationBeats))
             {
                 return;
             }
@@ -1365,7 +1341,7 @@ public partial class ChartTimelineWindow
             }
 
             vfxDragEvent.durationBeats = newDurationBeats;
-            vfxDragEvent.rotationDuration = newRotationDuration;
+            vfxDragEvent.rotationBeats = newRotationBeats;
             vfxDragChanged = true;
             return;
         }

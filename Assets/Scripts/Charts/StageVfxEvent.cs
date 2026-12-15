@@ -45,13 +45,15 @@ public sealed class StageVfxEvent
     [Tooltip("镜头锁定 Y 坐标（世界坐标，仅 CameraLock 使用）。")]
     public float positionY;
 
-    [Tooltip("镜头锁定进入时间（秒，仅 CameraLock 使用）：相机平滑移动到锁定位置的耗时；0 表示瞬间到位。")]
+    [Tooltip("镜头锁定进入时长（拍，仅 CameraLock 使用）：相机平滑移动到锁定位置的拍数；0 表示瞬间到位。")]
+    [FormerlySerializedAs("enterSeconds")]
     [Min(0f)]
-    public float enterSeconds;
+    public float enterBeats;
 
-    [Tooltip("镜头锁定离开时间（秒，仅 CameraLock 使用）：锁定结束后相机平滑回到跟随的耗时；0 表示瞬间回到跟随。")]
+    [Tooltip("镜头锁定离开时长（拍，仅 CameraLock 使用）：锁定结束后相机平滑回到跟随的拍数；0 表示瞬间回到跟随。")]
+    [FormerlySerializedAs("leaveSeconds")]
     [Min(0f)]
-    public float leaveSeconds;
+    public float leaveBeats;
 
     [Tooltip("镜头旋转目标角度（度，绝对角度，仅 CameraRotate 使用）。")]
     public float rotationAngle;
@@ -59,9 +61,10 @@ public sealed class StageVfxEvent
     [Tooltip("镜头旋转方向（仅 CameraRotate 使用）：true 为逆时针，false 为顺时针。")]
     public bool counterClockwise;
 
-    [Tooltip("镜头旋转时长（秒，仅 CameraRotate 使用）：旋转到目标角度的耗时；0 表示瞬间到位。")]
+    [Tooltip("镜头旋转时长（拍，仅 CameraRotate 使用）：旋转到目标角度的拍数；0 表示瞬间到位。")]
+    [FormerlySerializedAs("rotationDuration")]
     [Min(0f)]
-    public float rotationDuration;
+    public float rotationBeats;
 
     [Tooltip("镜头缩放目标尺寸（正交相机 orthographicSize，仅 CameraZoom 使用）：" +
              "在 durationBeats 拍的过渡后停在目标尺寸；数值越大视野越大。")]
