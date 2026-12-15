@@ -6,15 +6,18 @@ using UnityEngine;
 ///
 /// 使用前提：
 /// 1. 挂在一个 SpriteRenderer 上，其 Sprite 使用「独立贴图」（未打包进 Atlas）。
-/// 2. 建议把贴图的 Wrap Mode 设为 Repeat（运行时会兜底设为 Repeat，仅 Play 模式、不污染资源）。
-/// 3. 一个 Sprite 的贴图 = 一个 tile；脚本按 Sprite 的自然尺寸自动计算平铺数量，
+/// 2. 材质必须用 Chronotone/ScrollingBackground（Assets/Material/ScrollingBackground.mat）：
+///    URP 2D 的默认 Sprite 材质不读取平铺/偏移，必须用这个自定义 shader 才能滚动。
+/// 3. 建议把贴图的 Wrap Mode 设为 Repeat（运行时会兜底设为 Repeat，仅 Play 模式、不污染资源）。
+/// 4. 一个 Sprite 的贴图 = 一个 tile；脚本按 Sprite 的自然尺寸自动计算平铺数量，
 ///    因此把 SpriteRenderer 放大，贴图就会自动重复延伸（无限循环）。
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class BackgroundScroller : MonoBehaviour
 {
-    private static readonly int MainTexStId = Shader.PropertyToID("_MainTex_ST");
+    private static readonly int TilingId = Shader.PropertyToID("_Tiling");
+    private static readonly int OffsetId = Shader.PropertyToID("_Offset");
 
     [Header("References")]
     [Tooltip("Offset 跟随的参照物体（通常为相机或玩家）。留空时自动使用主相机。")]
@@ -96,9 +99,10 @@ public sealed class BackgroundScroller : MonoBehaviour
         CurrentOffset = offset;
 
         propertyBlock.Clear();
-        // _MainTex_ST 是一个 Vector4：xy = 平铺 scale，zw = 偏移 offset。
-        // MaterialPropertyBlock 没有 SetTextureScale/SetTextureOffset，统一用 SetVector 写入。
-        propertyBlock.SetVector(MainTexStId, new Vector4(tiling.x, tiling.y, offset.x, offset.y));
+        // 自定义 shader Chronotone/ScrollingBackground 读取 _Tiling（scale）与 _Offset。
+        // URP 2D 默认 Sprite 材质不认 _MainTex_ST，必须用该 shader + 这两个属性。
+        propertyBlock.SetVector(TilingId, new Vector4(tiling.x, tiling.y, 0f, 0f));
+        propertyBlock.SetVector(OffsetId, new Vector4(offset.x, offset.y, 0f, 0f));
         spriteRenderer.SetPropertyBlock(propertyBlock);
     }
 

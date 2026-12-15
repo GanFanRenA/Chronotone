@@ -795,24 +795,27 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 
 ---
 
-### 4.12 背景（`BackgroundScroller`）
+### 4.12 背景（`BackgroundScroller` + `Chronotone/ScrollingBackground`）
 
-- 挂在带 `SpriteRenderer` 的物体上（`[RequireComponent(typeof(SpriteRenderer))]`），用于让背景贴图
+- 挂在带 `SpriteRenderer` 的物体上（`[RequireComponent(typeof(SpriteRenderer))]`），让背景贴图
   「自动平铺、无限循环延伸」，并让纹理 Offset 跟随参照物体移动。
+- **材质前提（重要）**：必须使用 `Assets/Material/ScrollingBackground.mat`（shader `Chronotone/ScrollingBackground`）。
+  URP 2D 默认的 Sprite 材质（`Sprite-Lit-Default` / `Sprite-Unlit-Default`）不读取 `_MainTex_ST`，
+  普通材质平铺/偏移方案无效；该自定义 shader 在采样前做 `uv * _Tiling.xy + _Offset.xy`。
 - **自动平铺**：以 `sprite.bounds.size`（一个 tile 的自然尺寸，可用 `tileWorldSize` 覆盖）为基准，
   每帧按 `spriteRenderer.bounds.size / tileWorldSize` 算出平铺数，经 `MaterialPropertyBlock.SetVector`
-  写 `_MainTex_ST`（`xy`=平铺 scale、`zw`=偏移 offset）。因此把 SpriteRenderer 放大，贴图就会按原始分辨率自动重复延伸；
+  写 `_Tiling`（scale）与 `_Offset`（offset）。因此把 SpriteRenderer 放大，贴图就会按原始分辨率自动重复延伸；
   不创建材质实例、不生成临时物体。
 - **Offset 移动**：`offset = baseOffset + target.position * parallax / tileWorldSize`，X / Y 分别计算，
   再 `Mathf.Repeat` 归一化到 `[0,1)`（配合 Wrap=Repeat 无限循环，且避免浮点精度丢失）。
-  `parallax`（`Vector2`）是 X/Y 各自的跟随比例：`0` = 静止（贴死屏幕）、`1` = 与 target 1:1（钉在世界里）、
-  `0.5` = 半速视差、负值反向；`baseOffset`（`Vector2`）用于初始对位。
+  `parallax`（`Vector2`）是 X/Y 各自的跟随比例：`0` = 静止、`1` = 与 target 1:1、`0.5` = 半速视差、负值反向；
+  `baseOffset`（`Vector2`）用于初始对位。
 - **跟随目标**：`target` 留空时自动用 `Camera.main`；没有目标时只应用平铺与 `baseOffset`（警告一次）。
-- **贴图 Wrap**：建议在贴图 Import Settings 里把 Wrap Mode 设为 Repeat（这样编辑器里预览也正确）；
+- **贴图 Wrap**：建议在贴图 Import Settings 里把 Wrap Mode 设为 Repeat（编辑器预览也正确）；
   运行时会兜底把 `sprite.texture.wrapMode` 设为 Repeat（仅 Play 模式，不污染资源）。
-- 执行时机：`LateUpdate`（在相机 / 玩家移动之后采样目标位置）；`OnValidate` 在编辑模式应用一次供预览。
-- 对外暴露 `Parallax` / `BaseOffset`（可写）与 `CurrentTiling` / `CurrentOffset`（只读）及 `Apply()`，
-  方便其它脚本驱动或立即刷新。前提：Sprite 用独立贴图（未打包进 Atlas），且使用默认 Sprite 材质（`_MainTex`）。
+- 执行时机：`LateUpdate`（相机 / 玩家移动后采样）；`OnValidate` 在编辑模式应用一次供预览。
+- 对外暴露 `Parallax` / `BaseOffset`（可写）与 `CurrentTiling` / `CurrentOffset`（只读）及 `Apply()`。
+  前提：Sprite 用独立贴图（未打包进 Atlas）。
 
 ---
 
