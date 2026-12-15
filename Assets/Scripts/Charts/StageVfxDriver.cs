@@ -13,6 +13,9 @@ using UnityEngine;
 /// 镜头锁定（CameraLock）通过暂时解除当前 CinemachineCamera 的 Follow 并把相机
 /// 固定到事件的 (positionX, positionY) 实现，事件结束后恢复 Follow；进入/离开拍数
 /// 控制相机平滑移动到/离开锁定位置的时长（0 为瞬间到位）。
+/// 当两个锁定之间的空档（上一个锁定完全结束到下一个锁定开始）不超过
+/// cameraLockBridgeMaxGapBeats 时，上一个锁定结束后不恢复 Follow，而是直接平滑
+/// 过渡到下一个锁定的「保持开始」，避免中途闪回跟随目标。
 ///
 /// 镜头旋转（CameraRotate）是独立事件，只旋转、不影响位置：相机从当前朝向平滑
 /// 旋转到绝对目标角度，耗时 rotationBeats（拍），方向由 counterClockwise 决定。
@@ -42,6 +45,10 @@ public sealed class StageVfxDriver : MonoBehaviour
     [Tooltip("用于镜头锁定的 CinemachineCamera；留空自动从当前激活的 CinemachineCamera 上查找。" +
              "镜头锁定会在事件持续期间暂时解除其 Follow 并把相机固定到事件坐标，结束后恢复 Follow。")]
     [SerializeField] private CinemachineCamera cameraLockCamera;
+    [Tooltip("两个镜头锁定之间的空档（上一个锁定完全结束到下一个锁定开始）不超过该拍数时，" +
+             "上一个锁定结束后不恢复跟随，而是直接平滑过渡到下一个锁定的保持开始；0 表示禁用该过渡。")]
+    [Min(0f)]
+    [SerializeField] private float cameraLockBridgeMaxGapBeats = 1f;
 
     private Player resolvedPlayer;
     private bool warnedMissingNoise;
@@ -53,6 +60,12 @@ public sealed class StageVfxDriver : MonoBehaviour
     private double cameraLockPreviousEnd;
     private double cameraLockPreviousLeaveEnd;
     private Vector3 cameraLockPreviousPosition;
+    private bool cameraLockBridging;
+    private StageVfxEvent cameraLockBridgeFrom;
+    private StageVfxEvent cameraLockBridgeTo;
+    private double cameraLockBridgeStart;
+    private double cameraLockBridgeEnd;
+    private Vector3 cameraLockBridgeFromPosition;
     private Camera cameraLockOutputCamera;
     private bool cameraRotationRestAngleCaptured;
     private float cameraRotationRestAngle;
@@ -142,6 +155,37 @@ public sealed class StageVfxDriver : MonoBehaviour
         if (cam == null || camera == null)
             return;
 
+        // 两个锁定之间的「直接过渡」优先于常规锁定判定：把空档与下一个锁定的进入
+        // 合并成一段连续曲线，并在 SongTime 回跳到过渡开始之前时安全退出。
+        if (cameraLockBridging)
+        {
+            if (songTime < cameraLockBridgeStart)
+            {
+                // 回跳到过渡开始之前：退出过渡，交给常规锁定判定恢复。
+                cameraLockBridging = false;
+                ClearCameraLockBridge();
+            }
+            else
+            {
+                cam.Follow = null;
+                if (songTime < cameraLockBridgeEnd)
+                {
+                    cam.transform.position = ComputeCameraLockBridgePosition(
+                        songTime, camera.transform.position);
+                    return;
+                }
+
+                // 过渡结束：把当前锁定切换为下一个锁定，随后走常规「保持」分支。
+                cameraLockBridging = false;
+                cameraLockCurrent = cameraLockBridgeTo;
+                cameraLockEnterStartPosition = new Vector3(
+                    cameraLockBridgeTo.positionX,
+                    cameraLockBridgeTo.positionY,
+                    camera.transform.position.z);
+                ClearCameraLockBridge();
+            }
+        }
+
         StageVfxEvent active = FindActiveCameraLock(songTime);
         if (active != null)
         {
@@ -192,6 +236,9 @@ public sealed class StageVfxDriver : MonoBehaviour
         }
         else if (cameraLocking)
         {
+            if (TryBeginCameraLockBridge(songTime, cam, camera))
+                return;
+
             cam.Follow = cameraLockOriginalFollow;
             cameraLocking = false;
             cameraLockOriginalFollow = null;
@@ -258,6 +305,124 @@ public sealed class StageVfxDriver : MonoBehaviour
         }
 
         return lockPosition;
+    }
+
+    /// <summary>
+    /// 计算两个锁定之间「直接过渡」的相机位置：从上一个锁定位置平滑移动到下一个
+    /// 锁定位置，过渡区间为 [上一个锁定结束, 下一个锁定保持开始]。
+    /// </summary>
+    private Vector3 ComputeCameraLockBridgePosition(
+        double songTime, Vector3 currentCameraPosition)
+    {
+        Vector3 toPosition = new Vector3(
+            cameraLockBridgeTo.positionX,
+            cameraLockBridgeTo.positionY,
+            currentCameraPosition.z);
+        double span = cameraLockBridgeEnd - cameraLockBridgeStart;
+        float t = span <= 0d
+            ? 1f
+            : Mathf.SmoothStep(
+                0f, 1f, Mathf.Clamp01((float)((songTime - cameraLockBridgeStart) / span)));
+        return Vector3.Lerp(cameraLockBridgeFromPosition, toPosition, t);
+    }
+
+    /// <summary>
+    /// 当前锁定结束时，若存在「空档不超过阈值」的下一个锁定，则开启直接过渡：
+    /// 相机不恢复 Follow，而是从上一个锁定位置平滑移动到下一个锁定的保持开始。
+    /// </summary>
+    private bool TryBeginCameraLockBridge(
+        double songTime, CinemachineCamera cam, Camera camera)
+    {
+        StageVfxEvent from = cameraLockCurrent;
+        if (from == null || chartPlayer == null || chartPlayer.BpmTimeline == null)
+            return false;
+
+        float fromEnter = Mathf.Max(0f, from.enterBeats);
+        float fromDuration = Mathf.Max(0f, from.durationBeats);
+        float fromLeave = Mathf.Max(0f, from.leaveBeats);
+        double fromLeaveEnd = chartPlayer.BpmTimeline.BeatToSeconds(
+            from.beat + fromEnter + fromDuration + fromLeave);
+
+        // 回跳到上一个锁定结束之前时不开启过渡，交给常规逻辑恢复 Follow。
+        if (songTime < fromLeaveEnd)
+            return false;
+
+        StageVfxEvent to = FindNextCloseCameraLock(from);
+        if (to == null)
+            return false;
+
+        float toEnter = Mathf.Max(0f, to.enterBeats);
+        double toHoldStart = chartPlayer.BpmTimeline.BeatToSeconds(
+            to.beat + toEnter);
+
+        cameraLockBridgeFrom = from;
+        cameraLockBridgeTo = to;
+        cameraLockBridgeStart = fromLeaveEnd;
+        cameraLockBridgeEnd = toHoldStart;
+        cameraLockBridgeFromPosition = new Vector3(
+            from.positionX, from.positionY, camera.transform.position.z);
+        cameraLockBridging = true;
+
+        // 清除上一个交叠遗留，避免过渡结束后出现虚假的交叉淡化。
+        cameraLockPrevious = null;
+        cameraLockPreviousLeaveEnd = 0d;
+
+        cam.Follow = null;
+        cam.transform.position = ComputeCameraLockBridgePosition(
+            songTime, camera.transform.position);
+        return true;
+    }
+
+    /// <summary>
+    /// 在给定锁定完全结束后，查找「开始时间最早」且空档不超过阈值的下一个镜头锁定。
+    /// 空档 = 下一个锁定开始拍 - 上一个锁定完全结束拍。
+    /// </summary>
+    private StageVfxEvent FindNextCloseCameraLock(StageVfxEvent from)
+    {
+        IReadOnlyList<StageVfxEvent> events =
+            chartPlayer != null ? chartPlayer.VfxEvents : null;
+        if (events == null || chartPlayer.BpmTimeline == null)
+            return null;
+
+        float fromEnter = Mathf.Max(0f, from.enterBeats);
+        float fromDuration = Mathf.Max(0f, from.durationBeats);
+        float fromLeave = Mathf.Max(0f, from.leaveBeats);
+        float fromLeaveEndBeat = from.beat + fromEnter + fromDuration + fromLeave;
+        float maxGap = Mathf.Max(0f, cameraLockBridgeMaxGapBeats);
+
+        StageVfxEvent best = null;
+        float bestStart = float.PositiveInfinity;
+        foreach (StageVfxEvent e in events)
+        {
+            if (e == null ||
+                e.kind != StageVfxEventKind.CameraLock ||
+                e.durationBeats <= 0f ||
+                e.beat <= fromLeaveEndBeat)
+            {
+                continue;
+            }
+
+            float gap = e.beat - fromLeaveEndBeat;
+            if (gap > maxGap)
+                continue;
+
+            if (e.beat < bestStart)
+            {
+                bestStart = e.beat;
+                best = e;
+            }
+        }
+
+        return best;
+    }
+
+    private void ClearCameraLockBridge()
+    {
+        cameraLockBridgeFrom = null;
+        cameraLockBridgeTo = null;
+        cameraLockBridgeStart = 0d;
+        cameraLockBridgeEnd = 0d;
+        cameraLockBridgeFromPosition = Vector3.zero;
     }
 
     /// <summary>
