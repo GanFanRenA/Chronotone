@@ -800,8 +800,9 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 - 挂在带 `SpriteRenderer` 的物体上（`[RequireComponent(typeof(SpriteRenderer))]`），用于让背景贴图
   「自动平铺、无限循环延伸」，并让纹理 Offset 跟随参照物体移动。
 - **自动平铺**：以 `sprite.bounds.size`（一个 tile 的自然尺寸，可用 `tileWorldSize` 覆盖）为基准，
-  每帧按 `spriteRenderer.bounds.size / tileWorldSize` 算出平铺数，经 `MaterialPropertyBlock` 写 `_MainTex`
-  的 scale。因此把 SpriteRenderer 放大，贴图就会按原始分辨率自动重复延伸；不创建材质实例、不生成临时物体。
+  每帧按 `spriteRenderer.bounds.size / tileWorldSize` 算出平铺数，经 `MaterialPropertyBlock.SetVector`
+  写 `_MainTex_ST`（`xy`=平铺 scale、`zw`=偏移 offset）。因此把 SpriteRenderer 放大，贴图就会按原始分辨率自动重复延伸；
+  不创建材质实例、不生成临时物体。
 - **Offset 移动**：`offset = baseOffset + target.position * parallax / tileWorldSize`，X / Y 分别计算，
   再 `Mathf.Repeat` 归一化到 `[0,1)`（配合 Wrap=Repeat 无限循环，且避免浮点精度丢失）。
   `parallax`（`Vector2`）是 X/Y 各自的跟随比例：`0` = 静止（贴死屏幕）、`1` = 与 target 1:1（钉在世界里）、

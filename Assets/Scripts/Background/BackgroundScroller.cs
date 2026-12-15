@@ -14,7 +14,7 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class BackgroundScroller : MonoBehaviour
 {
-    private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+    private static readonly int MainTexStId = Shader.PropertyToID("_MainTex_ST");
 
     [Header("References")]
     [Tooltip("Offset 跟随的参照物体（通常为相机或玩家）。留空时自动使用主相机。")]
@@ -96,8 +96,9 @@ public sealed class BackgroundScroller : MonoBehaviour
         CurrentOffset = offset;
 
         propertyBlock.Clear();
-        propertyBlock.SetTextureScale(MainTexId, tiling);
-        propertyBlock.SetTextureOffset(MainTexId, offset);
+        // _MainTex_ST 是一个 Vector4：xy = 平铺 scale，zw = 偏移 offset。
+        // MaterialPropertyBlock 没有 SetTextureScale/SetTextureOffset，统一用 SetVector 写入。
+        propertyBlock.SetVector(MainTexStId, new Vector4(tiling.x, tiling.y, offset.x, offset.y));
         spriteRenderer.SetPropertyBlock(propertyBlock);
     }
 
