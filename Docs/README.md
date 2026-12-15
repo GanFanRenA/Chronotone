@@ -52,6 +52,7 @@
 | `Assets/Scripts/HUD` | 游玩日志 HUD | `runtime-systems.md` §4.9 |
 | `Assets/Scripts/Settings` | 全局设置 | `runtime-systems.md` §4.9 |
 | `Assets/Scripts/Camera` | 遗留跟随相机 | `runtime-systems.md` §4.11 |
+| `Assets/Scripts/Background` | 平铺背景（自动延申 + Offset 跟随移动） | `runtime-systems.md` §4.12 |
 | `Assets/Editor` | Chart Timeline 与编辑器工具 | `editor-tooling.md` |
 
 ---

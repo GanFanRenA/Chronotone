@@ -1,6 +1,6 @@
 # Chronotone 运行时系统手册
 
-> 覆盖 `Assets/Scripts` 全部 38 个脚本（基准 `3e6deb3` + 西西弗斯模式 + Combo 连击提示，2026-12-04 审计）。
+> 覆盖 `Assets/Scripts` 全部 39 个脚本（基准 `3e6deb3` + 西西弗斯模式 + Combo 连击提示，2026-12-04 审计）。
 >
 > 与 [`implementation-summary.md`](implementation-summary.md) 的分工：那份是「已实现功能清单 + 横向对比建议」，
 > 这份是「按调用路径的工程手册」——改了代码该看哪里、运行时谁先谁后、哪些规则不能破。
@@ -218,6 +218,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | `Settings` | `GameSettingsSO.cs` | 全局判定/播放/偏移/回溯/物理/反馈 + 视频/HUD 开关参数 |
 | | `GameSettingsStore.cs` | PlayerPrefs 持久化 + 启动恢复偏好 + 视频应用 |
 | `Camera` | `CameraController.cs` | **遗留**：简单跟随相机 |
+| `Background` | `BackgroundScroller.cs` | 平铺背景：贴图自动平铺无限延伸，Offset 跟随参照物体滚动（X/Y 比例可分别设置） |
 
 ---
 
@@ -791,6 +792,26 @@ JSON 契约（`camelCase` + 字符串枚举，`NullValueHandling.Ignore`）：
 | `CameraController.cs` | 遗留 | 简单跟随；关卡使用 Cinemachine。`target` 为空时会抛空引用（`Update` 直接解引用） |
 
 退役前请先确认场景里确实没有引用（编辑器搜索组件即可）。
+
+---
+
+### 4.12 背景（`BackgroundScroller`）
+
+- 挂在带 `SpriteRenderer` 的物体上（`[RequireComponent(typeof(SpriteRenderer))]`），用于让背景贴图
+  「自动平铺、无限循环延伸」，并让纹理 Offset 跟随参照物体移动。
+- **自动平铺**：以 `sprite.bounds.size`（一个 tile 的自然尺寸，可用 `tileWorldSize` 覆盖）为基准，
+  每帧按 `spriteRenderer.bounds.size / tileWorldSize` 算出平铺数，经 `MaterialPropertyBlock` 写 `_MainTex`
+  的 scale。因此把 SpriteRenderer 放大，贴图就会按原始分辨率自动重复延伸；不创建材质实例、不生成临时物体。
+- **Offset 移动**：`offset = baseOffset + target.position * parallax / tileWorldSize`，X / Y 分别计算，
+  再 `Mathf.Repeat` 归一化到 `[0,1)`（配合 Wrap=Repeat 无限循环，且避免浮点精度丢失）。
+  `parallax`（`Vector2`）是 X/Y 各自的跟随比例：`0` = 静止（贴死屏幕）、`1` = 与 target 1:1（钉在世界里）、
+  `0.5` = 半速视差、负值反向；`baseOffset`（`Vector2`）用于初始对位。
+- **跟随目标**：`target` 留空时自动用 `Camera.main`；没有目标时只应用平铺与 `baseOffset`（警告一次）。
+- **贴图 Wrap**：建议在贴图 Import Settings 里把 Wrap Mode 设为 Repeat（这样编辑器里预览也正确）；
+  运行时会兜底把 `sprite.texture.wrapMode` 设为 Repeat（仅 Play 模式，不污染资源）。
+- 执行时机：`LateUpdate`（在相机 / 玩家移动之后采样目标位置）；`OnValidate` 在编辑模式应用一次供预览。
+- 对外暴露 `Parallax` / `BaseOffset`（可写）与 `CurrentTiling` / `CurrentOffset`（只读）及 `Apply()`，
+  方便其它脚本驱动或立即刷新。前提：Sprite 用独立贴图（未打包进 Atlas），且使用默认 Sprite 材质（`_MainTex`）。
 
 ---
 
