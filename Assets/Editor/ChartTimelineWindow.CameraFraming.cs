@@ -629,7 +629,8 @@ public partial class ChartTimelineWindow
     /// <summary>
     /// 与 StageVfxDriver 的「两个锁定直接过渡」保持一致：当 songTime 落在
     /// [上一个锁定完全结束, 下一个锁定保持开始) 的窗口内、且两者空档不超过阈值时，
-    /// 从上一个锁定位置平滑过渡到下一个锁定位置，供 Scene 预览还原运行时效果。
+    /// 从相机当前所在位置（缓出为 0 时即锁定位置）平滑过渡到下一个锁定位置，
+    /// 供 Scene 预览还原运行时效果。
     /// </summary>
     private bool TryResolveCameraLockBridge(
         double songTime,
@@ -719,13 +720,19 @@ public partial class ChartTimelineWindow
         if (active != null && active != to)
             return false;
 
+        // 与运行时一致：以相机「当前」位置作为过渡起点。缓出为 0 时相机停在锁定坐标；
+        // 有缓出时缓出已把相机移向跟随位置，改用该时刻的跟随中心，避免起点跳变。
+        Vector2 bridgeFrom = from.leaveBeats > 0f
+            ? ResolveCameraFollowCenterAt(fromLeaveEndBeat)
+            : new Vector2(from.positionX, from.positionY);
+
         double span = toHoldStart - fromLeaveEnd;
         float t = span <= 0d
             ? 1f
             : Mathf.SmoothStep(
                 0f, 1f, Mathf.Clamp01((float)((songTime - fromLeaveEnd) / span)));
         center = Vector2.Lerp(
-            new Vector2(from.positionX, from.positionY),
+            bridgeFrom,
             new Vector2(to.positionX, to.positionY),
             t);
         toLock = to;

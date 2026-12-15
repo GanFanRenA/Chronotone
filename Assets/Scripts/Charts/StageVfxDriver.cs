@@ -330,7 +330,7 @@ public sealed class StageVfxDriver : MonoBehaviour
 
     /// <summary>
     /// 当前锁定结束时，若存在「空档不超过阈值」的下一个锁定，则开启直接过渡：
-    /// 相机不恢复 Follow，而是从上一个锁定位置平滑移动到下一个锁定的保持开始。
+    /// 相机不恢复 Follow，而是从相机当前所在位置平滑移动到下一个锁定的保持开始。
     /// </summary>
     private bool TryBeginCameraLockBridge(
         double songTime, CinemachineCamera cam, Camera camera)
@@ -361,8 +361,9 @@ public sealed class StageVfxDriver : MonoBehaviour
         cameraLockBridgeTo = to;
         cameraLockBridgeStart = fromLeaveEnd;
         cameraLockBridgeEnd = toHoldStart;
-        cameraLockBridgeFromPosition = new Vector3(
-            from.positionX, from.positionY, camera.transform.position.z);
+        // 以相机「当前」位置作为过渡起点：若上一个锁定带缓出，缓出已把相机移向跟随，
+        // 直接用锁定坐标会跳回；用当前位置可保证过渡起点连续。
+        cameraLockBridgeFromPosition = cam.transform.position;
         cameraLockBridging = true;
 
         // 清除上一个交叠遗留，避免过渡结束后出现虚假的交叉淡化。
