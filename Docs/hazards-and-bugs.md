@@ -52,6 +52,7 @@
 | H-23 | 缺失重力圆心只警告一次（静态 bool 不重置） | 低 | 未修复 |
 | H-24 | 判定每帧遍历全部按键 | 低 | 未修复 |
 | H-25 | 首次播放音频引擎冷启动，音乐整体落后于谱面 | 中 | ✅ 已修复 |
+| H-26 | `ChartPlayerEditor.cs` 在运行时目录引用 `UnityEditor`，构建报 CS0246 | 高 | ✅ 已修复（移至 `Assets/Editor`） |
 
 ---
 
@@ -231,6 +232,21 @@
   2. 开局改为 `CountdownThenBeginPlayback`：先显示 3 秒倒数（`GameplayCountdown`，期间锁输入），
      并行 `LoadAudioData` 并借这 3 秒窗口完成引擎预热，归零后再 `BeginPlayback`，保证首个 `PlayScheduled` 采样级准时。
 - **验证建议**：冷启动（重新 Play / 重新打包）后直接进 LamentRain，第一条命应音画对齐，无需先死一次。
+- **状态**：✅ 已修复。
+
+---
+
+### H-26 `ChartPlayerEditor.cs` 在运行时目录引用 `UnityEditor` · **高**（已修复）
+
+- **位置**：`Assets/Scripts/Charts/ChartPlayerEditor.cs` → 现 `Assets/Editor/ChartPlayerEditor.cs`。
+- **现象（修复前）**：构建播放器时编译报 `CS0246`：`Editor` / `CustomEditor` / `SerializedProperty` 找不到
+  （`using UnityEditor;` 所在的脚本位于非 `Editor` 文件夹）。
+- **原因**：`Assets/Scripts/Charts` 属运行时程序集，播放器构建不引用 `UnityEditor`；同目录的
+  `ChartPlayer.cs` / `Chart.cs` / `StageFlyAnimation.cs` 等都用 `#if UNITY_EDITOR` 保护了编辑器代码，
+  唯独这个自定义 Inspector 漏了保护。
+- **修复**（2026-12-17）：将 `ChartPlayerEditor.cs` 及其 `.meta` 移至 `Assets/Editor/`，
+  编入编辑器程序集，不再进入播放器构建。文件位置说明已同步到 `editor-tooling.md` / `runtime-systems.md`。
+- **验证建议**：重新编译并构建播放器，`ChartPlayerEditor` 相关 `CS0246` 应全部消失。
 - **状态**：✅ 已修复。
 
 ---

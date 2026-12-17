@@ -223,7 +223,7 @@
 | `ChartTimelineWindow.Resize.cs` | lane 高度拖拽 |
 | `ChartTimelineWindow.Import.cs` | CSV 导入入口 |
 | `ChartSerializer.cs` | `ChartDocument` ↔ 场景（导出/导入，见 `bake-and-dataflow.md` §6） |
-| `ChartPlayerEditor.cs`（位于 `Assets/Scripts/Charts`） | `ChartPlayer` Inspector：烘焙状态、Bake 按钮、迁移旧数据、免烘焙试玩 |
+| `ChartPlayerEditor.cs` | `ChartPlayer` Inspector：烘焙状态、Bake 按钮、迁移旧数据、免烘焙试玩 |
 | `PlayerEditor.cs` | `Player` Inspector：显示共享 `GameSettings` + 「Edit Game Settings」 |
 | `ChartUnpackMigration.cs` | 一次性：解包 Chart 预制体 + 迁移内联烘焙数据 + 删预制体（硬编码两个场景） |
 | `StagePlatformFactory.cs` | `Ctrl+Shift+E` 生成平台 Tilemap |

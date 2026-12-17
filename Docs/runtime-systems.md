@@ -204,7 +204,7 @@ CompleteDeathRewind → RespawnToLatestCheckpoint
 | | `StageVfxEvent.cs` | 视效事件数据（震动/锁定/旋转/缩放） |
 | | `StageVfxDriver.cs` | 视效事件运行时驱动（Cinemachine） |
 | | `Chart.cs` | **遗留**：旧 Chart 组件 |
-| | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩） |
+| | `ChartPlayerEditor.cs` | `ChartPlayer` 自定义 Inspector（Bake 按钮、烘焙状态、免烘焙试玩）；位于 `Assets/Editor` |
 | `HUD` | `GameplayConsole.cs` | 判定/死亡/空按的滚动日志 + `ConsoleData` 计数条 |
 | | `GameplayStatPanel.cs` | 状态面板：复活次数（`Player.ReviveCount`）与当前歌曲时间（`mm:ss.ff`），只显示数值 |
 | | `GameplayPauseMenu.cs` | 左上角暂停键 + `PausePanel`：点击 / `Esc` 暂停，冻结时钟与音频、停 `Time.timeScale`；面板内 Restart 异步重载当前关卡、Quit 异步返回主菜单 |
