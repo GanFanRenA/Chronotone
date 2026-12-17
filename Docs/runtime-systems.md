@@ -732,6 +732,7 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 - `PlayerPrefs`（前缀 `Chronotone.Settings.`）存运行时偏好；`ApplyPreferences` 只在键存在时覆盖 `.asset` 默认值。
 - `Save` 全量写回；`ApplyVideo`（fps / 分辨率 / 显示模式，分辨率与全屏切换仅发布版生效）。
+- `Save` 调用方：`SettingsPanelController`（每次控件变化）、`HomeQuitController`（退出前再保存一次）。
 - `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`：进入 Play Mode / 发布版启动时恢复偏好并应用视频。
 
 #### `SettingsPanelController`（Home 覆盖面板）
@@ -744,6 +745,18 @@ maxCombo / maxPerfectCombo：本次游玩最高连击 / 最高 Perfect 连击（
 
 - 菜单 `Tools/Chronotone/Build Settings Panel`：在打开的 Home 场景 Canvas 下一次性生成整个设置面板 UI，并挂 `SettingsPanelController`。
 - 生成的是真实场景物体（命名与控制器按名字解析一一对应），生成后可持续在编辑器里拖动微调。
+
+#### `HomeQuitController`（Home 退出按钮）
+
+- 挂在 Home 的 Canvas 上（由 `HomeQuitMenu` 一键挂载）；`quitButton` 留空时在本物体及子物体中按
+  `quitButtonName`（默认 `Exit`）兜底查找。
+- `Awake` 绑定 `quitButton.onClick`，`OnDestroy` 解绑；`Quit()` 先调用
+  `GameSettingsStore.Save(GameSettingsSO.LoadDefault())`（内部含 `PlayerPrefs.Save()`），再 `Application.Quit()`；
+  重复调用由 `quitting` 标记忽略。
+- 编辑器 Play Mode：`stopPlayModeInEditor`（默认 true）为 true 时不调用 `Application.Quit()`，
+  而是 `EditorApplication.isPlaying = false` 停止播放；这段仅编辑器编译，构建里始终走 `Application.Quit()`。
+- `Assets/Editor/HomeQuitMenu.cs`：菜单 `Tools/Chronotone/Setup Home Quit`，找到含 `Exit` 按钮的 Canvas 根节点，
+  补挂 `HomeQuitController` 并把 `Exit` 的 `Button` 赋给 `quitButton`。
 
 ---
 

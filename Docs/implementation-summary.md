@@ -96,6 +96,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/HUD/GameplayResultPanel.cs` | Canvas 结算界面：最后一个可判定节点的时间 + `settlementDelaySeconds`（默认 0.3s）到点自动结算（不要求该节点判定成功，Miss 也结束；期间锁判定），冻结时钟/音频、`timeScale=0`，显示总分与详情（Precision / Integrity / Resonance、死亡次数、Perfect / Great / Bad / Miss 数量、最高 Combo / 最高 Perfect Combo）+「回到主菜单」按钮；`Canvas.prefab` 中已摆好 `ResultPanel`（`Dim` + `Window` → `Title` / `TotalScore` / `Details` / `BackToMenu`），数值走合并 `Details` 文本（也兼容逐项文本） |
 | `Assets/Scripts/HUD/HomeLineController.cs` | Home 主菜单指针指示线（挂在 `Line`）：在 `LineCenter` 与 `LineEndpoint` 之间画白线；悬停 `Buttons` 下的按钮时把 `LineEndpoint` 移到该按钮配置的 `LineEndPoint`（`targets` 数组，Line 本地坐标，可用右键 `Snap Targets To Buttons` 快速对齐按钮后微调），不悬停时停在最后位置；切换 Set 后不渲染线，直到悬停到第一个按钮，不生成临时物体 |
 | `Assets/Scripts/HUD/AsyncSceneLoader.cs` | Home 主菜单 Canvas 与游玩 `Canvas.prefab` 的异步场景加载：点击「进入场景」按钮（`mappings` 按按钮名映射，未映射则按名自动匹配）或由 `GameplayPauseMenu` / `GameplayResultPanel` 调用 `LoadScene` 后淡入全屏遮罩 + 旋转加载动画，`LoadSceneAsync` 加载到 90% 暂停激活，待遮罩就绪且达到最短展示时长再进入场景；遮罩与动画运行时创建，不依赖美术资源 |
+| `Assets/Scripts/HUD/HomeQuitController.cs` | Home 退出按钮：监听 `Exit` 点击，先 `GameSettingsStore.Save` 全量保存设置（含 `PlayerPrefs.Save()`），再在构建中 `Application.Quit()`；Editor Play Mode 默认停止播放；`quitButton` 留空时按名字 `Exit` 兜底查找 |
 | `Assets/Scripts/Charts/StageVfxEvent.cs` + `StageVfxDriver.cs` | 视效事件（屏幕震动 / 镜头锁定 / 镜头旋转 / **镜头缩放**）；运行时按 `Player.SongTime` 求值：震动经 `CinemachineBasicMultiChannelPerlin` 线性衰减，锁定/旋转/缩放直接驱动当前 `CinemachineCamera` |
 
 ### 2.6 舞台动画（物体式：飞入飞出 / 淡入淡出）
@@ -120,6 +121,7 @@ Miss / 脱轨受阻触发死亡回溯。谱面采用「**一场景一关卡 + �
 | `Assets/Scripts/Settings/GameSettingsStore.cs` | PlayerPrefs 持久化（前缀 `Chronotone.Settings.`）+ 启动恢复偏好 + `ApplyVideo` |
 | `Assets/Scripts/HUD/SettingsPanelController.cs` | Home 设置面板控制器：开合 + 四页签 + 控件绑定 → 写回 `GameSettingsSO` → 持久化并应用 |
 | `Assets/Editor/SettingsMenuBuilder.cs` | 编辑器菜单 `Tools/Chronotone/Build Settings Panel`：在 Home 场景 Canvas 下一次性生成整个设置面板 UI |
+| `Assets/Editor/HomeQuitMenu.cs` | 编辑器菜单 `Tools/Chronotone/Setup Home Quit`：给含 `Exit` 按钮的 Canvas 根节点挂 `HomeQuitController` 并绑定退出按钮 |
 
 > 搭建步骤与命名契约见 [`settings-menu.md`](settings-menu.md)。
 
