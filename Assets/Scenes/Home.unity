@@ -1094,7 +1094,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.429}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 299.06046, y: -139.30191}
+  m_AnchoredPosition: {x: -211, y: -134}
   m_SizeDelta: {x: 299.2247, y: 350.0936}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &101569491
@@ -2063,7 +2063,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 321.48178, y: 127}
+  m_AnchoredPosition: {x: 321.48178, y: -240}
   m_SizeDelta: {x: 200, y: 61.4712}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &195968511
@@ -3401,7 +3401,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2.000003, y: -0.0000037870234}
+  m_AnchoredPosition: {x: 1.9999983, y: -0.0000003863658}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &395751904
@@ -4082,7 +4082,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 198.33673, y: -238.89151}
+  m_AnchoredPosition: {x: 327, y: 122}
   m_SizeDelta: {x: 200, y: 61.4712}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &477367511
@@ -5037,6 +5037,7 @@ GameObject:
   - component: {fileID: 598884649}
   - component: {fileID: 789654123}
   - component: {fileID: 789654124}
+  - component: {fileID: 789654125}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -5171,27 +5172,27 @@ MonoBehaviour:
       hour: 2
     - button: {fileID: 117068653}
       hour: 3
-  - name: CityBlue
-    buttonsRoot: {fileID: 1092503938}
+  - name: Doomer
+    buttonsRoot: {fileID: 1013033916}
     clockPosition: {x: -355.7511, y: 106}
     clockScale: {x: 2.26, y: 2.26}
     hoverTargets:
-    - button: {fileID: 195968511}
+    - button: {fileID: 477367511}
       hour: 3
-    - button: {fileID: 101569491}
+    - button: {fileID: 708421544}
       hour: 4
-    - button: {fileID: 973435017}
+    - button: {fileID: 1735161284}
       hour: 5
-  - name: Doomer
-    buttonsRoot: {fileID: 1013033916}
+  - name: CityBlue
+    buttonsRoot: {fileID: 1092503938}
     clockPosition: {x: 401.6275, y: 182}
     clockScale: {x: 2.26, y: 2.26}
     hoverTargets:
-    - button: {fileID: 477367511}
+    - button: {fileID: 195968511}
       hour: 6
-    - button: {fileID: 708421544}
+    - button: {fileID: 101569491}
       hour: 7
-    - button: {fileID: 1735161284}
+    - button: {fileID: 973435017}
       hour: 8
   - name: HotAbnormal
     buttonsRoot: {fileID: 2005460559}
@@ -5903,7 +5904,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 19.487}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -177.02005, y: -100.170715}
+  m_AnchoredPosition: {x: 310, y: -139}
   m_SizeDelta: {x: 346.4, y: 264.3505}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &708421544
@@ -6599,10 +6600,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AsyncSceneLoader
   mappings:
+  - buttonName: Tutorio
+    sceneName: Introduction
+  - buttonName: Doomer
+    sceneName: Doomer
   - buttonName: CityBlue
     sceneName: CityBlue
-  - buttonName: Doomer
-    sceneName: Glaxiation
   - buttonName: HotAbnormal
     sceneName: HotAbnormal(Remix)
   - buttonName: LamentRain
@@ -6644,6 +6647,21 @@ MonoBehaviour:
   comboLevelUpToggle: {fileID: 0}
   rhythmModeToggle: {fileID: 0}
   rulerToggle: {fileID: 0}
+--- !u!114 &789654125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598884644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2939a1f6e40343e886e2778427861db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HomeQuitController
+  quitButton: {fileID: 1852149641}
+  quitButtonName: Exit
+  stopPlayModeInEditor: 1
 --- !u!1 &800381981
 GameObject:
   m_ObjectHideFlags: 0
@@ -7355,7 +7373,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -153.37987, y: -141.54932}
+  m_AnchoredPosition: {x: -225, y: 232}
   m_SizeDelta: {x: 200, y: 61.4712}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &973435017
@@ -8218,8 +8236,8 @@ RectTransform:
   m_Children:
   - {fileID: 940368124}
   - {fileID: 353959802}
-  - {fileID: 1092503938}
   - {fileID: 1013033916}
+  - {fileID: 1092503938}
   - {fileID: 2005460559}
   - {fileID: 118436121}
   m_Father: {fileID: 598884648}
@@ -9057,7 +9075,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -327.63217, y: 249.95352}
+  m_AnchoredPosition: {x: -327.63214, y: 249.95352}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1192804831
@@ -9095,7 +9113,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 6.9999986, y: -0.0000004002026}
+  m_AnchoredPosition: {x: 6.999993, y: 0.00000289934}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1192804833
@@ -11731,7 +11749,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -235.77188, y: 227}
+  m_AnchoredPosition: {x: -121, y: -141}
   m_SizeDelta: {x: 200, y: 61.4712}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1735161284
@@ -11863,7 +11881,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -12.721}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 5.0000033, y: -0.0000037189038}
+  m_AnchoredPosition: {x: 5.0000005, y: 0.000000055347165}
   m_SizeDelta: {x: 500.668, y: 441.7551}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1757275975

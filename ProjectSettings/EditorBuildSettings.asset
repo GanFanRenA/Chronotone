@@ -9,11 +9,14 @@ EditorBuildSettings:
     path: Assets/Scenes/Home.unity
     guid: c23fe8f4e720e414185444ee154addf0
   - enabled: 1
+    path: Assets/Scenes/Music/Introduction.unity
+    guid: 1606517db7ee17d44911fc824aa03e7f
+  - enabled: 1
+    path: Assets/Scenes/Music/Doomer.unity
+    guid: 26276b69b7208684fb02d7ba5c347c22
+  - enabled: 1
     path: Assets/Scenes/Music/CityBlue.unity
     guid: ef08385e6c15f5041802f93a30150bc9
-  - enabled: 1
-    path: Assets/Scenes/Music/Glaxiation.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
     path: Assets/Scenes/Music/HotAbnormal(Remix).unity
     guid: 0c65a3d4f6600d842bbca0ed90865d69
